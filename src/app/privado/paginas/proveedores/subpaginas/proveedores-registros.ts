@@ -46,6 +46,17 @@ interface TarjetaProveedor {
   guardando: boolean;
   error: string;
   expandida: boolean;
+  borradorId?: string;
+  borradorUsuarioId?: number;
+  borradorUsuarioNombre?: string;
+  enviado?: boolean;
+}
+
+interface BorradorEntregaCompartido {
+  usuario_id: number;
+  usuario_nombre: string;
+  tarjetas: TarjetaProveedor[];
+  actualizado_en: string;
 }
 
 interface FiltrosHistorial {
@@ -77,9 +88,12 @@ interface PagoProveedor {
 })
 export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
   readonly tiposAveDisponibles = ['POLLO', 'GALLINA'];
-  private readonly storageTarjetasKey = 'proveedores_registros_tarjetas';
   private temporizadorBusquedaProveedor: ReturnType<typeof setTimeout> | null = null;
   private temporizadorPersistenciaTarjetas: ReturnType<typeof setTimeout> | null = null;
+  private temporizadorSincronizacionBorrador: ReturnType<typeof setTimeout> | null = null;
+  private intervaloBorradoresCompartidos: ReturnType<typeof setInterval> | null = null;
+  private intervaloBorradorVendedor: ReturnType<typeof setInterval> | null = null;
+  private borradoresCerradosLocalmente = new Set<string>();
   private secuenciaBusquedaProveedor = 0;
 
   registros: RegistroEntrega[] = [];
@@ -142,6 +156,19 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     this.usuarioNombre = this.sesionServicio.obtenerUsuario()?.name ?? 'Usuario';
     this.usuarioId = this.sesionServicio.obtenerUsuario()?.id ?? 0;
     this.recuperarTarjetas();
+    if (this.esVendedor) {
+      this.recuperarBorradorRemoto();
+      this.intervaloBorradorVendedor = setInterval(
+        () => this.recuperarBorradorRemoto(true),
+        4000
+      );
+    } else {
+      this.cargarBorradoresCompartidos();
+      this.intervaloBorradoresCompartidos = setInterval(
+        () => this.cargarBorradoresCompartidos(),
+        4000
+      );
+    }
     this.cargarRegistros();
   }
 
@@ -157,6 +184,19 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     if (this.temporizadorPersistenciaTarjetas) {
       clearTimeout(this.temporizadorPersistenciaTarjetas);
       this.guardarTarjetasEnStorage();
+    }
+
+    if (this.temporizadorSincronizacionBorrador) {
+      clearTimeout(this.temporizadorSincronizacionBorrador);
+      this.sincronizarBorradorRemoto();
+    }
+
+    if (this.intervaloBorradoresCompartidos) {
+      clearInterval(this.intervaloBorradoresCompartidos);
+    }
+
+    if (this.intervaloBorradorVendedor) {
+      clearInterval(this.intervaloBorradorVendedor);
     }
   }
 
@@ -205,7 +245,9 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
           estadoPago: 'PENDIENTE',
           guardando: false,
           error: '',
-          expandida: true
+          expandida: true,
+          borradorId: `${this.usuarioId}-${Date.now()}-${proveedor.proveedor_id}`,
+          enviado: false
         }
       ];
       this.persistirTarjetas();
@@ -215,8 +257,19 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     this.proveedores = [];
   }
 
-  alternarTarjeta(proveedorId: number): void {
-    const tarjeta = this.obtenerTarjeta(proveedorId);
+  nombreProveedor(proveedor: ProveedorApi | RegistroEntrega['proveedor'] | null | undefined): string {
+    if (!proveedor) {
+      return 'Proveedor sin nombre';
+    }
+
+    const nombrePersona = `${proveedor.nombres ?? ''} ${proveedor.apellidos ?? ''}`.trim();
+    const nombreEmpresa = String(proveedor.nombre_empresa ?? '').trim();
+
+    return nombreEmpresa || nombrePersona || 'Proveedor sin nombre';
+  }
+
+  alternarTarjeta(proveedorId: number, borradorUsuarioId?: number): void {
+    const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
@@ -226,12 +279,32 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
   }
 
   cerrarTarjeta(proveedorId: number): void {
-    this.tarjetasProveedor = this.tarjetasProveedor.filter((tarjeta) => tarjeta.proveedor.proveedor_id !== proveedorId);
-    this.persistirTarjetas();
+    const tarjetasCerradas = this.tarjetasProveedor.filter(
+      (tarjeta) =>
+        tarjeta.proveedor.proveedor_id === proveedorId &&
+        !tarjeta.borradorUsuarioId
+    );
+    tarjetasCerradas.forEach((tarjeta) => {
+      if (tarjeta.borradorId) {
+        this.borradoresCerradosLocalmente.add(tarjeta.borradorId);
+      }
+    });
+    this.tarjetasProveedor = this.tarjetasProveedor.filter(
+      (tarjeta) =>
+        tarjeta.proveedor.proveedor_id !== proveedorId ||
+        !!tarjeta.borradorUsuarioId
+    );
+
+    if (this.temporizadorSincronizacionBorrador) {
+      clearTimeout(this.temporizadorSincronizacionBorrador);
+      this.temporizadorSincronizacionBorrador = null;
+    }
+    this.guardarTarjetasEnStorage();
+    this.sincronizarBorradorRemoto();
   }
 
-  agregarLinea(proveedorId: number): void {
-    const tarjeta = this.obtenerTarjeta(proveedorId);
+  agregarLinea(proveedorId: number, borradorUsuarioId?: number): void {
+    const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
@@ -240,8 +313,8 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     this.persistirTarjetas();
   }
 
-  eliminarLinea(proveedorId: number, indice: number): void {
-    const tarjeta = this.obtenerTarjeta(proveedorId);
+  eliminarLinea(proveedorId: number, indice: number, borradorUsuarioId?: number): void {
+    const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
@@ -255,7 +328,7 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     this.persistirTarjetas();
   }
 
-  guardarRegistro(proveedorId: number): void {
+  guardarRegistro(proveedorId: number, borradorUsuarioId?: number): void {
     this.error = '';
 
     if (this.usuarioId === 0) {
@@ -263,7 +336,7 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
       return;
     }
 
-    const tarjeta = this.obtenerTarjeta(proveedorId);
+    const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
@@ -279,6 +352,27 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     tarjeta.guardando = true;
 
     const headers = this.obtenerHeaders();
+    if (this.esVendedor) {
+      const tarjetasAEnviar = this.tarjetasProveedor.map((item) =>
+        item === tarjeta ? { ...item, enviado: true, guardando: false } : item
+      );
+      this.http
+        .put('/api/entregas-proveedor-borrador', { tarjetas: tarjetasAEnviar }, { headers })
+        .subscribe({
+          next: () => {
+            this.tarjetasProveedor = this.tarjetasProveedor.filter((item) => item !== tarjeta);
+            this.guardarTarjetasEnStorage();
+          },
+          error: () => {
+            tarjeta.error = 'No se pudo enviar el registro al administrador.';
+          },
+          complete: () => {
+            tarjeta.guardando = false;
+          }
+        });
+      return;
+    }
+
     const requests = lineasValidas.map((linea) => {
       const cantidad = linea.cantidadPollos ?? 0;
       const peso = linea.pesoTotalKg ?? 0;
@@ -294,8 +388,8 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
         peso_total_kg: peso,
         merma_kg: mermaTotal,
         costo_total: (peso + mermaTotal) * precio,
-        tipo: linea.tipoAve
-        ,estado_pago: this.esVendedor ? 'PENDIENTE' : tarjeta.estadoPago
+        tipo: linea.tipoAve,
+        estado_pago: 'PENDIENTE'
       };
 
       return this.http.post<RegistroEntrega>('/api/entregas-proveedor', payload, { headers });
@@ -303,7 +397,18 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
 
     forkJoin(requests).subscribe({
       next: () => {
-        this.cerrarTarjeta(proveedorId);
+        if (tarjeta.borradorUsuarioId && tarjeta.borradorId) {
+          this.http
+            .delete(
+              `/api/entregas-proveedor-borradores/${tarjeta.borradorUsuarioId}/${encodeURIComponent(tarjeta.borradorId)}`,
+              { headers }
+            )
+            .subscribe();
+          this.tarjetasProveedor = this.tarjetasProveedor.filter((item) => item !== tarjeta);
+          this.guardarTarjetasEnStorage();
+        } else {
+          this.cerrarTarjeta(proveedorId);
+        }
         this.cargarRegistros();
       },
       error: () => {
@@ -315,8 +420,8 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     });
   }
 
-  limpiarFormulario(proveedorId: number): void {
-    const tarjeta = this.obtenerTarjeta(proveedorId);
+  limpiarFormulario(proveedorId: number, borradorUsuarioId?: number): void {
+    const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
@@ -330,7 +435,7 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     const texto = this.filtros.texto.trim().toLowerCase();
 
     this.registrosFiltrados = this.registros.filter((registro) => {
-      const nombreProveedor = `${registro.proveedor?.nombres ?? ''} ${registro.proveedor?.apellidos ?? ''}`.toLowerCase();
+      const nombreProveedor = this.nombreProveedor(registro.proveedor).toLowerCase();
       const documento = (registro.proveedor?.ruc || registro.proveedor?.dni || '').toLowerCase();
       const tipo = (registro.tipo || '').toLowerCase();
 
@@ -538,8 +643,8 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     return proveedor.proveedor_id;
   }
 
-  trackByTarjetaProveedor(_indice: number, tarjeta: TarjetaProveedor): number {
-    return tarjeta.proveedor.proveedor_id;
+  trackByTarjetaProveedor(_indice: number, tarjeta: TarjetaProveedor): string {
+    return tarjeta.borradorId ?? `local-${tarjeta.proveedor.proveedor_id}`;
   }
 
   trackByRegistro(_indice: number, registro: RegistroEntrega): number {
@@ -570,7 +675,8 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
       }
     });
 
-    this.proveedoresHistorial = Array.from(mapa.values()).sort((a, b) => a.nombres.localeCompare(b.nombres));
+    this.proveedoresHistorial = Array.from(mapa.values())
+      .sort((a, b) => this.nombreProveedor(a).localeCompare(this.nombreProveedor(b)));
   }
 
   iniciarEdicion(registro: RegistroEntrega): void {
@@ -689,8 +795,12 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     return `${this.fechaEntrega} ${horaEntrega}:00`;
   }
 
-  private obtenerTarjeta(proveedorId: number): TarjetaProveedor | undefined {
-    return this.tarjetasProveedor.find((tarjeta) => tarjeta.proveedor.proveedor_id === proveedorId);
+  private obtenerTarjeta(proveedorId: number, borradorUsuarioId?: number): TarjetaProveedor | undefined {
+    return this.tarjetasProveedor.find(
+      (tarjeta) =>
+        tarjeta.proveedor.proveedor_id === proveedorId &&
+        tarjeta.borradorUsuarioId === borradorUsuarioId
+    );
   }
 
   private obtenerFechaActual(): string {
@@ -731,28 +841,155 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
       this.guardarTarjetasEnStorage();
       this.temporizadorPersistenciaTarjetas = null;
     }, 250);
+
+    if (this.temporizadorSincronizacionBorrador) {
+      clearTimeout(this.temporizadorSincronizacionBorrador);
+    }
+    this.temporizadorSincronizacionBorrador = setTimeout(() => {
+      this.sincronizarBorradorRemoto();
+      this.temporizadorSincronizacionBorrador = null;
+    }, 700);
   }
 
   private guardarTarjetasEnStorage(): void {
-    localStorage.setItem(this.storageTarjetasKey, JSON.stringify(this.tarjetasProveedor));
+    const tarjetasLocales = this.tarjetasProveedor.filter(
+      (tarjeta) => !tarjeta.borradorUsuarioId
+    );
+    localStorage.setItem(this.storageTarjetasKey, JSON.stringify(tarjetasLocales));
+  }
+
+  private get storageTarjetasKey(): string {
+    return `proveedores_registros_tarjetas_${this.usuarioId || 'anonimo'}`;
+  }
+
+  private sincronizarBorradorRemoto(): void {
+    if (this.usuarioId === 0) {
+      return;
+    }
+
+    const headers = this.obtenerHeaders();
+    const tarjetasLocales = this.tarjetasProveedor.filter(
+      (tarjeta) => !tarjeta.borradorUsuarioId && !tarjeta.enviado
+    );
+
+    this.http
+      .put('/api/entregas-proveedor-borrador', { tarjetas: tarjetasLocales }, { headers })
+      .subscribe();
+  }
+
+  private recuperarBorradorRemoto(esReconciliacion = false): void {
+    const headers = this.obtenerHeaders();
+    this.http
+      .get<BorradorEntregaCompartido[]>('/api/entregas-proveedor-borradores', { headers })
+      .subscribe({
+        next: (borradores) => {
+          const remoto = borradores[0];
+          const tarjetasEditables =
+            remoto?.tarjetas?.filter(
+              (tarjeta) =>
+                !tarjeta.enviado &&
+                !this.borradoresCerradosLocalmente.has(tarjeta.borradorId ?? '')
+            ) ?? [];
+          if (tarjetasEditables.length) {
+            const normalizadas = tarjetasEditables.map((tarjeta) => {
+              const borradorId =
+                tarjeta.borradorId ??
+                `${this.usuarioId}-${Date.now()}-${tarjeta.proveedor.proveedor_id}`;
+              const local = esReconciliacion
+                ? this.tarjetasProveedor.find((item) => item.borradorId === borradorId)
+                : undefined;
+
+              return {
+                ...tarjeta,
+                borradorId,
+                guardando: false,
+                error: local?.error ?? '',
+                expandida: local?.expandida ?? (tarjeta.expandida !== false),
+                estadoPago: 'PENDIENTE' as const,
+                lineas:
+                  local?.lineas ??
+                  (tarjeta.lineas?.length ? tarjeta.lineas : [this.crearLineaInicial()])
+              };
+            });
+            this.tarjetasProveedor = normalizadas;
+            this.guardarTarjetasEnStorage();
+          } else if (esReconciliacion) {
+            this.tarjetasProveedor = [];
+            this.guardarTarjetasEnStorage();
+          } else if (this.tarjetasProveedor.length) {
+            this.sincronizarBorradorRemoto();
+          }
+        }
+      });
+  }
+
+  private cargarBorradoresCompartidos(): void {
+    const headers = this.obtenerHeaders();
+    this.http
+      .get<BorradorEntregaCompartido[]>('/api/entregas-proveedor-borradores', { headers })
+      .subscribe({
+        next: (borradores) => {
+          const locales = this.tarjetasProveedor.filter(
+            (tarjeta) => !tarjeta.borradorUsuarioId
+          );
+          const remotas = borradores.flatMap((borrador) =>
+            (borrador.tarjetas ?? []).map((tarjeta) => {
+              const borradorId =
+                tarjeta.borradorId ??
+                `${borrador.usuario_id}-${tarjeta.proveedor.proveedor_id}`;
+              const existente = this.tarjetasProveedor.find(
+                (item) =>
+                  item.borradorUsuarioId === borrador.usuario_id &&
+                  item.borradorId === borradorId
+              );
+
+              return {
+                ...tarjeta,
+                borradorId,
+                borradorUsuarioId: borrador.usuario_id,
+                borradorUsuarioNombre: borrador.usuario_nombre,
+                guardando: false,
+                error: existente?.error ?? '',
+                expandida: existente?.expandida !== false,
+                estadoPago: 'PENDIENTE' as const,
+                lineas: (tarjeta.lineas ?? []).map((linea, indice) => ({
+                  ...linea,
+                  mermaKg: existente?.lineas[indice]?.mermaKg ?? null,
+                  precioKg: existente?.lineas[indice]?.precioKg ?? null
+                }))
+              };
+            })
+          );
+          this.tarjetasProveedor = [...locales, ...remotas];
+        }
+      });
   }
 
   private recuperarTarjetas(): void {
-    const contenido = localStorage.getItem(this.storageTarjetasKey);
+    const contenido =
+      localStorage.getItem(this.storageTarjetasKey) ??
+      localStorage.getItem('proveedores_registros_tarjetas');
     if (!contenido) {
       return;
     }
 
     try {
       const tarjetas: TarjetaProveedor[] = JSON.parse(contenido);
-      this.tarjetasProveedor = tarjetas.map((tarjeta) => ({
+      this.tarjetasProveedor = tarjetas
+        .filter((tarjeta) => !tarjeta.enviado)
+        .map((tarjeta) => ({
         ...tarjeta,
+        borradorId:
+          tarjeta.borradorId ??
+          `${this.usuarioId}-${Date.now()}-${tarjeta.proveedor.proveedor_id}`,
         guardando: false,
         error: tarjeta.error ?? '',
         expandida: tarjeta.expandida !== false,
         estadoPago: this.normalizarEstadoPago(tarjeta.estadoPago),
         lineas: (tarjeta.lineas && tarjeta.lineas.length > 0 ? tarjeta.lineas : [this.crearLineaInicial()])
       }));
+      this.guardarTarjetasEnStorage();
+      localStorage.removeItem('proveedores_registros_tarjetas');
     } catch {
       this.tarjetasProveedor = [];
       localStorage.removeItem(this.storageTarjetasKey);

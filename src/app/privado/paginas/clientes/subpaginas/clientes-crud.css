@@ -123,6 +123,17 @@
   color: #991b1b;
 }
 
+input.campo--invalido {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+}
+
+.consulta .mensaje--error {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+
 .tabla-contenedor {
   display: block;
   width: 100%;

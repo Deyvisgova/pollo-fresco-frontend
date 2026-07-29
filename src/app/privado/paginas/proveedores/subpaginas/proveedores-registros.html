@@ -30,7 +30,8 @@
           *ngFor="let proveedor of proveedores; trackBy: trackByProveedor"
           (click)="seleccionarProveedor(proveedor)"
         >
-          {{ proveedor.nombres }} {{ proveedor.apellidos }} ({{ proveedor.ruc || proveedor.dni }})
+          {{ nombreProveedor(proveedor) }}
+          <span *ngIf="proveedor.ruc || proveedor.dni"> ({{ proveedor.ruc || proveedor.dni }})</span>
         </button>
       </div>
     </label>
@@ -40,21 +41,30 @@
 </section>
 
 <section class="tarjeta tarjeta-proveedor" *ngFor="let tarjeta of tarjetasProveedor; trackBy: trackByTarjetaProveedor">
-  <header class="tarjeta__encabezado tarjeta-proveedor__encabezado">
-    <h3>{{ tarjeta.proveedor.nombre_empresa || 'Sin empresa' }}</h3>
-    <p class="tarjeta-proveedor__nombre">Proveedor: {{ tarjeta.proveedor.nombres }} {{ tarjeta.proveedor.apellidos }}</p>
+  <header class="proveedor-resumen">
+    <div class="proveedor-resumen__identidad">
+      <h3>{{ nombreProveedor(tarjeta.proveedor) }}</h3>
+      <p>
+        <span>{{ tarjeta.proveedor.ruc ? 'RUC' : 'DNI' }}</span>
+        <strong>{{ tarjeta.proveedor.ruc || tarjeta.proveedor.dni || 'Sin documento' }}</strong>
+      </p>
+      <small class="proveedor-resumen__origen" *ngIf="tarjeta.borradorUsuarioId">
+        Enviado por {{ tarjeta.borradorUsuarioNombre }}
+      </small>
+    </div>
 
-    <div class="tarjeta-proveedor__iconos">
+    <div class="proveedor-resumen__controles">
       <button
         class="icono-btn"
         type="button"
-        (click)="alternarTarjeta(tarjeta.proveedor.proveedor_id)"
+        (click)="alternarTarjeta(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)"
         [attr.aria-label]="tarjeta.expandida ? 'Contraer tarjeta' : 'Expandir tarjeta'"
         [title]="tarjeta.expandida ? 'Contraer' : 'Expandir'"
       >
         <span aria-hidden="true">{{ tarjeta.expandida ? '−' : '+' }}</span>
       </button>
       <button
+        *ngIf="!tarjeta.borradorUsuarioId"
         class="icono-btn icono-btn--cerrar"
         type="button"
         (click)="cerrarTarjeta(tarjeta.proveedor.proveedor_id)"
@@ -67,17 +77,7 @@
   </header>
 
   <ng-container *ngIf="tarjeta.expandida">
-    <p class="tarjeta-proveedor__documento">{{ tarjeta.proveedor.ruc || tarjeta.proveedor.dni }}</p>
-
     <div class="lineas">
-      <label class="campo campo--estado" *ngIf="!esVendedor">
-        <span>Estado de pago</span>
-        <select [(ngModel)]="tarjeta.estadoPago" (ngModelChange)="persistirTarjetas()" name="estadoPago{{ tarjeta.proveedor.proveedor_id }}">
-          <option value="PENDIENTE">Pendiente</option>
-          <option value="PAGADO">Pagado</option>
-        </select>
-      </label>
-
       <div class="linea" *ngFor="let linea of tarjeta.lineas; let i = index; trackBy: trackByLinea">
         <label class="campo">
           <span>Tipo</span>
@@ -135,7 +135,7 @@
         <button
           class="boton boton--link boton--peligro"
           type="button"
-          (click)="eliminarLinea(tarjeta.proveedor.proveedor_id, i)"
+          (click)="eliminarLinea(tarjeta.proveedor.proveedor_id, i, tarjeta.borradorUsuarioId)"
           *ngIf="tarjeta.lineas.length > 1"
         >
           Quitar
@@ -148,18 +148,18 @@
 
     <p class="mensaje mensaje--error" *ngIf="!esVendedor && entregasParaPagarIds.length === 0">No hay entregas pendientes para pagar con el filtro actual.</p>
     <div class="acciones">
-      <button class="boton boton--secundario boton--compacto" type="button" (click)="agregarLinea(tarjeta.proveedor.proveedor_id)">
+      <button class="boton boton--secundario boton--compacto" type="button" (click)="agregarLinea(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)">
         Agregar linea
       </button>
       <button
         class="boton boton--primario boton--compacto"
         type="button"
         [disabled]="tarjeta.guardando"
-        (click)="guardarRegistro(tarjeta.proveedor.proveedor_id)"
+        (click)="guardarRegistro(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)"
       >
         Guardar
       </button>
-      <button class="boton boton--secundario boton--compacto" type="button" (click)="limpiarFormulario(tarjeta.proveedor.proveedor_id)">
+      <button class="boton boton--secundario boton--compacto" type="button" (click)="limpiarFormulario(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)">
         Limpiar
       </button>
     </div>
@@ -183,7 +183,7 @@
       <select [(ngModel)]="filtros.proveedorId" (ngModelChange)="aplicarFiltros()" name="filtroProveedorId">
         <option value="">Todos</option>
         <option *ngFor="let proveedor of proveedoresHistorial; trackBy: trackByProveedor" [value]="proveedor.proveedor_id">
-          {{ proveedor.nombres }} {{ proveedor.apellidos }}
+          {{ nombreProveedor(proveedor) }}
         </option>
       </select>
     </label>
@@ -243,7 +243,7 @@
       <tbody>
         <tr *ngFor="let registro of registrosFiltrados; trackBy: trackByRegistro">
           <td data-label="Proveedor">
-            {{ registro.proveedor?.nombres }} {{ registro.proveedor?.apellidos }}
+            {{ nombreProveedor(registro.proveedor) }}
             <div class="nota">{{ registro.proveedor?.ruc || registro.proveedor?.dni }}</div>
           </td>
 

@@ -52,6 +52,22 @@
   border-radius: 10px;
 }
 
+.boton-limpiar {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #e8eef7;
+  color: #15366b;
+  font-weight: 600;
+  cursor: pointer;
+  height: 40px;
+}
+
+.boton-limpiar:hover,
+.boton-pdf:hover {
+  background: #dbeafe;
+}
+
 .tabla {
   width: 100%;
   border-collapse: separate;

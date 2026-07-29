@@ -125,16 +125,24 @@ export class PrivadoProveedoresCrud implements OnInit {
     }
 
     if (documento.length === 8) {
-      this.consultarApi(`dni/${documento}`, this.autocompletarDesdeDni.bind(this));
+      this.verificarProveedorExistente(documento, () =>
+        this.consultarApi(`dni/${documento}`, this.autocompletarDesdeDni.bind(this))
+      );
       return;
     }
 
     if (documento.length === 11) {
-      this.consultarApi(`ruc/${documento}`, this.autocompletarDesdeRuc.bind(this));
+      this.verificarProveedorExistente(documento, () =>
+        this.consultarApi(`ruc/${documento}`, this.autocompletarDesdeRuc.bind(this))
+      );
       return;
     }
 
     this.consultaError = 'El documento debe tener 8 digitos (DNI) o 11 digitos (RUC).';
+  }
+
+  limpiarMensajeConsulta(): void {
+    this.consultaError = '';
   }
 
   guardarProveedor(): void {
@@ -279,6 +287,30 @@ export class PrivadoProveedoresCrud implements OnInit {
       complete: () => {
         this.consultaCargando = false;
       }
+    });
+  }
+
+  private verificarProveedorExistente(documento: string, continuar: () => void): void {
+    this.consultaCargando = true;
+    this.http.get<ProveedorApi[]>('/api/proveedores', {
+      headers: this.obtenerHeaders(),
+      params: { search: documento }
+    }).subscribe({
+      next: (proveedores) => {
+        const existente = proveedores.some((proveedor) =>
+          String(proveedor.dni ?? '').trim() === documento ||
+          String(proveedor.ruc ?? '').trim() === documento
+        );
+
+        if (existente) {
+          this.consultaError = 'El proveedor ya existe.';
+          this.consultaCargando = false;
+          return;
+        }
+
+        continuar();
+      },
+      error: () => continuar()
     });
   }
 

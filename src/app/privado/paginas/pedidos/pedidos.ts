@@ -115,7 +115,7 @@ interface DetalleFormulario {
   cantidad: number;
   unidad: 'KG' | 'UND';
   descripcion: string;
-  precioUnitario: number;
+  precioUnitario: number | null;
   productoId?: number | null;
   grupoVenta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
   presentacionVenta?: PresentacionHuevo;
@@ -198,6 +198,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   clienteSeleccionado: PedidoCliente | null = null;
 
   fechaHoraCreacion = '';
+  fechaHoraPagoActual = '';
   tipoPedidoFormulario: 'MESA' | 'DELIVERY' = 'DELIVERY';
   mesaFormulario = '';
   detalles: DetalleFormulario[] = [this.crearDetalleVacio()];
@@ -237,6 +238,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   filtroClienteRegistros = '';
   filtroFechaDesdeRegistros = '';
   filtroFechaHastaRegistros = '';
+  filtroTipoPedidoRegistros = '';
   filtroEstadoRegistros = '';
   filtroEstadoPagoRegistros = '';
   private readonly claveVueltosPagados = 'pedidos_delivery_vueltos_pagados';
@@ -258,6 +260,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   private vueltosPagados = new Set<number>();
   private reinicioVistaDeliveryTimer: ReturnType<typeof setTimeout> | null =
     null;
+  private relojPedidoTimer: ReturnType<typeof setInterval> | null = null;
+  private cuentasActualizacionTimer: ReturnType<typeof setInterval> | null = null;
   @ViewChild('mapaDeliveryContenedor')
   private mapaDeliveryContenedor?: ElementRef<HTMLDivElement>;
   mostrarMapaDelivery = false;
@@ -279,6 +283,13 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   ngOnInit(): void {
     this.cargarVueltosPagados();
     this.fechaHoraCreacion = this.fechaActualIsoLocal();
+    this.fechaHoraPagoActual = this.formatearFechaHoraLimaActual();
+    this.relojPedidoTimer = setInterval(() => {
+      this.fechaHoraPagoActual = this.formatearFechaHoraLimaActual();
+      if (this.subpaginaActiva === 'registrar' && !this.guardandoPedido) {
+        this.fechaHoraCreacion = this.fechaActualIsoLocal();
+      }
+    }, 1000);
     this.programarReinicioVistaDelivery();
 
     if (this.usuarioEsDelivery()) {
@@ -296,6 +307,13 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   ngOnDestroy(): void {
+    this.detenerActualizacionCuenta();
+
+    if (this.relojPedidoTimer !== null) {
+      clearInterval(this.relojPedidoTimer);
+      this.relojPedidoTimer = null;
+    }
+
     if (this.reinicioVistaDeliveryTimer !== null) {
       clearTimeout(this.reinicioVistaDeliveryTimer);
       this.reinicioVistaDeliveryTimer = null;
@@ -313,6 +331,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   cambiarSubpagina(
     subpagina: 'registrar' | 'registros' | 'cuentas' | 'delivery',
   ): void {
+    if (subpagina !== 'cuentas') {
+      this.detenerActualizacionCuenta();
+    }
+
     if (this.usuarioEsDelivery()) {
       this.subpaginaActiva = 'delivery';
       this.cargarPedidos('delivery');
@@ -393,6 +415,12 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           }
           this.cuentasPorCobrar = cuentas;
           this.pedidos = cuentas.flatMap((cuenta) => cuenta.pedidos ?? []);
+          if (this.cuentaClienteSeleccionada) {
+            const clienteId = this.cuentaClienteSeleccionada.cliente.cliente_id;
+            this.cuentaClienteSeleccionada =
+              cuentas.find((cuenta) => cuenta.cliente.cliente_id === clienteId) ??
+              null;
+          }
           this.aplicarFiltro();
           this.cargando = false;
         },
@@ -525,11 +553,21 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         !this.filtroEstadoRegistros ||
         this.obtenerEtiquetaEstado(pedido.estado_id) ===
           this.filtroEstadoRegistros;
+      const coincideTipoPedido =
+        !usarFiltrosRegistros ||
+        !this.filtroTipoPedidoRegistros ||
+        (pedido.tipo_pedido ?? 'DELIVERY') ===
+          this.filtroTipoPedidoRegistros;
       const coincideEstadoPago =
         !usarFiltrosRegistros ||
         !this.filtroEstadoPagoRegistros ||
-        this.obtenerEtiquetaEstadoPago(pedido) ===
-          this.filtroEstadoPagoRegistros;
+        (this.filtroEstadoPagoRegistros === 'VUELTO_PENDIENTE'
+          ? this.mostrarAccionPagarVuelto(pedido)
+          : this.filtroEstadoPagoRegistros === 'VUELTO_ENTREGADO'
+            ? this.obtenerMontoVuelto(pedido) > 0 &&
+              this.estaVueltoPagado(pedido)
+            : this.obtenerEtiquetaEstadoPago(pedido) ===
+              this.filtroEstadoPagoRegistros);
       const coincideFechaDesde =
         !usarFiltrosRegistros ||
         !fechaDesde ||
@@ -546,6 +584,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         coincideFechaDelivery &&
         coincideCuentaPendiente &&
         coincideCliente &&
+        coincideTipoPedido &&
         coincideEstado &&
         coincideEstadoPago &&
         coincideFechaDesde &&
@@ -559,6 +598,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.filtroClienteRegistros = '';
     this.filtroFechaDesdeRegistros = '';
     this.filtroFechaHastaRegistros = '';
+    this.filtroTipoPedidoRegistros = '';
     this.filtroEstadoRegistros = '';
     this.filtroEstadoPagoRegistros = '';
     this.aplicarFiltro();
@@ -731,12 +771,17 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.productosFiltrados = [];
   }
 
+  seleccionarProductoSugerido(nombre: string): void {
+    this.productoSeleccionado = nombre;
+    this.seleccionarProductoDesdeBuscador();
+  }
+
   agregarLineaDetalle(descripcion = ''): void {
     this.detalles.push({
       cantidad: 1,
       unidad: 'KG',
       descripcion,
-      precioUnitario: 0,
+      precioUnitario: null,
       productoId: null,
       grupoVenta: null,
       presentacionVenta: 'UNIDAD',
@@ -877,7 +922,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       (item) =>
         item.descripcion.trim() &&
         item.cantidad > 0 &&
-        item.precioUnitario >= 0,
+        Number(item.precioUnitario ?? 0) >= 0,
     );
 
     if (!detallesValidos.length) {
@@ -1390,10 +1435,29 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   abrirCuentaCliente(cuenta: CuentaCliente): void {
     this.cuentaClienteSeleccionada = cuenta;
     this.mensajeError = '';
+    this.iniciarActualizacionCuenta();
   }
 
   cerrarCuentaCliente(): void {
     this.cuentaClienteSeleccionada = null;
+    this.detenerActualizacionCuenta();
+  }
+
+  private iniciarActualizacionCuenta(): void {
+    this.detenerActualizacionCuenta();
+    this.cargarCuentasPorCobrar();
+    this.cuentasActualizacionTimer = setInterval(() => {
+      if (this.cuentaClienteSeleccionada && this.subpaginaActiva === 'cuentas') {
+        this.cargarCuentasPorCobrar();
+      }
+    }, 5000);
+  }
+
+  private detenerActualizacionCuenta(): void {
+    if (this.cuentasActualizacionTimer !== null) {
+      clearInterval(this.cuentasActualizacionTimer);
+      this.cuentasActualizacionTimer = null;
+    }
   }
 
   abrirRegistroPagoCliente(cuenta: CuentaCliente): void {
@@ -1487,6 +1551,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         next: (pedidoActualizado) => {
           this.guardandoGestion = false;
           this.pedidoSeleccionado = pedidoActualizado as PedidoDelivery;
+          this.montoRecibido = null;
           this.recargarVistaActual();
         },
         error: (error) => {
@@ -1981,6 +2046,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     return new Intl.DateTimeFormat('es-PE', {
+      timeZone: 'America/Lima',
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -2015,6 +2081,13 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       !!ultimoPago &&
       Number(ultimoPago.vuelto ?? 0) > 0 &&
       !this.estaVueltoPagado(pedido)
+    );
+  }
+
+  obtenerMontoVuelto(pedido: PedidoDelivery): number {
+    return Math.max(
+      0,
+      Number(Number(this.obtenerUltimoPago(pedido)?.vuelto ?? 0).toFixed(2)),
     );
   }
 
@@ -2103,6 +2176,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     return new Intl.DateTimeFormat('es-PE', {
+      timeZone: 'America/Lima',
       weekday: 'long',
       day: '2-digit',
       month: '2-digit',
@@ -2276,20 +2350,17 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   private cargarStockDisponible(): void {
     this.http
       .get<
-        LoteApi[]
-      >('/api/otros-productos/lotes', { headers: this.obtenerHeaders() })
+        Array<{ producto_id: number; cantidad: number }>
+      >('/api/otros-productos/stock-disponible', { headers: this.obtenerHeaders() })
       .subscribe({
-        next: (lotes) => {
+        next: (productosConStock) => {
           const stockPorProducto = new Map<number, number>();
-          lotes
-            .filter((lote) => lote.estado === 'ABIERTO')
-            .forEach((lote) => {
-              const acumulado = stockPorProducto.get(lote.producto_id) ?? 0;
-              stockPorProducto.set(
-                lote.producto_id,
-                acumulado + Number(lote.cantidad ?? 0),
-              );
-            });
+          productosConStock.forEach((producto) => {
+            stockPorProducto.set(
+              Number(producto.producto_id),
+              Number(producto.cantidad ?? 0),
+            );
+          });
 
           this.stockDisponiblePorProducto = stockPorProducto;
         },
@@ -2531,7 +2602,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       cantidad: 1,
       unidad: 'KG',
       descripcion: '',
-      precioUnitario: 0,
+      precioUnitario: null,
       productoId: null,
       grupoVenta: null,
       presentacionVenta: 'UNIDAD',
@@ -2587,7 +2658,20 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   private fechaActualIsoLocal(): string {
     const ahora = new Date();
     const offset = ahora.getTimezoneOffset() * 60000;
-    return new Date(ahora.getTime() - offset).toISOString().slice(0, 16);
+    return new Date(ahora.getTime() - offset).toISOString().slice(0, 19);
+  }
+
+  private formatearFechaHoraLimaActual(): string {
+    return new Intl.DateTimeFormat('es-PE', {
+      timeZone: 'America/Lima',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date());
   }
 
   private programarReinicioVistaDelivery(): void {

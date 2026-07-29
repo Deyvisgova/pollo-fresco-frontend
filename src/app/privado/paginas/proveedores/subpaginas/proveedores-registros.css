@@ -99,6 +99,156 @@
   flex: 0 0 auto;
 }
 
+.proveedor-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.proveedor-resumen__identidad {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.proveedor-resumen__identidad h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.proveedor-resumen__identidad p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #64748b;
+  font-size: .8rem;
+}
+
+.proveedor-resumen__identidad p strong {
+  color: #334155;
+  font-weight: 700;
+}
+
+.proveedor-resumen__origen {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.proveedor-resumen__controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .proveedor-resumen {
+    align-items: flex-start;
+  }
+
+  .proveedor-resumen__controles .icono-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.borradores-en-curso {
+  border-left: 5px solid #0ea5e9;
+}
+
+.borradores-en-curso__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.borradores-en-curso__titulo h3,
+.borradores-en-curso__titulo p {
+  margin: 0;
+}
+
+.borradores-en-curso__titulo p {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: .82rem;
+}
+
+.borradores-en-curso__titulo > span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: .76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.borrador-vendedor {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #bae6fd;
+  border-radius: 12px;
+  background: #f8fcff;
+}
+
+.borrador-vendedor__usuario {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.borrador-vendedor__usuario small {
+  color: #64748b;
+}
+
+.borrador-proveedor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #bae6fd;
+}
+
+.borrador-proveedor > span {
+  color: #0369a1;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.borrador-lineas {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+
+.borrador-lineas small {
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .borradores-en-curso__titulo,
+  .borrador-vendedor__usuario {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .icono-btn {
   width: 34px;
   height: 34px;

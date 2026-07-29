@@ -427,7 +427,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     };
   }
 
-  eliminarLote(lote: LoteRegistro): void {
+  inhabilitarLote(lote: LoteRegistro): void {
     if (lote.estado === 'CERRADO') {
       return;
     }
@@ -439,11 +439,11 @@ export class PrivadoOtrosProductosLotes implements OnInit {
 
     swal
       .fire({
-        title: 'Eliminar lote - ',
-        text: 'Esta accion no se puede deshacer.',
+        title: 'Inhabilitar lote',
+        text: 'El lote permanecerá en el historial, pero ya no podrá utilizarse ni editarse.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Si, eliminar',
+        confirmButtonText: 'Sí, inhabilitar',
         cancelButtonText: 'Cancelar'
       })
       .then((resultado) => {
@@ -452,21 +452,25 @@ export class PrivadoOtrosProductosLotes implements OnInit {
         }
         const headers = this.obtenerHeaders();
         this.http
-          .delete(`/api/otros-productos/lotes/${lote.compraLoteId}`, { headers })
+          .patch(`/api/otros-productos/lotes/${lote.compraLoteId}/inhabilitar`, {}, { headers })
           .subscribe({
             next: () => {
-              this.lotes = this.lotes.filter((item) => item.compraLoteId !== lote.compraLoteId);
+              this.lotes = this.lotes.map((item) =>
+                item.compraLoteId === lote.compraLoteId
+                  ? { ...item, estado: 'CERRADO' }
+                  : item
+              );
               swal.fire({
-                title: 'Eliminado',
-                text: 'El lote se elimino correctamente.',
+                title: 'Inhabilitado',
+                text: 'El lote se inhabilitó y permanece disponible en el historial.',
                 icon: 'success',
               });
             },
             error: () => {
-              this.mensajeError = 'No pudimos eliminar el lote. Intenta nuevamente.';
+              this.mensajeError = 'No pudimos inhabilitar el lote. Intenta nuevamente.';
               swal.fire({
                 title: 'Error',
-                text: 'No se pudo eliminar el lote.',
+                text: 'No se pudo inhabilitar el lote.',
                 icon: 'error',
               });
             }

@@ -47,7 +47,7 @@
 
         <label class="campo campo--fecha">
           <span>Fecha y hora</span>
-          <input type="datetime-local" [(ngModel)]="fechaHoraCreacion" />
+          <input type="datetime-local" [(ngModel)]="fechaHoraCreacion" step="1" readonly />
         </label>
       </div>
 
@@ -67,16 +67,21 @@
                 id="productoBusqueda"
                 [(ngModel)]="productoSeleccionado"
                 (input)="actualizarBusquedaProductos()"
-                (change)="seleccionarProductoDesdeBuscador()"
                 type="text"
                 placeholder="Buscar producto..."
-                list="productosDisponibles"
+                autocomplete="off"
               />
             </div>
+            <div class="producto-sugerencias" *ngIf="productosFiltrados.length">
+              <button
+                type="button"
+                *ngFor="let producto of productosFiltrados"
+                (click)="seleccionarProductoSugerido(producto)"
+              >
+                {{ producto }}
+              </button>
+            </div>
           </div>
-          <datalist id="productosDisponibles">
-            <option *ngFor="let producto of productosFiltrados" [value]="producto"></option>
-          </datalist>
           <button type="button" class="boton boton--primario" (click)="agregarLineaDetalle()">Agregar fila</button>
         </div>
       </div>
@@ -91,25 +96,43 @@
           <span></span>
         </div>
         <div class="tabla-detalle__fila" *ngFor="let item of detalles; let i = index">
-          <input [(ngModel)]="item.cantidad" (ngModelChange)="validarCantidadPorStock(i)" type="number" min="0" step="0.01" />
-          <select [(ngModel)]="item.unidad" *ngIf="!esDetalleHuevos(item); else presentacionHuevoPedido">
-            <option value="KG">KG</option>
-            <option value="UND">UND</option>
-          </select>
-          <ng-template #presentacionHuevoPedido>
-            <select [(ngModel)]="item.presentacionVenta" (ngModelChange)="validarCantidadPorStock(i)">
-              <option *ngFor="let presentacion of presentacionesHuevo" [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+          <label class="detalle-campo">
+            <span>Cantidad</span>
+            <input [(ngModel)]="item.cantidad" (ngModelChange)="validarCantidadPorStock(i)" type="number" min="0" step="0.01" />
+          </label>
+          <label class="detalle-campo" *ngIf="!esDetalleHuevos(item); else presentacionHuevoPedido">
+            <span>Unidad</span>
+            <select [(ngModel)]="item.unidad">
+              <option value="KG">KG</option>
+              <option value="UND">UND</option>
             </select>
+          </label>
+          <ng-template #presentacionHuevoPedido>
+            <label class="detalle-campo">
+              <span>Unidad</span>
+              <select [(ngModel)]="item.presentacionVenta" (ngModelChange)="validarCantidadPorStock(i)">
+                <option *ngFor="let presentacion of presentacionesHuevo" [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+              </select>
+            </label>
           </ng-template>
-          <input [(ngModel)]="item.descripcion" type="text" placeholder="Escribe nombre del producto" />
-          <input
-            [(ngModel)]="item.precioUnitario"
-            type="number"
-            min="0"
-            step="0.01"
-            [placeholder]="esDetalleHuevos(item) ? 'Precio total' : 'Precio unitario'"
-          />
-          <span class="tabla-detalle__total">S/ {{ totalDetalle(item) | number: '1.2-2' }}</span>
+          <label class="detalle-campo">
+            <span>Descripción</span>
+            <input [(ngModel)]="item.descripcion" type="text" placeholder="Escribe nombre del producto" />
+          </label>
+          <label class="detalle-campo">
+            <span>Precio</span>
+            <input
+              [(ngModel)]="item.precioUnitario"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </label>
+          <div class="detalle-campo detalle-campo--total">
+            <span>Total</span>
+            <strong class="tabla-detalle__total">S/ {{ totalDetalle(item) | number: '1.2-2' }}</strong>
+          </div>
           <button
             type="button"
             class="boton-icono"
@@ -138,7 +161,7 @@
     <article class="tarjeta tabla-pedidos">
       <div class="tarjeta__titulo">
         <h4>Pedidos registrados</h4>
-        <input type="text" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()" placeholder="Buscar pedido, cliente o referencia..." />
+        <span class="badge badge--info">Cantidad: {{ pedidosFiltrados.length }}</span>
       </div>
 
       <div class="filtros-registros filtros-registros--panel">
@@ -170,6 +193,15 @@
           </label>
 
           <label class="filtros-registros__campo">
+            <span>Tipo de pedido</span>
+            <select class="filtros-registros__control" [(ngModel)]="filtroTipoPedidoRegistros" (ngModelChange)="aplicarFiltro()">
+              <option value="">Todos los tipos</option>
+              <option value="MESA">Mesa</option>
+              <option value="DELIVERY">Delivery</option>
+            </select>
+          </label>
+
+          <label class="filtros-registros__campo">
             <span>Estado del pedido</span>
             <select class="filtros-registros__control" [(ngModel)]="filtroEstadoRegistros" (ngModelChange)="aplicarFiltro()">
               <option value="">Todos los estados</option>
@@ -186,6 +218,8 @@
               <option value="PENDIENTE">Pendiente</option>
               <option value="PARCIAL">Pago recibido, queda saldo</option>
               <option value="COMPLETO">Completo</option>
+              <option value="VUELTO_PENDIENTE">Vuelto por entregar</option>
+              <option value="VUELTO_ENTREGADO">Vuelto entregado</option>
               <option value="SIN REGISTRO">Sin registro</option>
               <option value="CANCELADO">Cancelado</option>
             </select>
@@ -197,7 +231,7 @@
         <table class="tabla tabla--registros">
         <thead>
           <tr>
-            <th>Nro</th>
+            <th>Tipo de pedido</th>
             <th>Cliente</th>
             <th>Fecha</th>
             <th>Total</th>
@@ -208,28 +242,37 @@
         </thead>
         <tbody>
           <tr *ngFor="let pedido of pedidosFiltrados">
-            <td data-label="Nro">{{ obtenerNumeroVisualPedido(pedido) }}</td>
+            <td data-label="Tipo de pedido">
+              <span
+                class="badge"
+                [ngClass]="pedido.tipo_pedido === 'MESA' ? 'badge--warning' : 'badge--info'"
+              >
+                {{ obtenerTipoPedido(pedido) }}
+              </span>
+            </td>
             <td data-label="Cliente">{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</td>
             <td data-label="Fecha">{{ obtenerFechaHoraCorta(pedido.fecha_hora_creacion) }}</td>
             <td data-label="Total">S/ {{ pedido.total | number: '1.2-2' }}</td>
             <td data-label="Estado">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</td>
             <td data-label="Estado de pago">
-              <div class="estado-pago-tabla">
-                <span class="badge badge--wrap badge--tabla" [ngClass]="obtenerClaseBadgePago(pedido)">{{ obtenerEstadoPagoTabla(pedido) }}</span>
-                <button
-                  *ngIf="mostrarAccionPagarTodo(pedido)"
-                  type="button"
-                  class="boton boton-tabla boton-tabla--estado-pago"
-                  (click)="pagarTodoPedido(pedido)">
-                  Pagar todo
-                </button>
-                <button
-                  *ngIf="mostrarAccionPagarVuelto(pedido)"
-                  type="button"
-                  class="boton boton-tabla boton-tabla--estado-pago boton-tabla--vuelto"
-                  (click)="pagarVueltoPedido(pedido)">
-                  Pagar vuelto
-                </button>
+              <div class="estado-pago-resumen-tabla">
+                <span class="badge" [ngClass]="obtenerClaseBadgePago(pedido)">
+                  {{ obtenerEtiquetaEstadoPago(pedido) === 'PARCIAL' ? 'PAGO PARCIAL' : obtenerEtiquetaEstadoPago(pedido) }}
+                </span>
+                <div class="estado-pago-resumen-tabla__montos">
+                  <small class="estado-pago-resumen-tabla__pagado" *ngIf="obtenerMontoPagado(pedido) > 0">
+                    Pagado <b>S/ {{ obtenerMontoPagado(pedido) | number: '1.2-2' }}</b>
+                  </small>
+                  <small class="estado-pago-resumen-tabla__pendiente" *ngIf="obtenerSaldoPendiente(pedido) > 0">
+                    Pendiente <b>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</b>
+                  </small>
+                  <small class="estado-pago-resumen-tabla__vuelto" *ngIf="mostrarAccionPagarVuelto(pedido)">
+                    Vuelto por entregar <b>S/ {{ obtenerMontoVuelto(pedido) | number: '1.2-2' }}</b>
+                  </small>
+                  <small class="estado-pago-resumen-tabla__vuelto-entregado" *ngIf="obtenerMontoVuelto(pedido) > 0 && estaVueltoPagado(pedido)">
+                    Vuelto entregado <b>S/ {{ obtenerMontoVuelto(pedido) | number: '1.2-2' }}</b>
+                  </small>
+                </div>
               </div>
             </td>
             <td data-label="Acciones">
@@ -249,6 +292,13 @@
                   class="boton boton-tabla boton-tabla--comprobante"
                   (click)="emitirComprobantePedido(pedido)">
                   Emitir comprobante
+                </button>
+                <button
+                  *ngIf="mostrarAccionPagarVuelto(pedido)"
+                  type="button"
+                  class="boton boton-tabla boton-tabla--confirmar-vuelto"
+                  (click)="pagarVueltoPedido(pedido)">
+                  Confirmar vuelto
                 </button>
                 <span *ngIf="pedido.comprobante" class="badge badge--comprobante" title="Comprobante ya emitido">
                   {{ obtenerEtiquetaComprobante(pedido) }}
@@ -278,10 +328,9 @@
       <div class="cuentas-grid" *ngIf="cuentasFiltradas.length; else sinCuentasPendientes">
         <article class="cuenta-card" *ngFor="let cuenta of cuentasFiltradas">
           <div class="cuenta-card__top">
-            <div class="cuenta-card__avatar">{{ obtenerInicialesCliente(cuenta.cliente) }}</div>
             <div>
               <h5>{{ obtenerNombreCliente(cuenta.cliente) }}</h5>
-              <p>{{ cuenta.cliente.celular || cuenta.cliente.dni || cuenta.cliente.ruc || 'Sin contacto registrado' }}</p>
+              <p>Celular: {{ cuenta.cliente.celular || 'Sin celular registrado' }}</p>
             </div>
           </div>
 
@@ -290,58 +339,8 @@
             <strong>S/ {{ cuenta.saldo_pendiente | number: '1.2-2' }}</strong>
           </div>
 
-          <div class="cuenta-card__metricas">
-            <span><small>Pagado</small><strong>S/ {{ cuenta.monto_pagado | number: '1.2-2' }}</strong></span>
-            <span><small>Pedidos</small><strong>{{ cuenta.cantidad_pedidos_pendientes }}</strong></span>
-            <span><small>Deuda antigua</small><strong>{{ obtenerFechaHoraCorta(cuenta.fecha_deuda_mas_antigua) }}</strong></span>
-          </div>
-
-          <div class="cuenta-card__ultimo">
-            <span>Ultimo pago</span>
-            <strong *ngIf="cuenta.ultimo_pago; else sinPagoCliente">{{ obtenerFechaHoraCorta(cuenta.ultimo_pago.fecha_hora) }} - S/ {{ cuenta.ultimo_pago.monto | number: '1.2-2' }}</strong>
-            <ng-template #sinPagoCliente><strong>Sin pagos registrados</strong></ng-template>
-          </div>
-
-          <div class="cuenta-card__detalle">
-            <strong>Detalle pendiente</strong>
-            <div class="cuenta-card__pedido" *ngFor="let pedido of cuenta.pedidos.slice(0, 2)">
-              <div class="cuenta-card__pedido-top">
-                <span>Pedido #{{ pedido.pedido_id }} - {{ obtenerFechaHoraCorta(pedido.fecha_hora_creacion) }}</span>
-                <strong>Debe S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</strong>
-              </div>
-              <div class="cuenta-card__producto" *ngFor="let detalle of pedido.detalles">
-                <span>{{ detalle.cantidad }} {{ detalle.unidad }} {{ detalle.descripcion }}</span>
-                  <strong>S/ {{ detalle.subtotal | number: '1.2-2' }}</strong>
-                </div>
-                <div class="cuenta-card__pedido-acciones">
-                  <button
-                    type="button"
-                    class="boton boton--primario boton--compacto"
-                    (click)="abrirRegistroPagoCuenta(pedido)">
-                    Pagar pedido
-                  </button>
-                  <button
-                    type="button"
-                    class="boton boton--whatsapp boton--compacto"
-                    [disabled]="!tieneWhatsappCliente(cuenta.cliente)"
-                    (click)="abrirWhatsappPedidoPendiente(cuenta, pedido)">
-                    WhatsApp pedido
-                  </button>
-                </div>
-            </div>
-            <small *ngIf="cuenta.pedidos.length > 2">Hay {{ cuenta.pedidos.length - 2 }} pedido(s) mas. Usa Ver cuenta.</small>
-          </div>
-
           <div class="cuenta-card__acciones">
-            <button type="button" class="boton boton--primario" (click)="abrirRegistroPagoCliente(cuenta)">Registrar pago</button>
-            <button type="button" class="boton boton--secundario" (click)="abrirCuentaCliente(cuenta)">Ver cuenta</button>
-            <button
-              type="button"
-              class="boton boton--whatsapp"
-              [disabled]="!tieneWhatsappCliente(cuenta.cliente)"
-              (click)="abrirWhatsappCuenta(cuenta)">
-              {{ tieneWhatsappCliente(cuenta.cliente) ? 'WhatsApp cuenta' : 'Sin WhatsApp' }}
-            </button>
+            <button type="button" class="boton boton--primario" (click)="abrirCuentaCliente(cuenta)">Ver cuenta</button>
           </div>
         </article>
       </div>
@@ -454,7 +453,20 @@
               <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
             </div>
             <div class="delivery-card__fila"><span>Cliente</span><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong></div>
-            <div class="delivery-card__fila"><span>Pago</span><strong class="badge badge--wrap" [ngClass]="obtenerClaseBadgePago(pedido)">{{ obtenerResumenEstadoPago(pedido) }}</strong></div>
+            <div class="delivery-card__fila delivery-card__fila--pago">
+              <span>Pago</span>
+              <div class="delivery-pago-resumen">
+                <strong class="badge" [ngClass]="obtenerClaseBadgePago(pedido)">
+                  {{ obtenerEtiquetaEstadoPago(pedido) === 'PARCIAL' ? 'PAGO PARCIAL' : obtenerEtiquetaEstadoPago(pedido) }}
+                </strong>
+                <small class="delivery-pago-resumen__pagado" *ngIf="obtenerMontoPagado(pedido) > 0">
+                  Pagado <b>S/ {{ obtenerMontoPagado(pedido) | number: '1.2-2' }}</b>
+                </small>
+                <small class="delivery-pago-resumen__pendiente" *ngIf="obtenerSaldoPendiente(pedido) > 0">
+                  Pendiente <b>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</b>
+                </small>
+              </div>
+            </div>
             <ng-container *ngTemplateOutlet="accesosDirectosDelivery; context: { pedido: pedido }"></ng-container>
           </div>
         </div>
@@ -624,8 +636,8 @@
     </header>
 
     <section class="cuenta-modal-resumen">
-      <span><small>Total deuda</small><strong>S/ {{ cuentaClienteSeleccionada.total_deuda | number: '1.2-2' }}</strong></span>
-      <span><small>Pagado</small><strong>S/ {{ cuentaClienteSeleccionada.monto_pagado | number: '1.2-2' }}</strong></span>
+      <span class="cuenta-modal-resumen__deuda"><small>Total deuda</small><strong>S/ {{ cuentaClienteSeleccionada.total_deuda | number: '1.2-2' }}</strong></span>
+      <span class="cuenta-modal-resumen__pagado"><small>Pagado</small><strong>S/ {{ cuentaClienteSeleccionada.monto_pagado | number: '1.2-2' }}</strong></span>
       <span class="cuenta-modal-resumen__saldo"><small>Saldo pendiente</small><strong>S/ {{ cuentaClienteSeleccionada.saldo_pendiente | number: '1.2-2' }}</strong></span>
     </section>
 
@@ -662,13 +674,23 @@
                 <span>Total pedido</span>
                 <strong>S/ {{ pedido.total | number: '1.2-2' }}</strong>
               </div>
-              <button
-                type="button"
-                class="boton boton--primario cuenta-pedido__pagar"
-                (click)="abrirRegistroPagoCuenta(pedido)"
-              >
-                Pagar este pedido
-              </button>
+              <div class="cuenta-pedido__acciones-modal">
+                <button
+                  type="button"
+                  class="boton boton--primario cuenta-pedido__pagar"
+                  (click)="abrirRegistroPagoCuenta(pedido)"
+                >
+                  Pagar este pedido
+                </button>
+                <button
+                  type="button"
+                  class="boton boton--whatsapp"
+                  [disabled]="!tieneWhatsappCliente(cuentaClienteSeleccionada.cliente)"
+                  (click)="abrirWhatsappPedidoPendiente(cuentaClienteSeleccionada, pedido)"
+                >
+                  WhatsApp pedido
+                </button>
+              </div>
             </footer>
           </article>
         </div>
@@ -698,6 +720,14 @@
 
     <footer class="cuenta-modal-footer">
       <button type="button" class="boton boton--primario" (click)="abrirRegistroPagoCliente(cuentaClienteSeleccionada)">Registrar pago</button>
+      <button
+        type="button"
+        class="boton boton--whatsapp"
+        [disabled]="!tieneWhatsappCliente(cuentaClienteSeleccionada.cliente)"
+        (click)="abrirWhatsappCuenta(cuentaClienteSeleccionada)"
+      >
+        WhatsApp deuda total
+      </button>
     </footer>
   </article>
 </div>
@@ -771,14 +801,16 @@
             <div class="campo">
               <label>Monto recibido del cliente</label>
               <input type="number" min="0" step="0.01" [(ngModel)]="montoRecibido" />
-              <small *ngIf="calcularSaldoPendiente() > 0">Queda pendiente: S/ {{ calcularSaldoPendiente() | number: '1.2-2' }}</small>
-              <small *ngIf="calcularVuelto() > 0">Dar vuelto: S/ {{ calcularVuelto() | number: '1.2-2' }}</small>
-              <small *ngIf="calcularSaldoPendiente() === 0 && calcularVuelto() === 0">Pago exacto.</small>
+              <ng-container *ngIf="montoRecibido !== null && montoRecibido > 0">
+                <small *ngIf="calcularSaldoPendiente() > 0">Queda pendiente: S/ {{ calcularSaldoPendiente() | number: '1.2-2' }}</small>
+                <small *ngIf="calcularVuelto() > 0">Dar vuelto: S/ {{ calcularVuelto() | number: '1.2-2' }}</small>
+                <small *ngIf="calcularSaldoPendiente() === 0 && calcularVuelto() === 0">Pago exacto.</small>
+              </ng-container>
             </div>
 
             <div class="campo">
               <label>Fecha y hora de pago</label>
-              <input type="text" [ngModel]="obtenerFechaPago(pedidoSeleccionado) | date: 'short'" readonly disabled />
+              <input type="text" [ngModel]="fechaHoraPagoActual" readonly disabled />
             </div>
           </div>
           <button type="button" class="boton boton--primario" [disabled]="guardandoGestion" (click)="guardarEstadoYPago()">

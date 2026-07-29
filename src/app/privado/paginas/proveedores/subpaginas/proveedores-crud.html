@@ -85,14 +85,18 @@
         <div class="campo__acciones">
           <input
             [(ngModel)]="consultaDocumento"
+            (ngModelChange)="limpiarMensajeConsulta()"
             name="consultaDocumento"
             type="text"
             placeholder="8 digitos (DNI) o 11 digitos (RUC)"
+            [class.campo--invalido]="consultaError"
+            [attr.aria-invalid]="!!consultaError"
           />
           <button class="boton boton--primario" type="button" (click)="consultarDocumentoApi()" [disabled]="consultaCargando">
             {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
           </button>
         </div>
+        <small class="mensaje mensaje--error" *ngIf="consultaError">{{ consultaError }}</small>
       </label>
     </div>
 

@@ -29,6 +29,89 @@
   --control-height: 42px;
 }
 
+/* Cuentas por cobrar: modal amplio y tarjetas uniformes. */
+.panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+  width: calc(100vw - 12px) !important;
+  max-width: 1600px !important;
+  height: calc(100dvh - 12px) !important;
+  max-height: calc(100dvh - 12px) !important;
+  padding: 16px !important;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-grid {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-panel {
+  min-height: 0;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente .cuenta-lista {
+  max-height: 100% !important;
+}
+
+.panel__rutas .cuentas-grid {
+  align-items: stretch !important;
+  grid-auto-rows: 1fr !important;
+}
+
+.panel__rutas .cuenta-card {
+  height: 100% !important;
+  margin: 0 !important;
+  align-self: stretch !important;
+  grid-template-rows: auto auto 1fr !important;
+  position: relative !important;
+  top: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
+}
+
+.panel__rutas .cuenta-card__acciones {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin-top: auto !important;
+}
+
+.panel__rutas .cuenta-card__acciones .boton {
+  width: auto !important;
+  min-width: 150px !important;
+}
+
+.panel__rutas .cuenta-pedido__acciones-modal {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.panel__rutas .cuenta-pedido__acciones-modal .boton {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 7px 12px !important;
+}
+
+@media (max-width: 760px) {
+  .panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+    width: calc(100vw - 8px) !important;
+    height: calc(100dvh - 8px) !important;
+    max-height: calc(100dvh - 8px) !important;
+    padding: 12px !important;
+  }
+
+  .panel__rutas .cuenta-card {
+    grid-template-rows: auto auto auto !important;
+  }
+
+  .panel__rutas .cuenta-pedido__acciones-modal .boton {
+    width: auto !important;
+  }
+}
+
 /* Espaciado general */
 .panel__rutas {
   display: block;
@@ -1649,4 +1732,286 @@
   .panel--tema-oscuro .panel__rutas table:has(td[data-label]) tbody td::before {
     color: #b9c7dc !important;
   }
+}
+
+/* Prioridad final para el modal y las tarjetas de cuentas por cobrar. */
+.panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+  width: calc(100vw - 12px) !important;
+  max-width: 1600px !important;
+  height: calc(100dvh - 12px) !important;
+  max-height: calc(100dvh - 12px) !important;
+  padding: 16px !important;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-grid {
+  flex: 1 !important;
+  min-height: 0 !important;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente :is(.cuenta-modal-panel, .cuenta-lista) {
+  min-height: 0 !important;
+}
+
+.panel__rutas .modal-contenido--cuenta-cliente .cuenta-lista {
+  max-height: 100% !important;
+}
+
+.panel__rutas .cuentas-grid {
+  align-items: stretch !important;
+}
+
+.panel__rutas .cuenta-card {
+  height: 100% !important;
+  margin: 0 !important;
+  align-self: stretch !important;
+  grid-template-rows: auto auto 1fr !important;
+}
+
+.panel__rutas .cuenta-card__acciones {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin-top: auto !important;
+}
+
+.panel__rutas .cuenta-card__acciones .boton {
+  width: auto !important;
+  min-width: 150px !important;
+}
+
+@media (max-width: 760px) {
+  .panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+    width: calc(100vw - 8px) !important;
+    height: calc(100dvh - 8px) !important;
+    max-height: calc(100dvh - 8px) !important;
+    padding: 12px !important;
+  }
+
+  .panel__rutas .cuenta-card {
+    grid-template-rows: auto auto auto !important;
+  }
+}
+
+/* Igualar completamente las tarjetas de cuentas por cobrar. */
+.panel__rutas .cuentas-grid {
+  align-items: stretch !important;
+  grid-auto-rows: 1fr !important;
+}
+
+.panel__rutas .cuentas-grid > .cuenta-card {
+  position: relative !important;
+  top: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  align-self: stretch !important;
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
+}
+
+/* Vista delivery: tarjetas alineadas y sin desplazamientos visuales. */
+.panel__rutas .delivery-grid--movil {
+  align-items: stretch !important;
+}
+
+.panel__rutas .delivery-grid--movil > .delivery-card {
+  position: relative !important;
+  top: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  align-self: stretch !important;
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
+}
+
+/* Resumen de pago legible en las tarjetas de delivery. */
+.panel__rutas .delivery-card__fila--pago {
+  align-items: flex-start !important;
+}
+
+.panel__rutas .delivery-pago-resumen {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.panel__rutas .delivery-pago-resumen small {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.panel__rutas .delivery-pago-resumen__pagado {
+  color: #166534 !important;
+}
+
+.panel__rutas .delivery-pago-resumen__pendiente {
+  color: #b45309 !important;
+}
+
+@media (max-width: 520px) {
+  .panel__rutas .delivery-card__fila--pago {
+    display: grid !important;
+  }
+
+  .panel__rutas .delivery-pago-resumen {
+    justify-items: start;
+    width: 100%;
+  }
+}
+
+/* Pedidos registrados es una vista de consulta; los cobros viven en Cuentas por cobrar. */
+.panel__rutas .estado-pago-resumen-tabla {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 145px;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__montos {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__montos small {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__pagado {
+  color: #166534 !important;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__pendiente {
+  color: #b45309 !important;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__vuelto {
+  color: #b91c1c !important;
+  font-weight: 700;
+}
+
+.panel__rutas .estado-pago-resumen-tabla__vuelto-entregado {
+  color: #166534 !important;
+  font-weight: 700;
+}
+
+.panel__rutas .boton-tabla--confirmar-vuelto {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 7px 10px !important;
+  border-color: #fdba74 !important;
+  background: #fff7ed !important;
+  color: #9a3412 !important;
+  white-space: nowrap;
+}
+
+/* Cuenta del cliente en tablet y celular: flujo vertical sin superposiciones. */
+@media (max-width: 1100px) {
+  .panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+    display: flex !important;
+    flex-direction: column !important;
+    width: calc(100vw - 20px) !important;
+    height: auto !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    flex: none !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente :is(
+    .cuenta-modal-panel,
+    .cuenta-lista,
+    .cuenta-lista--pagos
+  ) {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-panel__titulo,
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-footer {
+    position: static !important;
+    inset: auto !important;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-footer {
+    flex: none !important;
+    margin-top: 2px !important;
+    padding-bottom: 2px !important;
+    z-index: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel__rutas .modal-contenido.modal-contenido--cuenta-cliente {
+    width: calc(100vw - 8px) !important;
+    max-height: calc(100dvh - 8px) !important;
+    padding: 12px !important;
+    gap: 12px !important;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-resumen {
+    gap: 8px !important;
+  }
+
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-modal-panel,
+  .panel__rutas .modal-contenido--cuenta-cliente .cuenta-pedido {
+    width: 100% !important;
+  }
+}
+
+/* Acciones compactas y no destructivas en la tabla de lotes. */
+.panel__rutas .tabla__acciones .lote-accion-icono {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: 1px solid !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+}
+
+.panel__rutas .tabla__acciones .lote-accion-icono svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.panel__rutas .tabla__acciones .lote-accion-icono--editar {
+  border-color: #bfdbfe !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+.panel__rutas .tabla__acciones .lote-accion-icono--inhabilitar {
+  border-color: #fed7aa !important;
+  background: #fff7ed !important;
+  color: #c2410c !important;
+}
+
+.panel__rutas .tabla__acciones .lote-accion-icono:disabled {
+  opacity: .4 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
 }

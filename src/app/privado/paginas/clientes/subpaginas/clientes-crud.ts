@@ -116,16 +116,24 @@ export class PrivadoClientesCrud implements OnInit {
     }
 
     if (documento.length === 8) {
-      this.consultarApi(`dni/${documento}`, this.autocompletarDesdeDni.bind(this));
+      this.verificarClienteExistente(documento, () =>
+        this.consultarApi(`dni/${documento}`, this.autocompletarDesdeDni.bind(this))
+      );
       return;
     }
 
     if (documento.length === 11) {
-      this.consultarApi(`ruc/${documento}`, this.autocompletarDesdeRuc.bind(this));
+      this.verificarClienteExistente(documento, () =>
+        this.consultarApi(`ruc/${documento}`, this.autocompletarDesdeRuc.bind(this))
+      );
       return;
     }
 
     this.mensajeError = 'El documento debe tener 8 digitos (DNI) o 11 digitos (RUC).';
+  }
+
+  limpiarMensajeConsulta(): void {
+    this.mensajeError = '';
   }
 
   guardarCliente(): void {
@@ -242,6 +250,30 @@ export class PrivadoClientesCrud implements OnInit {
       complete: () => {
         this.consultaCargando = false;
       }
+    });
+  }
+
+  private verificarClienteExistente(documento: string, continuar: () => void): void {
+    this.consultaCargando = true;
+    this.http.get<ClienteApi[]>('/api/clientes', {
+      headers: this.obtenerHeaders(),
+      params: { search: documento }
+    }).subscribe({
+      next: (clientes) => {
+        const existente = clientes.some((cliente) =>
+          String(cliente.dni ?? '').trim() === documento ||
+          String(cliente.ruc ?? '').trim() === documento
+        );
+
+        if (existente) {
+          this.mensajeError = 'El cliente ya existe.';
+          this.consultaCargando = false;
+          return;
+        }
+
+        continuar();
+      },
+      error: () => continuar()
     });
   }
 
