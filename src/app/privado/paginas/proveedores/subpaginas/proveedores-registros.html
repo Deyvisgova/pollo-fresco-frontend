@@ -48,9 +48,6 @@
         <span>{{ tarjeta.proveedor.ruc ? 'RUC' : 'DNI' }}</span>
         <strong>{{ tarjeta.proveedor.ruc || tarjeta.proveedor.dni || 'Sin documento' }}</strong>
       </p>
-      <small class="proveedor-resumen__origen" *ngIf="tarjeta.borradorUsuarioId">
-        Enviado por {{ tarjeta.borradorUsuarioNombre }}
-      </small>
     </div>
 
     <div class="proveedor-resumen__controles">
@@ -64,7 +61,7 @@
         <span aria-hidden="true">{{ tarjeta.expandida ? '−' : '+' }}</span>
       </button>
       <button
-        *ngIf="!tarjeta.borradorUsuarioId"
+        *ngIf="!tarjeta.origenes?.length"
         class="icono-btn icono-btn--cerrar"
         type="button"
         (click)="cerrarTarjeta(tarjeta.proveedor.proveedor_id)"
@@ -73,12 +70,26 @@
       >
         <span aria-hidden="true">×</span>
       </button>
+      <button
+        *ngFor="let origen of tarjeta.origenes; trackBy: trackByOrigen"
+        class="icono-btn icono-btn--cerrar"
+        type="button"
+        [disabled]="tarjeta.guardando"
+        (click)="solicitarDescartarBorrador(tarjeta, origen)"
+        aria-label="Descartar borrador"
+        title="Descartar borrador sin guardar"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
     </div>
   </header>
 
   <ng-container *ngIf="tarjeta.expandida">
     <div class="lineas">
       <div class="linea" *ngFor="let linea of tarjeta.lineas; let i = index; trackBy: trackByLinea">
+        <small class="linea__origen" *ngIf="linea.borradorUsuarioNombre">
+          Enviado por: {{ linea.borradorUsuarioNombre }}
+        </small>
         <label class="campo">
           <span>Tipo</span>
           <select [(ngModel)]="linea.tipoAve" (ngModelChange)="persistirTarjetas()" name="tipoAve{{ tarjeta.proveedor.proveedor_id }}{{ i }}">
@@ -146,7 +157,6 @@
     <p class="mensaje mensaje--error" *ngIf="tarjeta.error">{{ tarjeta.error }}</p>
 
 
-    <p class="mensaje mensaje--error" *ngIf="!esVendedor && entregasParaPagarIds.length === 0">No hay entregas pendientes para pagar con el filtro actual.</p>
     <div class="acciones">
       <button class="boton boton--secundario boton--compacto" type="button" (click)="agregarLinea(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)">
         Agregar linea
@@ -165,6 +175,25 @@
     </div>
   </ng-container>
 </section>
+
+<div class="confirmacion-borrador" *ngIf="borradorPorDescartar" role="dialog" aria-modal="true" aria-labelledby="tituloDescartarBorrador">
+  <div class="confirmacion-borrador__fondo" aria-hidden="true" (click)="cancelarDescartarBorrador()"></div>
+  <section class="confirmacion-borrador__tarjeta">
+    <div class="confirmacion-borrador__icono" aria-hidden="true">!</div>
+    <h3 id="tituloDescartarBorrador">Descartar borrador</h3>
+    <p>
+      Se quitará el registro de <strong>{{ nombreProveedor(borradorPorDescartar.tarjeta.proveedor) }}</strong>
+      enviado por {{ borradorPorDescartar.origen.usuarioNombre }}.
+    </p>
+    <small>No se guardará en el historial de entregas.</small>
+    <div class="confirmacion-borrador__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelarDescartarBorrador()">Cancelar</button>
+      <button class="boton confirmacion-borrador__descartar" type="button" [disabled]="borradorPorDescartar.tarjeta.guardando" (click)="confirmarDescartarBorrador()">
+        {{ borradorPorDescartar.tarjeta.guardando ? 'Descartando...' : 'Sí, descartar' }}
+      </button>
+    </div>
+  </section>
+</div>
 
 <section class="tarjeta" *ngIf="!esVendedor">
   <header class="tarjeta__encabezado">
@@ -200,7 +229,7 @@
       <span>Estado</span>
       <select [(ngModel)]="filtros.estado" (ngModelChange)="aplicarFiltros()" name="filtroEstado">
         <option value="">Todos</option>
-        <option value="PENDIENTE">Pendiente</option>
+        <option value="PENDIENTE">No pagado</option>
         <option value="PAGADO">Pagado</option>
       </select>
     </label>

@@ -5,6 +5,21 @@
   </header>
   <div class="alerta" *ngIf="cargando">Actualizando indicadores...</div><div class="alerta error" *ngIf="error">{{ error }}</div>
 
+  <section class="accesos-rapidos" aria-label="Accesos rápidos">
+    <div class="accesos-rapidos__titulo">
+      <div><span class="eyebrow">Acciones frecuentes</span><h2>Accesos rápidos</h2></div>
+      <small>Ingresa directamente a las tareas principales.</small>
+    </div>
+    <nav class="accesos-rapidos__grid">
+      <a routerLink="/privado/pedidos" class="acceso-rapido acceso-rapido--azul"><span>PE</span><div><strong>Pedidos</strong><small>Registrar y revisar pedidos</small></div><b>›</b></a>
+      <a routerLink="/privado/proveedores/registros" class="acceso-rapido acceso-rapido--celeste"><span>PR</span><div><strong>Registro de pollos</strong><small>Ingresar entregas</small></div><b>›</b></a>
+      <a routerLink="/privado/venta" class="acceso-rapido acceso-rapido--verde"><span>CO</span><div><strong>Emitir comprobante</strong><small>Nota, boleta o factura</small></div><b>›</b></a>
+      <a routerLink="/privado/clientes" class="acceso-rapido acceso-rapido--morado"><span>CL</span><div><strong>Clientes</strong><small>Consultar y administrar</small></div><b>›</b></a>
+      <a routerLink="/privado/otros-productos/ventas-diarias" class="acceso-rapido acceso-rapido--naranja"><span>VD</span><div><strong>Ventas diarias</strong><small>Congelados y huevos</small></div><b>›</b></a>
+      <a routerLink="/privado/reportes" class="acceso-rapido acceso-rapido--oscuro"><span>RE</span><div><strong>Reportes</strong><small>Resultados del negocio</small></div><b>›</b></a>
+    </nav>
+  </section>
+
   <div class="kpis">
     <article class="kpi principal"><span>Resultado neto</span><strong>S/ {{ dinero(indicadores['resultado_neto']) | number:'1.2-2' }}</strong><small>Ganancia generada menos gastos</small></article>
     <article class="kpi"><span>Ventas generadas</span><strong>S/ {{ dinero(indicadores['ventas_generadas'] || indicadores['total_facturado']) | number:'1.2-2' }}</strong><small>Pedidos, pollo/gallina y otros productos</small></article>

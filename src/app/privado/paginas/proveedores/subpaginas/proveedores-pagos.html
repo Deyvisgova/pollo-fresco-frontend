@@ -19,6 +19,15 @@
       <input [(ngModel)]="filtroFechaHasta" (ngModelChange)="cargarPagos()" type="date" />
     </label>
 
+    <label class="campo-busqueda">
+      <span>Estado de pago</span>
+      <select [(ngModel)]="filtroEstado" (ngModelChange)="cargarPagos()">
+        <option value="">Todos</option>
+        <option value="PAGADO">Pagado</option>
+        <option value="NO_PAGADO">No pagado</option>
+      </select>
+    </label>
+
     <button class="boton-limpiar" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
     <button class="boton-pdf" type="button" title="Descargar PDF filtrado" (click)="descargarPdfFiltrado()">PDF</button>
   </div>
@@ -31,7 +40,7 @@
       <thead>
         <tr>
           <th>Proveedor</th>
-          <th>Fecha de pago</th>
+          <th>Fecha</th>
           <th>Entregas</th>
           <th>Total</th>
           <th>Transferencia</th>
@@ -43,7 +52,7 @@
       <tbody>
         <tr *ngFor="let pago of pagos">
           <td data-label="Proveedor">{{ proveedorPagadoTexto(pago) }}</td>
-          <td data-label="Fecha de pago">{{ pago.creado_en | date: 'dd/MM/yyyy' }}</td>
+          <td data-label="Fecha">{{ pago.creado_en | date: 'dd/MM/yyyy' }}</td>
           <td data-label="Entregas">{{ pago.cantidad_entregas }}</td>
           <td data-label="Total">S/ {{ pago.total | number: '1.2-2' }}</td>
           <td data-label="Transferencia">S/ {{ pago.monto_transferencia | number: '1.2-2' }}</td>
@@ -52,7 +61,7 @@
           <td data-label="Estado"><span class="estado-badge" [class.estado-badge--pagado]="estadoEsPagado(pago.estado)">{{ pago.estado }}</span></td>
         </tr>
         <tr *ngIf="!cargando && pagos.length === 0">
-          <td data-label="" colspan="8">Sin pagos registrados.</td>
+          <td data-label="" colspan="8">Sin registros para los filtros seleccionados.</td>
         </tr>
       </tbody>
     </table>

@@ -62,6 +62,72 @@ textarea {
   font: inherit;
 }
 
+/* Campos de fecha y hora: apariencia uniforme en todo el sistema. */
+input:is([type='date'], [type='time'], [type='datetime-local']) {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #bfd0ef;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #10234a;
+  color-scheme: light;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+}
+
+input:is([type='date'], [type='time'], [type='datetime-local']):hover:not(:disabled) {
+  border-color: #8eabdf;
+  background-color: #fbfdff;
+}
+
+input:is([type='date'], [type='time'], [type='datetime-local']):focus {
+  border-color: #2b5ce6;
+  outline: 3px solid rgba(43, 92, 230, .14);
+  outline-offset: 0;
+  box-shadow: 0 0 0 1px rgba(43, 92, 230, .08);
+}
+
+input:is([type='date'], [type='time'], [type='datetime-local']):disabled,
+input:is([type='date'], [type='time'], [type='datetime-local'])[readonly] {
+  background-color: #f1f5f9;
+  color: #475569;
+  cursor: default;
+  opacity: 1;
+}
+
+input:is([type='date'], [type='time'], [type='datetime-local'])::-webkit-calendar-picker-indicator {
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: .8;
+}
+
+input:is([type='date'], [type='time'], [type='datetime-local'])::-webkit-calendar-picker-indicator:hover {
+  background-color: #e8efff;
+  opacity: 1;
+}
+
+.panel--tema-oscuro input:is([type='date'], [type='time'], [type='datetime-local']) {
+  border-color: #52627a;
+  background-color: #253247;
+  color: #f8fafc;
+  color-scheme: dark;
+}
+
+@media (max-width: 768px) {
+  input:is([type='date'], [type='time'], [type='datetime-local']) {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
 button,
 a,
 select,
@@ -3621,3 +3687,27 @@ button:disabled {
   }
 }
 
+
+/* Modal personal para cambio de contraseña, disponible en todos los roles. */
+.modal-contrasena { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:20px }
+.modal-contrasena__fondo { position:absolute; inset:0; border:0; background:rgba(15,23,42,.58) }
+.modal-contrasena__panel { position:relative; width:min(520px,100%); display:grid; gap:16px; padding:24px; border:1px solid #cbdaf4; border-radius:20px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.28) }
+.modal-contrasena__panel header,.modal-contrasena__panel footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.modal-contrasena__panel h3,.modal-contrasena__panel p { margin:0 }
+.modal-contrasena__panel header p { margin-top:4px; color:#64748b }
+.modal-contrasena__panel label { display:grid; gap:7px; color:#334155; font-weight:600 }
+.modal-contrasena__panel input { width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #bfd0ef; border-radius:11px; font:inherit }
+.modal-contrasena__panel small { color:#64748b; font-weight:400 }
+.modal-contrasena__cerrar { width:40px; height:40px; border:0; border-radius:10px; background:#eaf0fa; color:#17345f; font-size:24px; cursor:pointer }
+.modal-contrasena__boton { border:0; border-radius:10px; padding:11px 16px; background:#2858df; color:#fff; font-weight:800; cursor:pointer }
+.modal-contrasena__boton--secundario { background:#eaf0fa; color:#17345f }
+.modal-contrasena__boton:disabled { opacity:.6; cursor:not-allowed }
+.modal-contrasena__mensaje { padding:11px 13px; border-radius:10px; font-weight:700 }
+.modal-contrasena__mensaje--error { background:#fee2e2; color:#b91c1c }
+.modal-contrasena__mensaje--ok { background:#dcfce7; color:#166534 }
+@media (max-width:600px) {
+  .modal-contrasena { padding:12px }
+  .modal-contrasena__panel { padding:18px; border-radius:16px }
+  .modal-contrasena__panel footer { display:grid; grid-template-columns:1fr }
+  .modal-contrasena__boton { width:100% }
+}

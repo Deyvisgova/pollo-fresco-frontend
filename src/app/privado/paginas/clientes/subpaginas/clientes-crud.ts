@@ -3,6 +3,7 @@ import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
+import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 
 interface ClienteApi {
   cliente_id: number;
@@ -67,7 +68,8 @@ export class PrivadoClientesCrud implements OnInit {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly sesionServicio: SesionServicio
+    private readonly sesionServicio: SesionServicio,
+    private readonly confirmacionServicio: ConfirmacionServicio
   ) {}
 
   ngOnInit(): void {
@@ -203,8 +205,23 @@ export class PrivadoClientesCrud implements OnInit {
     this.mostrarModalRegistro = true;
   }
 
-  eliminarCliente(cliente: ClienteApi): void {
+  async eliminarCliente(cliente: ClienteApi): Promise<void> {
     if (this.esVendedor) {
+      return;
+    }
+
+    const nombre = cliente.nombre_empresa?.trim()
+      || `${cliente.nombres ?? ''} ${cliente.apellidos ?? ''}`.trim()
+      || 'este cliente';
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Eliminar cliente',
+      mensaje: `¿Deseas eliminar a ${nombre}?`,
+      detalle: 'Esta acción eliminará definitivamente el cliente y no se puede deshacer.',
+      textoConfirmar: 'Sí, eliminar',
+      textoCancelar: 'Cancelar',
+      tipo: 'peligro'
+    });
+    if (!confirmado) {
       return;
     }
 

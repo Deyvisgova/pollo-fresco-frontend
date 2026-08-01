@@ -19,7 +19,7 @@
     </button>
   </div>
 
-  <div class="alerta" *ngIf="mensajeError">{{ mensajeError }}</div>
+  <div class="alerta" *ngIf="mensajeError && !mostrarModal">{{ mensajeError }}</div>
 
   <div class="contenido">
     <div class="tarjeta tabla">
@@ -131,8 +131,6 @@
         <span aria-hidden="true">x</span>
       </button>
     </div>
-
-    <div class="alerta" *ngIf="mensajeError">{{ mensajeError }}</div>
 
     <form (ngSubmit)="guardarUsuario()" #usuarioForm="ngForm">
       <section class="consulta-reniec">
@@ -408,5 +406,15 @@
       </div>
     </form>
   </div>
+</div>
+
+<div class="modal-error-usuario" *ngIf="mostrarErrorModal" role="dialog" aria-modal="true" aria-labelledby="tituloErrorUsuario">
+  <div class="modal-error-usuario__fondo" (click)="cerrarErrorModal()"></div>
+  <section class="modal-error-usuario__contenido">
+    <div class="modal-error-usuario__icono" aria-hidden="true">!</div>
+    <h3 id="tituloErrorUsuario">No se pudo guardar el usuario</h3>
+    <p>{{ mensajeError }}</p>
+    <button class="boton boton--primario" type="button" (click)="cerrarErrorModal()">Entendido</button>
+  </section>
 </div>
 

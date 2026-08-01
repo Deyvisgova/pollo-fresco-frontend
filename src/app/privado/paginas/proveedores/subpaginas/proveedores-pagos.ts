@@ -32,6 +32,7 @@ export class PrivadoProveedoresPagos implements OnInit, OnDestroy {
   busqueda = '';
   filtroFechaDesde = '';
   filtroFechaHasta = '';
+  filtroEstado = '';
   pagos: PagoProveedor[] = [];
   cargando = false;
   error = '';
@@ -65,6 +66,7 @@ export class PrivadoProveedoresPagos implements OnInit, OnDestroy {
     this.busqueda = '';
     this.filtroFechaDesde = '';
     this.filtroFechaHasta = '';
+    this.filtroEstado = '';
     this.cargarPagos();
   }
 
@@ -159,6 +161,10 @@ export class PrivadoProveedoresPagos implements OnInit, OnDestroy {
 
     if (this.filtroFechaHasta) {
       params.set('fecha_hasta', this.filtroFechaHasta);
+    }
+
+    if (this.filtroEstado) {
+      params.set('estado', this.filtroEstado);
     }
 
     const query = params.toString();

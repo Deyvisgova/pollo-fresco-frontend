@@ -8,7 +8,7 @@
     <div class="pedido-origen" *ngIf="pedidoOrigenId">
       <div>
         <strong>Comprobante del pedido #{{ pedidoOrigenId }}</strong>
-        <span>Cliente, productos y total fueron cargados automaticamente. Selecciona boleta o factura y revisa antes de emitir.</span>
+        <span>Cliente, productos y total fueron cargados automáticamente. Selecciona nota de venta, boleta o factura y revisa antes de emitir.</span>
       </div>
       <span>Pagado completamente</span>
     </div>
@@ -18,10 +18,12 @@
       <header class="tarjeta__encabezado">
         <div>
           <span class="eyebrow">Emision de venta</span>
-          <h3>Comprobante electronico</h3>
-          <p>Completa cliente, productos y pago. Las notas se gestionan desde Ventas registradas.</p>
+          <h3>Emitir comprobante</h3>
+          <p>La nota de venta es interna; la boleta y la factura corresponden al flujo electrónico.</p>
         </div>
-        <span class="estado-emision">SUNAT: pendiente hasta enviar</span>
+        <span class="estado-emision">
+          {{ tipoComprobante === 'nota-venta' ? 'Documento interno: no se envía a SUNAT' : 'SUNAT: pendiente hasta enviar' }}
+        </span>
       </header>
 
       <div class="bloque-dos-columnas">
@@ -105,7 +107,7 @@
               >
                 <option value="factura">Factura</option>
                 <option value="boleta">Boleta</option>
-                <option value="nota-venta" *ngIf="!pedidoOrigenId">Nota de venta</option>
+                <option value="nota-venta">Nota de venta</option>
               </select>
             </div>
             <div class="campo">

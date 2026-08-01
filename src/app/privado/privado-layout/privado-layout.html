@@ -196,4 +196,38 @@
       </div>
     </section>
   </div>
+
+  <div class="modal-contrasena" *ngIf="modalContrasenaAbierto" role="dialog" aria-modal="true" aria-labelledby="titulo-cambiar-contrasena">
+    <button class="modal-contrasena__fondo" type="button" aria-label="Cerrar" (click)="cerrarModalContrasena()"></button>
+    <form class="modal-contrasena__panel" (ngSubmit)="cambiarContrasena()">
+      <header>
+        <div>
+          <h3 id="titulo-cambiar-contrasena">Cambiar contraseña</h3>
+          <p>Actualiza la contraseña de tu propia cuenta.</p>
+        </div>
+        <button type="button" class="modal-contrasena__cerrar" (click)="cerrarModalContrasena()">×</button>
+      </header>
+      <label>
+        <span>Contraseña actual</span>
+        <input type="password" name="contrasenaActual" [(ngModel)]="contrasenaActual" autocomplete="current-password" required />
+      </label>
+      <label>
+        <span>Nueva contraseña</span>
+        <input type="password" name="nuevaContrasena" [(ngModel)]="nuevaContrasena" autocomplete="new-password" minlength="12" required />
+        <small>12 caracteres como mínimo, con mayúscula, minúscula, número y símbolo.</small>
+      </label>
+      <label>
+        <span>Confirmar nueva contraseña</span>
+        <input type="password" name="confirmarContrasena" [(ngModel)]="confirmarContrasena" autocomplete="new-password" minlength="12" required />
+      </label>
+      <p class="modal-contrasena__mensaje modal-contrasena__mensaje--error" *ngIf="errorContrasena">{{ errorContrasena }}</p>
+      <p class="modal-contrasena__mensaje modal-contrasena__mensaje--ok" *ngIf="mensajeContrasena">{{ mensajeContrasena }}</p>
+      <footer>
+        <button type="button" class="modal-contrasena__boton modal-contrasena__boton--secundario" (click)="cerrarModalContrasena()">Cancelar</button>
+        <button type="submit" class="modal-contrasena__boton" [disabled]="guardandoContrasena || !contrasenaActual || !nuevaContrasena || !confirmarContrasena">
+          {{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
+        </button>
+      </footer>
+    </form>
+  </div>
 </section>

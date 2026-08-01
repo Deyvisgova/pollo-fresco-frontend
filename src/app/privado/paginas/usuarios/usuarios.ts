@@ -36,6 +36,7 @@ export class PrivadoUsuarios implements OnInit {
   mostrarModal = false;
   mostrarPassword = false;
   mostrarConfirmacion = false;
+  mostrarErrorModal = false;
   consultaDni = '';
   consultaCargando = false;
   usuarioSeleccionado: UsuarioApi | null = null;
@@ -192,6 +193,7 @@ export class PrivadoUsuarios implements OnInit {
       },
       error: (error) => {
         this.mensajeError = this.obtenerMensajeError(error);
+        this.mostrarErrorModal = true;
         this.cargando = false;
       }
     });
@@ -219,6 +221,7 @@ export class PrivadoUsuarios implements OnInit {
         },
         error: (error) => {
           this.mensajeError = this.obtenerMensajeError(error);
+          this.mostrarErrorModal = true;
           this.cargando = false;
         }
       });
@@ -280,6 +283,10 @@ export class PrivadoUsuarios implements OnInit {
 
   obtenerNombreRol(rolId: number): string {
     return this.roles.find((rol) => rol.id === rolId)?.nombre ?? 'Sin rol';
+  }
+
+  cerrarErrorModal(): void {
+    this.mostrarErrorModal = false;
   }
 
   obtenerRolesPermitidos(usuario: UsuarioApi): number[] {
@@ -422,13 +429,31 @@ export class PrivadoUsuarios implements OnInit {
     if (error?.status === 422 && error?.error?.errors) {
       const mensajes = Object.values(error.error.errors)
         .flat()
-        .filter((mensaje) => typeof mensaje === 'string');
+        .filter((mensaje) => typeof mensaje === 'string')
+        .map((mensaje) => this.traducirMensajeValidacion(String(mensaje)));
       if (mensajes.length > 0) {
-        return `Revisa los datos: ${mensajes.join('  ')}`;
+        return mensajes.join(' ');
       }
     }
 
     return 'No se pudo completar la accion. Intenta nuevamente.';
+  }
+
+  private traducirMensajeValidacion(mensaje: string): string {
+    const normalizado = mensaje.toLowerCase();
+    if (normalizado.includes('email has already been taken')) {
+      return 'Este correo electrónico ya está registrado en otro usuario.';
+    }
+    if (normalizado.includes('usuario has already been taken')) {
+      return 'Este nombre de usuario ya está registrado.';
+    }
+    if (normalizado.includes('dni has already been taken')) {
+      return 'Este DNI ya está registrado en otro usuario.';
+    }
+    if (normalizado.includes('telefono has already been taken')) {
+      return 'Este teléfono ya está registrado en otro usuario.';
+    }
+    return mensaje;
   }
 
   private obtenerHeaders(): HttpHeaders {

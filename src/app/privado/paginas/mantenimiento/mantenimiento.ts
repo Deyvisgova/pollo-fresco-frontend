@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 
 interface RespaldoBaseDatos {
@@ -27,9 +27,22 @@ interface RespuestaMantenimiento {
   respaldos: RespaldoBaseDatos[];
   auditoria: AuditoriaMantenimiento[];
   programacion: Record<string, string>;
+  google_drive: EstadoGoogleDrive;
 }
 
-type AccionCritica = 'restaurar' | 'reiniciar';
+interface EstadoGoogleDrive {
+  disponible: boolean;
+  configurado: boolean;
+  conectado: boolean;
+  carpeta_id: string;
+  carpeta_nombre: string;
+  ultima_sincronizacion: string | null;
+  ultimo_archivo: string | null;
+  ultimo_error: string | null;
+  mensaje: string;
+}
+
+type AccionCritica = 'restaurar' | 'fabrica';
 
 @Component({
   selector: 'app-privado-mantenimiento',
@@ -42,8 +55,21 @@ export class PrivadoMantenimiento implements OnInit {
   respaldos: RespaldoBaseDatos[] = [];
   auditoria: AuditoriaMantenimiento[] = [];
   programacion: Record<string, string> = {};
+  googleDrive: EstadoGoogleDrive = {
+    disponible: false,
+    configurado: false,
+    conectado: false,
+    carpeta_id: '',
+    carpeta_nombre: 'Respaldos Pollo Fresco',
+    ultima_sincronizacion: null,
+    ultimo_archivo: null,
+    ultimo_error: null,
+    mensaje: 'Pendiente de configuracion.'
+  };
   cargando = true;
   creando = false;
+  conectandoDrive = false;
+  probandoDrive = false;
   descargando = '';
   mensaje = '';
   error = '';
@@ -58,7 +84,8 @@ export class PrivadoMantenimiento implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly sesion: SesionServicio,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -66,7 +93,38 @@ export class PrivadoMantenimiento implements OnInit {
       void this.router.navigate(['/privado/inicio']);
       return;
     }
+    const resultadoDrive = this.route.snapshot.queryParamMap.get('google_drive');
+    if (resultadoDrive === 'conectado') this.mensaje = 'Google Drive se conecto correctamente.';
+    if (resultadoDrive === 'error') this.error = 'No se pudo autorizar Google Drive. Intenta nuevamente.';
     this.cargar();
+  }
+
+  conectarGoogleDrive(): void {
+    this.conectandoDrive = true;
+    this.limpiarMensajes();
+    this.http.get<{ url: string }>('/api/mantenimiento/google-drive/autorizar', { headers: this.headers() }).subscribe({
+      next: ({ url }) => window.location.assign(url),
+      error: (error) => {
+        this.conectandoDrive = false;
+        this.error = error?.error?.message ?? 'No se pudo iniciar la conexion con Google Drive.';
+      }
+    });
+  }
+
+  probarGoogleDrive(): void {
+    this.probandoDrive = true;
+    this.limpiarMensajes();
+    this.http.post<{ message: string }>('/api/mantenimiento/google-drive/probar', {}, { headers: this.headers() }).subscribe({
+      next: ({ message }) => {
+        this.probandoDrive = false;
+        this.mensaje = message;
+        this.cargar();
+      },
+      error: (error) => {
+        this.probandoDrive = false;
+        this.error = error?.error?.message ?? 'No se pudo verificar Google Drive.';
+      }
+    });
   }
 
   cargar(): void {
@@ -77,6 +135,7 @@ export class PrivadoMantenimiento implements OnInit {
         this.respaldos = respuesta.respaldos;
         this.auditoria = respuesta.auditoria;
         this.programacion = respuesta.programacion;
+        this.googleDrive = respuesta.google_drive ?? this.googleDrive;
         this.cargando = false;
       },
       error: (error) => {
@@ -131,8 +190,8 @@ export class PrivadoMantenimiento implements OnInit {
     this.abrirModal();
   }
 
-  abrirReinicio(): void {
-    this.accionCritica = 'reiniciar';
+  abrirRestablecimiento(): void {
+    this.accionCritica = 'fabrica';
     this.respaldoSeleccionado = null;
     this.abrirModal();
   }
@@ -155,7 +214,7 @@ export class PrivadoMantenimiento implements OnInit {
 
     const url = this.accionCritica === 'restaurar' && this.respaldoSeleccionado
       ? `/api/mantenimiento/respaldos/${encodeURIComponent(this.respaldoSeleccionado.archivo)}/restaurar`
-      : '/api/mantenimiento/reiniciar';
+      : '/api/mantenimiento/restablecer-fabrica';
 
     this.procesando = true;
     this.limpiarMensajes();
@@ -186,11 +245,11 @@ export class PrivadoMantenimiento implements OnInit {
   }
 
   get palabraConfirmacion(): string {
-    return this.accionCritica === 'restaurar' ? 'RESTAURAR' : 'REINICIAR';
+    return this.accionCritica === 'restaurar' ? 'RESTAURAR' : 'RESTABLECER';
   }
 
   get tituloModal(): string {
-    return this.accionCritica === 'restaurar' ? 'Restaurar base de datos' : 'Reiniciar datos operativos';
+    return this.accionCritica === 'restaurar' ? 'Restaurar base de datos' : 'Restablecer sistema de fábrica';
   }
 
   formatearTamano(bytes: number): string {
@@ -213,7 +272,7 @@ export class PrivadoMantenimiento implements OnInit {
       semanal: 'Semanal',
       mensual: 'Mensual',
       'pre-restauracion': 'Antes de restaurar',
-      'pre-reinicio': 'Antes de reiniciar'
+      'pre-fabrica': 'Antes del restablecimiento de fábrica'
     };
     return etiquetas[tipo] ?? tipo;
   }

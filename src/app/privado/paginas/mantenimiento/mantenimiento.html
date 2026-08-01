@@ -29,6 +29,40 @@
     </article>
   </section>
 
+  <section class="drive-card" aria-labelledby="google-drive-titulo">
+    <div class="drive-card__marca" aria-hidden="true">G</div>
+    <div class="drive-card__contenido">
+      <div class="drive-card__cabecera">
+        <div>
+          <p class="drive-card__eyebrow">Copia externa</p>
+          <h2 id="google-drive-titulo">Google Drive</h2>
+          <p>Guarda una copia adicional de los respaldos fuera del servidor.</p>
+        </div>
+        <span class="drive-estado" [class.drive-estado--conectado]="googleDrive.conectado">
+          {{ googleDrive.conectado ? 'Conectado' : 'Pendiente de configuracion' }}
+        </span>
+      </div>
+
+      <div class="drive-card__datos">
+        <div><span>Carpeta</span><strong>{{ googleDrive.carpeta_nombre || 'Respaldos Pollo Fresco' }}</strong></div>
+        <div><span>Ultimo respaldo subido</span><strong>{{ googleDrive.ultima_sincronizacion ? formatearFecha(googleDrive.ultima_sincronizacion) : 'Aun no realizado' }}</strong><small *ngIf="googleDrive.ultimo_archivo">{{ googleDrive.ultimo_archivo }}</small></div>
+        <div><span>Proteccion</span><strong>Respaldos cifrados</strong></div>
+      </div>
+
+      <div class="drive-card__pie">
+        <p [class.drive-error]="googleDrive.ultimo_error">{{ googleDrive.ultimo_error || googleDrive.mensaje }}</p>
+        <div>
+          <button class="boton boton--suave" type="button" (click)="probarGoogleDrive()" [disabled]="!googleDrive.conectado || probandoDrive">
+            {{ probandoDrive ? 'Probando...' : 'Probar conexion' }}
+          </button>
+          <button class="boton boton--drive" type="button" (click)="conectarGoogleDrive()" [disabled]="!googleDrive.configurado || conectandoDrive">
+            {{ conectandoDrive ? 'Conectando...' : (googleDrive.conectado ? 'Volver a conectar' : 'Conectar Google Drive') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="bloque">
     <div class="bloque__titulo">
       <div>
@@ -85,10 +119,10 @@
 
   <section class="zona-peligro">
     <div>
-      <h2>Reiniciar datos operativos</h2>
-      <p>Elimina ventas, pedidos, clientes, proveedores y configuraciones. Conserva al administrador actual y crea un respaldo previo.</p>
+      <h2>Restablecer sistema de fábrica</h2>
+      <p>Deja el sistema limpio para una nueva empresa. Elimina datos operativos y configuraciones anteriores, conserva solo los catálogos indispensables y reinicia los correlativos.</p>
     </div>
-    <button class="boton boton--peligro" type="button" (click)="abrirReinicio()">Reiniciar datos</button>
+    <button class="boton boton--peligro" type="button" (click)="abrirRestablecimiento()">Restablecer de fábrica</button>
   </section>
 </section>
 
@@ -104,9 +138,9 @@
       <span>Respaldo seleccionado</span>
       <strong>{{ formatearFecha(respaldoSeleccionado.creado_en) }}</strong>
     </div>
-    <div class="modal__detalle" *ngIf="accionCritica === 'reiniciar'">
+    <div class="modal__detalle" *ngIf="accionCritica === 'fabrica'">
       <span>Se conservara</span>
-      <strong>El administrador autenticado</strong>
+      <strong>Administrador y catálogos indispensables</strong>
     </div>
 
     <label>

@@ -17,8 +17,9 @@
     </label>
 
     <label class="formulario__campo">
-      <span>Subir logo (acepta cualquier tipo de imagen)</span>
-      <input type="file" accept="image/*" (change)="seleccionarLogo($event)" />
+      <span>Subir logo</span>
+      <small>JPG, PNG o WebP · 512 × 512 px recomendado · máximo 2 MB.</small>
+      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarLogo($event)" />
     </label>
 
     @if (configuracion.logoUrl.trim()) {

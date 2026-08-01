@@ -4,42 +4,50 @@
       <h2>Gastos</h2>
       <p>Control de fondos, ganancias y gastos por linea de negocio.</p>
     </div>
-    <div class="acciones-header">
-      <button type="button" class="btn" (click)="cambiarVista('capital')">+ Capital</button>
-      <button type="button" class="btn btn--primario" (click)="cambiarVista('gasto')">+ Gasto</button>
-    </div>
   </header>
 
-  <div class="filtros">
-    <label>
-      Desde
-      <input type="date" [(ngModel)]="fechaDesde" (change)="cargarResumen()" />
-    </label>
-    <label>
-      Hasta
-      <input type="date" [(ngModel)]="fechaHasta" (change)="cargarResumen()" />
-    </label>
-    <button type="button" class="btn" (click)="aplicarMesActual()">Mes actual</button>
-    <button type="button" class="btn" (click)="cargarResumen()">Actualizar</button>
+  <div class="filtros-card">
+    <div class="filtros-card__titulo">
+      <strong>Periodo de consulta</strong>
+      <span>Filtra todos los resultados mostrados debajo.</span>
+    </div>
+    <div class="filtros">
+      <label>
+        Desde
+        <input type="date" [(ngModel)]="fechaDesde" (change)="cargarResumen()" />
+      </label>
+      <label>
+        Hasta
+        <input type="date" [(ngModel)]="fechaHasta" (change)="cargarResumen()" />
+      </label>
+      <button type="button" class="btn" (click)="aplicarMesActual()">Mes actual</button>
+      <button type="button" class="btn btn--primario" (click)="cargarResumen()">Actualizar</button>
+    </div>
   </div>
 
   <div class="alerta alerta--error" *ngIf="mensajeError">{{ mensajeError }}</div>
   <div class="alerta alerta--ok" *ngIf="mensajeOk">{{ mensajeOk }}</div>
 
-  <div class="fondos-tabs" role="tablist">
-    <button
-      type="button"
-      *ngFor="let fondo of fondos"
-      [class.activo]="fondo.codigo === fondoActivo"
-      (click)="seleccionarFondo(fondo.codigo)"
-    >
-      <span>{{ fondo.nombre }}</span>
-      <strong>S/ {{ fondo.saldo_disponible | number: '1.2-2' }}</strong>
-    </button>
-  </div>
+  <section class="fondos-bloque">
+    <div class="seccion-titulo"><div><strong>Fondos del negocio</strong><span>Selecciona una línea para consultar su información.</span></div></div>
+    <div class="fondos-tabs" role="tablist">
+      <button
+        type="button"
+        *ngFor="let fondo of fondos"
+        [class.activo]="fondo.codigo === fondoActivo"
+        (click)="seleccionarFondo(fondo.codigo)"
+      >
+        <span>{{ fondo.nombre }}</span>
+        <small>Saldo disponible</small>
+        <strong>S/ {{ fondo.saldo_disponible | number: '1.2-2' }}</strong>
+      </button>
+    </div>
+  </section>
 
   <ng-container *ngIf="fondoActual() as fondo">
-    <div class="resumen-grid">
+    <section class="resumen-bloque">
+      <div class="seccion-titulo"><div><strong>Resumen de {{ fondo.nombre }}</strong><span>Situación financiera del periodo seleccionado.</span></div></div>
+      <div class="resumen-grid resumen-grid--principal">
       <article class="kpi kpi--saldo">
         <span>Saldo disponible</span>
         <strong>S/ {{ fondo.saldo_disponible | number: '1.2-2' }}</strong>
@@ -48,33 +56,26 @@
         <span>Ventas</span>
         <strong>S/ {{ fondo.ventas | number: '1.2-2' }}</strong>
       </article>
-      <article class="kpi kpi--capital">
-        <span>Capital</span>
-        <strong>S/ {{ fondo.capital | number: '1.2-2' }}</strong>
-      </article>
-      <article class="kpi">
-        <span>Costo vendido</span>
-        <strong>S/ {{ fondo.costos | number: '1.2-2' }}</strong>
-      </article>
-      <article class="kpi">
-        <span>Pagos compras</span>
-        <strong>S/ {{ fondo.pagos_compras | number: '1.2-2' }}</strong>
-      </article>
-      <article class="kpi">
+      <article class="kpi kpi--ganancia">
         <span>Ganancia</span>
         <strong>S/ {{ fondo.ganancia | number: '1.2-2' }}</strong>
       </article>
-      <article class="kpi">
-        <span>Gastos</span>
-        <strong>S/ {{ fondo.gastos | number: '1.2-2' }}</strong>
-      </article>
-      <article class="kpi">
+      <article class="kpi kpi--periodo">
         <span>Saldo del periodo</span>
         <strong>S/ {{ fondo.saldo_periodo | number: '1.2-2' }}</strong>
       </article>
-    </div>
+      </div>
+      <div class="resumen-grid resumen-grid--detalle">
+        <article class="kpi kpi--capital"><span>Capital agregado</span><strong>S/ {{ fondo.capital | number: '1.2-2' }}</strong></article>
+        <article class="kpi"><span>Costo vendido</span><strong>S/ {{ fondo.costos | number: '1.2-2' }}</strong></article>
+        <article class="kpi"><span>Pagos de compras</span><strong>S/ {{ fondo.pagos_compras | number: '1.2-2' }}</strong></article>
+        <article class="kpi kpi--gastos"><span>Gastos registrados</span><strong>S/ {{ fondo.gastos | number: '1.2-2' }}</strong></article>
+      </div>
+    </section>
   </ng-container>
 
+  <section class="modulos-bloque">
+    <div class="seccion-titulo"><div><strong>Operaciones</strong><span>Elige qué deseas revisar o registrar.</span></div></div>
   <nav class="subtabs">
     <button type="button" [class.activo]="vistaActiva === 'resumen'" (click)="cambiarVista('resumen')">Resumen</button>
     <button type="button" [class.activo]="vistaActiva === 'gasto'" (click)="cambiarVista('gasto')">Registrar gasto</button>
@@ -84,6 +85,7 @@
     <button type="button" [class.activo]="vistaActiva === 'cierre'" (click)="cambiarVista('cierre')">Cierre mensual</button>
     <button type="button" [class.activo]="vistaActiva === 'trazabilidad'" (click)="cambiarVista('trazabilidad')">Trazabilidad</button>
   </nav>
+  </section>
 
   <section class="panel" *ngIf="vistaActiva === 'resumen'">
     <div class="panel__titulo">

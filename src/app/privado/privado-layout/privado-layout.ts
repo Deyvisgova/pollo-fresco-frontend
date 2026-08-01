@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, HostListener, OnDestroy, computed } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AutenticacionServicio } from '../../servicios/autenticacion.servicio';
@@ -24,7 +26,7 @@ interface AccesoVendedor {
 @Component({
   selector: 'app-privado-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule, HttpClientModule],
   templateUrl: './privado-layout.html',
   styleUrl: './privado-layout.css'
 })
@@ -50,6 +52,13 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
   sidebarMovilAbierto = false;
   sidebarColapsadoDesktop = false;
   menuUsuarioAbierto = false;
+  modalContrasenaAbierto = false;
+  contrasenaActual = '';
+  nuevaContrasena = '';
+  confirmarContrasena = '';
+  guardandoContrasena = false;
+  errorContrasena = '';
+  mensajeContrasena = '';
   readonly accesosVendedor: AccesoVendedor[] = [
     {
       etiqueta: 'Pollos',
@@ -91,6 +100,7 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     private readonly confirmacionServicio: ConfirmacionServicio,
     private readonly sesionServicio: SesionServicio,
     private readonly temaServicio: TemaServicio,
+    private readonly http: HttpClient,
     private readonly router: Router
   ) {
     if (this.usuarioEsDelivery()) {
@@ -212,7 +222,52 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
 
   irACambiarContrasena(): void {
     this.menuUsuarioAbierto = false;
-    void this.router.navigate(['/privado/usuarios']);
+    this.contrasenaActual = '';
+    this.nuevaContrasena = '';
+    this.confirmarContrasena = '';
+    this.errorContrasena = '';
+    this.mensajeContrasena = '';
+    this.modalContrasenaAbierto = true;
+  }
+
+  cerrarModalContrasena(): void {
+    if (!this.guardandoContrasena) {
+      this.modalContrasenaAbierto = false;
+    }
+  }
+
+  cambiarContrasena(): void {
+    this.errorContrasena = '';
+    this.mensajeContrasena = '';
+    if (this.nuevaContrasena !== this.confirmarContrasena) {
+      this.errorContrasena = 'Las contraseñas nuevas no coinciden.';
+      return;
+    }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(this.nuevaContrasena)) {
+      this.errorContrasena = 'Usa al menos 12 caracteres, mayúscula, minúscula, número y símbolo.';
+      return;
+    }
+
+    const token = this.sesionServicio.obtenerToken();
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token ?? ''}` });
+    this.guardandoContrasena = true;
+    this.http.put<{ message: string }>('/api/auth/change-password', {
+      current_password: this.contrasenaActual,
+      password: this.nuevaContrasena,
+      password_confirmation: this.confirmarContrasena
+    }, { headers }).subscribe({
+      next: (respuesta) => {
+        this.guardandoContrasena = false;
+        this.mensajeContrasena = respuesta.message;
+        this.contrasenaActual = '';
+        this.nuevaContrasena = '';
+        this.confirmarContrasena = '';
+      },
+      error: (error) => {
+        this.guardandoContrasena = false;
+        this.errorContrasena = error?.error?.message ?? 'No se pudo cambiar la contraseña.';
+      }
+    });
   }
 
   cerrarSesion(): void {

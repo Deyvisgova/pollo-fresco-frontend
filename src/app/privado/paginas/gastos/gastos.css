@@ -1,8 +1,52 @@
 .gastos-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   color: #0f172a;
+}
+
+.filtros-card,
+.fondos-bloque,
+.resumen-bloque,
+.modulos-bloque {
+  border: 1px solid #dbe4f4;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px 14px;
+}
+
+.filtros-card {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  background: #f8fbff;
+}
+
+.filtros-card__titulo,
+.seccion-titulo > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.filtros-card__titulo strong,
+.seccion-titulo strong {
+  color: #132b55;
+  font-size: 15px;
+}
+
+.filtros-card__titulo span,
+.seccion-titulo span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.seccion-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
 }
 
 .gastos-header,
@@ -134,13 +178,24 @@ textarea {
 }
 
 .fondos-tabs button {
-  min-width: 230px;
-  padding: 14px;
+  min-width: 250px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
 }
+
+.fondos-tabs button small {
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.fondos-tabs button strong { font-size: 17px; }
+.fondos-tabs button.activo small { color: #dbeafe; }
 
 .fondos-tabs button.activo,
 .subtabs button.activo {
@@ -151,20 +206,24 @@ textarea {
 
 .subtabs button {
   min-width: max-content;
-  padding: 11px 14px;
+  padding: 8px 12px;
 }
 
 .resumen-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(140px, 1fr));
   gap: 12px;
 }
+
+.resumen-grid--principal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.resumen-grid--detalle { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; }
+.resumen-grid--detalle .kpi { padding: 9px 12px; box-shadow: none; background: #f8fafc; }
+.resumen-grid--detalle .kpi strong { font-size: 16px; }
 
 .kpi {
   border: 1px solid #dbe4f4;
   border-radius: 8px;
   background: #fff;
-  padding: 14px;
+  padding: 10px 12px;
   box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
 }
 
@@ -178,14 +237,20 @@ textarea {
 
 .kpi strong {
   display: block;
-  margin-top: 8px;
-  font-size: 20px;
+  margin-top: 5px;
+  font-size: 18px;
 }
 
 .kpi--saldo {
-  background: #102a56;
+  background: linear-gradient(135deg, #173a74, #2558dc);
   color: #fff;
 }
+
+.kpi--ganancia { border-color: #bbf7d0; background: #f0fdf4; }
+.kpi--ganancia strong { color: #047857; }
+.kpi--periodo { border-color: #bfdbfe; background: #eff6ff; }
+.kpi--periodo strong { color: #1d4ed8; }
+.kpi--gastos strong { color: #b91c1c; }
 
 .kpi--saldo span {
   color: #cfe0ff;
@@ -202,11 +267,16 @@ textarea {
 
 .panel {
   border: 1px solid #dbe4f4;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #fff;
   padding: 18px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, .07);
 }
+
+.modulos-bloque { padding-bottom: 9px; }
+.modulos-bloque .subtabs { padding: 2px 0 4px; }
+.modulos-bloque .subtabs button { background: #f8fafc; }
+.modulos-bloque .subtabs button.activo { background: #2454df; }
 
 .panel__titulo span {
   color: #64748b;
@@ -436,9 +506,12 @@ textarea {
 }
 
 @media (max-width: 1100px) {
-  .resumen-grid {
+  .resumen-grid--principal,
+  .resumen-grid--detalle {
     grid-template-columns: repeat(3, minmax(150px, 1fr));
   }
+
+  .filtros-card { align-items: stretch; flex-direction: column; }
 
   .acciones-header {
     width: 100%;
@@ -494,6 +567,11 @@ textarea {
     gap: 10px;
   }
 
+  .filtros-card,
+  .fondos-bloque,
+  .resumen-bloque,
+  .modulos-bloque { padding: 14px; }
+
   .fondos-tabs,
   .subtabs {
     flex-wrap: nowrap;
@@ -516,7 +594,8 @@ textarea {
     white-space: nowrap;
   }
 
-  .resumen-grid {
+  .resumen-grid--principal,
+  .resumen-grid--detalle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -545,7 +624,8 @@ textarea {
 }
 
 @media (max-width: 430px) {
-  .resumen-grid {
+  .resumen-grid--principal,
+  .resumen-grid--detalle {
     grid-template-columns: 1fr;
   }
 
