@@ -1306,34 +1306,9 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  tomarPedido(pedido: PedidoDelivery): void {
-    this.guardandoGestion = true;
-    this.mensajeError = '';
-
-    this.http
-      .patch<PedidoDelivery>(
-        `/api/pedidos-delivery/${pedido.pedido_id}/tomar`,
-        {},
-        { headers: this.obtenerHeaders() },
-      )
-      .subscribe({
-        next: () => {
-          this.guardandoGestion = false;
-          this.recargarVistaActual();
-        },
-        error: (error) => {
-          this.guardandoGestion = false;
-          this.mensajeError = this.extraerError(
-            error,
-            'No se pudo tomar el pedido.',
-          );
-        },
-      });
-  }
-
   cambiarEstadoDelivery(pedido: PedidoDelivery, estadoId: 2 | 5): void {
-    if (!this.pedidoTomadoPorMi(pedido)) {
-      this.mensajeError = 'Primero debes tomar el pedido.';
+    if (!this.pedidoDisponibleParaGestion(pedido)) {
+      this.mensajeError = 'Este pedido está asignado a otro delivery.';
       return;
     }
 
@@ -2692,7 +2667,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     );
 
     this.reinicioVistaDeliveryTimer = window.setTimeout(() => {
-      this.aplicarFiltro();
+      // Al iniciar un nuevo día se limpia solamente la vista. Los pedidos
+      // históricos permanecen almacenados en la base de datos.
+      if (this.subpaginaActiva === 'delivery') {
+        this.cargarPedidos('delivery');
+        this.cargarCobrosAtrasadosDelivery();
+      } else {
+        this.aplicarFiltro();
+      }
       this.programarReinicioVistaDelivery();
     }, milisegundosRestantes);
   }
@@ -2904,10 +2886,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
-  pedidoDisponibleParaTomar(pedido: PedidoDelivery): boolean {
+  pedidoDisponibleParaGestion(pedido: PedidoDelivery): boolean {
     return (
       this.usuarioEsDelivery() &&
-      !pedido.delivery_usuario_id &&
+      (this.pedidoTomadoPorMi(pedido) || !pedido.delivery_usuario_id) &&
       (pedido.estado_id === 1 || pedido.estado_id === 4)
     );
   }

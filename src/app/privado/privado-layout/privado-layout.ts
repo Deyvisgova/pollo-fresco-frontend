@@ -106,7 +106,7 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     if (this.usuarioEsDelivery()) {
       this.menuPrincipal = [];
       this.menuPosterior = [
-        { etiqueta: 'Pedidos', ruta: 'pedidos', icono: 'pedidos' }
+        { etiqueta: 'Delivery', ruta: 'pedidos', icono: 'pedidos' }
       ];
     }
 
@@ -310,7 +310,7 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     }
 
     if (!url.includes('/privado/pedidos')) {
-      void this.router.navigate(['/privado/pedidos']);
+      void this.router.navigate(['/privado/pedidos'], { replaceUrl: true });
     }
   }
 

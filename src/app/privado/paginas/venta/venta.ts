@@ -126,7 +126,7 @@ export class PrivadoVenta implements OnInit {
 
   serie = 'F001';
   numero = '00012345';
-  fechaEmision = new Date().toISOString().split('T')[0];
+  fechaEmision = this.fechaActualLima();
   moneda = 'PEN';
   formaPago = 'Contado';
 
@@ -568,10 +568,23 @@ export class PrivadoVenta implements OnInit {
     this.mostrarModalVoucher = false;
   }
 
+  private fechaActualLima(): string {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Lima',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const valor = (tipo: Intl.DateTimeFormatPartTypes) =>
+      partes.find((parte) => parte.type === tipo)?.value ?? '';
+
+    return `${valor('year')}-${valor('month')}-${valor('day')}`;
+  }
+
   private limpiarFormularioVenta(): void {
     this.tipoComprobante = 'factura';
     this.actualizarSerieNumero();
-    this.fechaEmision = new Date().toISOString().split('T')[0];
+    this.fechaEmision = this.fechaActualLima();
     this.moneda = 'PEN';
     this.formaPago = 'Contado';
     this.tipoDocumentoCliente = 'ruc';
@@ -640,7 +653,7 @@ export class PrivadoVenta implements OnInit {
 
   private sincronizarConVentasDiarias(detalles: DetalleVentaValido[]): void {
     const headers = this.obtenerHeaders();
-    const fecha = this.fechaEmision || new Date().toISOString().slice(0, 10);
+    const fecha = this.fechaEmision || this.fechaActualLima();
 
     this.http.get<ProductoApi[]>('/api/otros-productos/productos', { headers }).subscribe({
       next: (productos) => {

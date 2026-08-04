@@ -152,18 +152,30 @@
                 [(ngModel)]="productoSeleccionado"
                 (input)="actualizarBusquedaProductos()"
                 (change)="seleccionarProductoDesdeBuscador()"
+                (keydown.escape)="productosFiltrados = []"
                 type="text"
                 placeholder="Buscar producto..."
-                list="productosDisponibles"
+                autocomplete="off"
               />
             </div>
+            <div
+              class="buscador-producto__resultados"
+              *ngIf="productoSeleccionado.trim() && productosFiltrados.length"
+              role="listbox"
+              aria-label="Productos encontrados"
+            >
+              <button
+                *ngFor="let producto of productosFiltrados"
+                type="button"
+                role="option"
+                (mousedown)="$event.preventDefault()"
+                (click)="productoSeleccionado = producto; seleccionarProductoDesdeBuscador()"
+              >
+                <span>{{ producto }}</span>
+                <small>Seleccionar</small>
+              </button>
+            </div>
           </div>
-          <datalist id="productosDisponibles">
-            <option
-              *ngFor="let producto of productosFiltrados"
-              [value]="producto"
-            ></option>
-          </datalist>
           <button
             type="button"
             class="boton boton--secundario"

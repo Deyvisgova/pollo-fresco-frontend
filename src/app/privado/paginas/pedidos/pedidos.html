@@ -1,6 +1,6 @@
 <section class="seccion">
   <div class="seccion__encabezado">
-    <h2>Pedidos</h2>
+    <h2>{{ usuarioEsDelivery() ? 'Delivery' : 'Pedidos' }}</h2>
     <p>Gestion integral de pedidos delivery.</p>
   </div>
 
@@ -435,10 +435,9 @@
             <div class="delivery-card__fila"><span>Por cobrar</span><strong>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</strong></div>
             <ng-container *ngTemplateOutlet="accesosDirectosDelivery; context: { pedido: pedido }"></ng-container>
             <div class="delivery-card__acciones delivery-card__acciones--movil">
-              <button *ngIf="pedidoDisponibleParaTomar(pedido)" type="button" (click)="$event.stopPropagation(); tomarPedido(pedido)">Tomar</button>
-              <button *ngIf="pedidoTomadoPorMi(pedido)" type="button" (click)="$event.stopPropagation(); abrirRegistroPagoCuenta(pedido)">Pago</button>
-              <button *ngIf="pedidoTomadoPorMi(pedido)" type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 2)">Entregado</button>
-              <button *ngIf="pedidoTomadoPorMi(pedido)" type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 5)">No entregado</button>
+              <button *ngIf="pedidoDisponibleParaGestion(pedido)" type="button" (click)="$event.stopPropagation(); abrirRegistroPagoCuenta(pedido)">Pago</button>
+              <button *ngIf="pedidoDisponibleParaGestion(pedido)" type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 2)">Entregado</button>
+              <button *ngIf="pedidoDisponibleParaGestion(pedido)" type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 5)">No entregado</button>
             </div>
           </div>
         </div>
@@ -447,7 +446,7 @@
       <section class="delivery-bloque" *ngIf="pedidosEntregadosDelivery().length">
         <h5>Entregados hoy</h5>
         <div class="delivery-grid delivery-grid--movil">
-          <div class="delivery-card delivery-card--movil delivery-card--entregado" *ngFor="let pedido of pedidosEntregadosDelivery()" (click)="seleccionarPedido(pedido)">
+          <div class="delivery-card delivery-card--movil delivery-card--entregado" *ngFor="let pedido of pedidosEntregadosDelivery()" (click)="abrirDetallePedido(pedido)">
             <div class="delivery-card__cabecera">
               <h5>Pedido {{ obtenerNumeroVisualPedido(pedido) }}</h5>
               <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
@@ -475,7 +474,7 @@
       <section class="delivery-bloque" *ngIf="pedidosNoEntregadosDelivery().length">
         <h5>No entregados</h5>
         <div class="delivery-grid delivery-grid--movil">
-          <div class="delivery-card delivery-card--movil delivery-card--no-entregado" *ngFor="let pedido of pedidosNoEntregadosDelivery()" (click)="seleccionarPedido(pedido)">
+          <div class="delivery-card delivery-card--movil delivery-card--no-entregado" *ngFor="let pedido of pedidosNoEntregadosDelivery()" (click)="abrirDetallePedido(pedido)">
             <div class="delivery-card__cabecera">
               <h5>Pedido {{ obtenerNumeroVisualPedido(pedido) }}</h5>
               <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
