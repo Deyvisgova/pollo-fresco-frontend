@@ -1,7 +1,7 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule, Location } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -117,6 +117,7 @@ interface PreparacionPedido {
   standalone: true,
   imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './venta.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './venta.css'
 })
 export class PrivadoVenta implements OnInit {

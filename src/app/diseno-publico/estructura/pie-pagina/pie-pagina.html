@@ -16,12 +16,18 @@
       </a>
       <p>{{ contenido().descripcion_footer }}</p>
       @if (contenido().instagram_url || contenido().facebook_url || contenido().tiktok_url) {
-      <strong class="pie-pagina__redes-titulo">Síguenos</strong>
-      <div class="pie-pagina__redes" aria-label="Redes sociales">
-        <a *ngIf="contenido().facebook_url" [href]="enlaceRed(contenido().facebook_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v6h4v-6h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg></a>
-        <a *ngIf="contenido().instagram_url" [href]="enlaceRed(contenido().instagram_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="relleno"/></svg></a>
-        <a *ngIf="contenido().tiktok_url" [href]="enlaceRed(contenido().tiktok_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4v11.2a4.2 4.2 0 1 1-3.2-4.1V15a1.8 1.8 0 1 0 1 1.6V2h3.5A4.7 4.7 0 0 0 21 6.5V10a8 8 0 0 1-6-2.1"/></svg></a>
-      </div>
+        <strong class="pie-pagina__redes-titulo">Síguenos</strong>
+        <div class="pie-pagina__redes" aria-label="Redes sociales">
+          @if (contenido().facebook_url) {
+            <a [href]="enlaceRed(contenido().facebook_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v6h4v-6h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg></a>
+          }
+          @if (contenido().instagram_url) {
+            <a [href]="enlaceRed(contenido().instagram_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="relleno"/></svg></a>
+          }
+          @if (contenido().tiktok_url) {
+            <a [href]="enlaceRed(contenido().tiktok_url)" target="_blank" rel="noopener noreferrer" aria-label="Visitar TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4v11.2a4.2 4.2 0 1 1-3.2-4.1V15a1.8 1.8 0 1 0 1 1.6V2h3.5A4.7 4.7 0 0 0 21 6.5V10a8 8 0 0 1-6-2.1"/></svg></a>
+          }
+        </div>
       }
     </section>
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SelectBonitoDirective } from './select-bonito.directive';
@@ -6,6 +6,7 @@ import { SelectBonitoDirective } from './select-bonito.directive';
 @Component({
   standalone: true,
   imports: [FormsModule, SelectBonitoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <select [(ngModel)]="valor">
       <option value="factura">Factura</option>

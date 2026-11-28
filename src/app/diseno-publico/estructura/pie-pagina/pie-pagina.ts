@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
 import { ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-empresa.servicio';
 import { RouterLink } from '@angular/router';
@@ -8,8 +8,9 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-pie-pagina',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, RouterLink],
+  imports: [IconoLucideComponent, RouterLink],
   templateUrl: './pie-pagina.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pie-pagina.css'
 })
 export class PiePagina {

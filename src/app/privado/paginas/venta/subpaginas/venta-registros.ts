@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
@@ -43,6 +43,7 @@ interface ComunicacionBaja {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './venta-registros.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './venta-registros.css'
 })
 export class PrivadoVentaRegistros implements OnInit {

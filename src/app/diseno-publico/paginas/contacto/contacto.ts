@@ -1,17 +1,18 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { CommonModule } from '@angular/common';
+
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
 
 @Component({
   selector: 'app-contacto',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [IconoLucideComponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './contacto.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './contacto.css'
 })
 export class Contacto {

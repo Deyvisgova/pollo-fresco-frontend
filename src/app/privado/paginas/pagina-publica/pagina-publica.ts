@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { ConfiguracionEmpresa, ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-empresa.servicio';
@@ -7,7 +7,8 @@ import { CmsEstado, CmsMultimedia, CmsOferta, CmsProducto, CmsProductoPublico, P
 
 type Seccion = 'resumen'|'inicio'|'nosotros'|'productos'|'ofertas'|'clientes'|'contacto'|'multimedia'|'configuracion';
 
-@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, IconoLucideComponent], templateUrl: './pagina-publica.html', styleUrls: ['./pagina-publica.css'] })
+@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, IconoLucideComponent], templateUrl: './pagina-publica.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrls: ['./pagina-publica.css'] })
 export class PaginaPublicaAdmin {
   form: PaginaPublicaContenido = structuredClone(PAGINA_PUBLICA_BASE);
   seccion: Seccion = 'resumen'; estado?: CmsEstado; multimedia: CmsMultimedia[] = []; ofertas: CmsOferta[] = []; productos: CmsProducto[] = []; productosPublicos: CmsProductoPublico[] = [];

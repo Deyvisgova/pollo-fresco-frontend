@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { BarraNavegacion } from './diseno-publico/estructura/barra-navegacion/barra-navegacion';
@@ -10,6 +10,7 @@ import { TemaServicio } from './servicios/tema.servicio';
   selector: 'app-root',
   imports: [BarraNavegacion, PiePagina, PreCabecera, RouterOutlet],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css'
 })
 export class App {

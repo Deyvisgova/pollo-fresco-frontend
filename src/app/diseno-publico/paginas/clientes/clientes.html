@@ -7,7 +7,7 @@
       fetchpriority="high"
       decoding="sync"
       (error)="usarBannerFallback($event)"
-    >
+      >
   </div>
 
   <div class="container">
@@ -17,17 +17,19 @@
     </div>
 
     <div class="row g-4">
-      <div class="col-12 col-md-6 col-lg-4" *ngFor="let t of contenido().testimonios">
-        <mat-card class="clientes__card h-100">
-          <mat-card-content>
-            <span class="clientes__icono" aria-hidden="true">
-              <app-icon name="verified"></app-icon>
-            </span>
-            <p>{{ t.texto }}</p>
-            <strong>{{ t.autor }}</strong>
-          </mat-card-content>
-        </mat-card>
-      </div>
+      @for (t of contenido().testimonios; track t) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <mat-card class="clientes__card h-100">
+            <mat-card-content>
+              <span class="clientes__icono" aria-hidden="true">
+                <app-icon name="verified"></app-icon>
+              </span>
+              <p>{{ t.texto }}</p>
+              <strong>{{ t.autor }}</strong>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
     </div>
   </div>
 </section>

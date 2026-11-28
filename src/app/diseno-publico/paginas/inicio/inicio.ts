@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,8 +11,9 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, Carrusel, MatButtonModule, MatCardModule, MatIconModule, RouterLink],
+  imports: [IconoLucideComponent, Carrusel, MatButtonModule, MatCardModule, MatIconModule, RouterLink],
   templateUrl: './inicio.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inicio.css'
 })
 export class Inicio implements AfterViewInit, OnDestroy {

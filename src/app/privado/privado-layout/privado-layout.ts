@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../compartido/icono-lucide/icono-lucide';
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, HostListener, OnDestroy, computed } from '@angular/core';
+
+import { AfterViewInit, Component, HostListener, OnDestroy, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -27,8 +27,9 @@ interface AccesoVendedor {
 @Component({
   selector: 'app-privado-layout',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, RouterModule, FormsModule, HttpClientModule],
+  imports: [IconoLucideComponent, RouterModule, FormsModule, HttpClientModule],
   templateUrl: './privado-layout.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './privado-layout.css'
 })
 export class PrivadoLayout implements AfterViewInit, OnDestroy {

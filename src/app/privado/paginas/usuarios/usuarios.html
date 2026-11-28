@@ -12,102 +12,109 @@
         type="search"
         placeholder="Busca por nombre, usuario, correo, rol o estado..."
         [(ngModel)]="terminoBusqueda"
-      />
-    </div>
-    <button class="boton boton--primario" type="button" (click)="iniciarNuevo()">
-      Nuevo usuario
-    </button>
-  </div>
-
-  <div class="alerta" *ngIf="mensajeError && !mostrarModal">{{ mensajeError }}</div>
-
-  <div class="contenido">
-    <div class="tarjeta tabla">
-      <div class="tabla__encabezado">
-        <h3>Listado de usuarios</h3>
-        <span>{{ usuariosFiltrados.length }} usuarios</span>
+        />
       </div>
-      <div class="tabla__contenedor">
-        <table>
-          <thead>
-            <tr>
-              <th>Nro</th>
-              <th>Usuario</th>
-              <th>Rol y permisos</th>
-              <th>Contacto</th>
-              <th>Estado</th>
-              <th>Registro</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="!cargando && usuariosFiltrados.length === 0">
-              <td colspan="7" class="tabla__vacia">
-                No hay usuarios que coincidan con tu busqueda.
-              </td>
-            </tr>
-            <tr *ngFor="let usuario of usuariosFiltrados; let i = index">
-              <td data-label="Nro">{{ i + 1 }}</td>
-              <td data-label="Usuario" class="usuario-identidad">
-                <strong>{{ usuario.nombres }} {{ usuario.apellidos }}</strong>
-                <span>{{ usuario.usuario }}</span>
-              </td>
-              <td data-label="Rol y permisos">
-                <strong class="rol-principal">{{ obtenerNombreRol(usuario.rol_id) }}</strong>
-                <div class="roles-tabla">
+      <button class="boton boton--primario" type="button" (click)="iniciarNuevo()">
+        Nuevo usuario
+      </button>
+    </div>
+
+    @if (mensajeError && !mostrarModal) {
+      <div class="alerta">{{ mensajeError }}</div>
+    }
+
+    <div class="contenido">
+      <div class="tarjeta tabla">
+        <div class="tabla__encabezado">
+          <h3>Listado de usuarios</h3>
+          <span>{{ usuariosFiltrados.length }} usuarios</span>
+        </div>
+        <div class="tabla__contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Nro</th>
+                <th>Usuario</th>
+                <th>Rol y permisos</th>
+                <th>Contacto</th>
+                <th>Estado</th>
+                <th>Registro</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!cargando && usuariosFiltrados.length === 0) {
+                <tr>
+                  <td colspan="7" class="tabla__vacia">
+                    No hay usuarios que coincidan con tu busqueda.
+                  </td>
+                </tr>
+              }
+              @for (usuario of usuariosFiltrados; track usuario; let i = $index) {
+                <tr>
+                  <td data-label="Nro">{{ i + 1 }}</td>
+                  <td data-label="Usuario" class="usuario-identidad">
+                    <strong>{{ usuario.nombres }} {{ usuario.apellidos }}</strong>
+                    <span>{{ usuario.usuario }}</span>
+                  </td>
+                  <td data-label="Rol y permisos">
+                    <strong class="rol-principal">{{ obtenerNombreRol(usuario.rol_id) }}</strong>
+                    <div class="roles-tabla">
+                      @for (rolId of obtenerRolesPermitidos(usuario); track rolId) {
+                        <span
+                          class="roles-tabla__item"
+                          [class.roles-tabla__item--principal]="rolId === usuario.rol_id"
+                          >
+                        {{ obtenerNombreRol(rolId) }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td data-label="Contacto">
+                  <div>{{ usuario.email }}</div>
+                  <div class="nota">Tel: {{ usuario.telefono || 'No registrado' }}</div>
+                </td>
+                <td data-label="Estado">
                   <span
-                    class="roles-tabla__item"
-                    *ngFor="let rolId of obtenerRolesPermitidos(usuario)"
-                    [class.roles-tabla__item--principal]="rolId === usuario.rol_id"
-                  >
-                    {{ obtenerNombreRol(rolId) }}
+                    class="estado"
+                    [class.estado--activo]="usuario.activo"
+                    [class.estado--inactivo]="!usuario.activo"
+                    >
+                    {{ usuario.activo ? 'Activo' : 'Inactivo' }}
                   </span>
-                </div>
-              </td>
-              <td data-label="Contacto">
-                <div>{{ usuario.email }}</div>
-                <div class="nota">Tel: {{ usuario.telefono || 'No registrado' }}</div>
-              </td>
-              <td data-label="Estado">
-                <span
-                  class="estado"
-                  [class.estado--activo]="usuario.activo"
-                  [class.estado--inactivo]="!usuario.activo"
-                >
-                  {{ usuario.activo ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-              <td data-label="Registro">
-                <div>Creado: {{ usuario.creado_en | date: 'short' }}</div>
-                <div class="nota">Actualizado: {{ usuario.actualizado_en | date: 'short' }}</div>
-              </td>
-              <td data-label="Acciones" class="tabla__acciones">
-                <div class="tabla__acciones-contenido">
-                  <label class="switch switch--tabla" title="Activar o desactivar usuario">
-                    <input
-                      type="checkbox"
-                      [checked]="usuario.activo"
-                      (change)="cambiarEstado(usuario)"
-                    />
-                    <span class="switch__slider"></span>
-                  </label>
-                  <button
-                    class="boton boton--secundario"
-                    type="button"
-                    (click)="seleccionarUsuario(usuario)"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    class="boton boton--peligro"
-                    type="button"
-                    (click)="eliminarUsuario(usuario)"
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              </td>
-            </tr>
+                </td>
+                <td data-label="Registro">
+                  <div>Creado: {{ usuario.creado_en | date: 'short' }}</div>
+                  <div class="nota">Actualizado: {{ usuario.actualizado_en | date: 'short' }}</div>
+                </td>
+                <td data-label="Acciones" class="tabla__acciones">
+                  <div class="tabla__acciones-contenido">
+                    <label class="switch switch--tabla" title="Activar o desactivar usuario">
+                      <input
+                        type="checkbox"
+                        [checked]="usuario.activo"
+                        (change)="cambiarEstado(usuario)"
+                        />
+                      <span class="switch__slider"></span>
+                    </label>
+                    <button
+                      class="boton boton--secundario"
+                      type="button"
+                      (click)="seleccionarUsuario(usuario)"
+                      >
+                      Editar
+                    </button>
+                    <button
+                      class="boton boton--peligro"
+                      type="button"
+                      (click)="eliminarUsuario(usuario)"
+                      >
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
@@ -116,289 +123,323 @@
   </div>
 </section>
 
-<div class="modal" *ngIf="mostrarModal">
-  <div class="modal__overlay" (click)="cerrarModal()"></div>
-  <div class="modal__contenedor">
-    <div class="modal__encabezado">
-      <div>
-        <h3>{{ modoEdicion ? 'Editar usuario' : 'Registrar nuevo usuario' }}</h3>
-        <p class="formulario__descripcion">
-          Completa todos los campos para asegurar una gestion clara de permisos,
-          credenciales y estado del usuario.
-        </p>
-      </div>
-      <button class="boton boton--cerrar" type="button" (click)="cerrarModal()" aria-label="Cerrar modal">
-        <span aria-hidden="true">x</span>
-      </button>
-    </div>
-
-    <form (ngSubmit)="guardarUsuario()" #usuarioForm="ngForm">
-      <section class="consulta-reniec">
+@if (mostrarModal) {
+  <div class="modal">
+    <div class="modal__overlay" (click)="cerrarModal()"></div>
+    <div class="modal__contenedor">
+      <div class="modal__encabezado">
         <div>
-          <strong>Buscar datos por DNI</strong>
-          <p>Consulta RENIEC para autocompletar nombres y apellidos del usuario.</p>
+          <h3>{{ modoEdicion ? 'Editar usuario' : 'Registrar nuevo usuario' }}</h3>
+          <p class="formulario__descripcion">
+            Completa todos los campos para asegurar una gestion clara de permisos,
+            credenciales y estado del usuario.
+          </p>
         </div>
-        <div class="consulta-reniec__control">
-          <input
-            name="consultaDni"
-            type="text"
-            inputmode="numeric"
-            maxlength="8"
-            placeholder="DNI de 8 digitos"
-            [(ngModel)]="consultaDni"
-          />
-          <button
-            class="boton boton--primario"
-            type="button"
-            (click)="consultarDniReniec()"
-            [disabled]="consultaCargando"
-          >
-            {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
-          </button>
-        </div>
-      </section>
-
-      <div class="formulario__grid">
-        <div class="campo">
-          <label for="rol">Rol principal</label>
-          <select id="rol" name="rol" [(ngModel)]="formulario.rol_id" (ngModelChange)="sincronizarRolPrincipal()" required>
-            <option *ngFor="let rol of roles" [ngValue]="rol.id">
-              {{ rol.nombre }}
-            </option>
-          </select>
-          <small>Se usa como rol por defecto si solo tiene un permiso.</small>
-        </div>
-        <div class="campo campo--roles">
-          <label>Roles permitidos</label>
-          <div class="roles-permitidos">
-            <label
-              class="roles-permitidos__opcion"
-              *ngFor="let rol of roles"
-              [class.roles-permitidos__opcion--activo]="rolPermitido(rol.id)"
-            >
-              <input
-                type="checkbox"
-                [checked]="rolPermitido(rol.id)"
-                [disabled]="rol.id === formulario.rol_id"
-                (change)="alternarRolPermitido(rol.id)"
-              />
-              <span>{{ rol.nombre }}</span>
-            </label>
-          </div>
-          <small>Si tiene mas de un rol, al iniciar sesion podra elegir con cual entrar.</small>
-        </div>
-        <div class="campo">
-          <label for="usuario">Usuario</label>
-          <input
-            id="usuario"
-            name="usuario"
-            type="text"
-            [(ngModel)]="formulario.usuario"
-            required
-            minlength="3"
-            #usuarioField="ngModel"
-          />
-          <small class="mensaje-error" *ngIf="usuarioField.invalid && usuarioField.touched">
-            El usuario es obligatorio (minimo 3 caracteres).
-          </small>
-        </div>
-        <div class="campo">
-          <label for="nombres">Nombres</label>
-          <input
-            id="nombres"
-            name="nombres"
-            type="text"
-            [(ngModel)]="formulario.nombres"
-            required
-            #nombresField="ngModel"
-          />
-          <small class="mensaje-error" *ngIf="nombresField.invalid && nombresField.touched">
-            Los nombres son obligatorios.
-          </small>
-        </div>
-        <div class="campo">
-          <label for="apellidos">Apellidos</label>
-          <input
-            id="apellidos"
-            name="apellidos"
-            type="text"
-            [(ngModel)]="formulario.apellidos"
-            required
-            #apellidosField="ngModel"
-          />
-          <small class="mensaje-error" *ngIf="apellidosField.invalid && apellidosField.touched">
-            Los apellidos son obligatorios.
-          </small>
-        </div>
-        <div class="campo">
-          <label for="email">Correo electronico</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            [(ngModel)]="formulario.email"
-            required
-            #emailField="ngModel"
-          />
-          <small class="mensaje-error" *ngIf="emailField.invalid && emailField.touched">
-            Ingresa un correo valido.
-          </small>
-        </div>
-        <div class="campo">
-          <label for="telefono">Telefono</label>
-          <input
-            id="telefono"
-            name="telefono"
-            type="text"
-            maxlength="9"
-            inputmode="numeric"
-            [(ngModel)]="formulario.telefono"
-          />
-          <small>
-            Opcional: ingresa 9 digitos o deja el campo vacio.
-          </small>
-        </div>
-        <div class="campo">
-          <label for="password">
-            {{ modoEdicion ? 'Nueva contrasena' : 'Contrasena' }}
-          </label>
-          <div class="campo__password">
-            <input
-              id="password"
-              name="password"
-              [type]="mostrarPassword ? 'text' : 'password'"
-              [(ngModel)]="formulario.password"
-              [required]="!modoEdicion"
-              minlength="6"
-              pattern="^(?=.*[A-Za-z])(?=.*\\d).{6,}$"
-              #passwordField="ngModel"
-            />
-            <button
-              class="boton boton--icono"
-              type="button"
-              (click)="mostrarPassword = !mostrarPassword"
-              [attr.aria-label]="mostrarPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
-              [title]="mostrarPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
-            >
-              <app-icon *ngIf="!mostrarPassword" name="eye"></app-icon>
-              <app-icon *ngIf="mostrarPassword" name="eye-off"></app-icon>
-            </button>
-          </div>
-          <small>
-            {{
-              modoEdicion
-                ? 'Dejar en blanco si no deseas cambiarla.'
-                : 'Debe incluir 12 caracteres, mayuscula, minuscula, numero y simbolo.'
-            }}
-          </small>
-          <small class="mensaje-error" *ngIf="!passwordValida">
-            Usa al menos 12 caracteres, mayuscula, minuscula, numero y simbolo.
-          </small>
-          <small class="mensaje-error" *ngIf="passwordField.invalid && passwordField.touched">
-            La contrasena es obligatoria y debe cumplir el formato solicitado.
-          </small>
-        </div>
-        <div class="campo">
-          <label for="confirmacion">Confirmar contrasena</label>
-          <div class="campo__password">
-            <input
-              id="confirmacion"
-              name="confirmacion"
-              [type]="mostrarConfirmacion ? 'text' : 'password'"
-              [(ngModel)]="formulario.password_confirmation"
-              [required]="!modoEdicion || formulario.password"
-              minlength="6"
-              #confirmacionField="ngModel"
-            />
-            <button
-              class="boton boton--icono"
-              type="button"
-              (click)="mostrarConfirmacion = !mostrarConfirmacion"
-              [attr.aria-label]="mostrarConfirmacion ? 'Ocultar contrasena' : 'Mostrar contrasena'"
-              [title]="mostrarConfirmacion ? 'Ocultar contrasena' : 'Mostrar contrasena'"
-            >
-              <app-icon *ngIf="!mostrarConfirmacion" name="eye"></app-icon>
-              <app-icon *ngIf="mostrarConfirmacion" name="eye-off"></app-icon>
-            </button>
-          </div>
-          <small class="mensaje-error" *ngIf="!passwordsCoinciden">
-            Las contrasenas no coinciden.
-          </small>
-          <small
-            class="mensaje-error"
-            *ngIf="confirmacionField.invalid && confirmacionField.touched"
-          >
-            Confirma la contrasena segura.
-          </small>
-        </div>
-        <div class="campo campo--switch">
-          <label for="activo">Estado activo</label>
-          <label class="switch">
-            <input
-              id="activo"
-              name="activo"
-              type="checkbox"
-              [(ngModel)]="formulario.activo"
-            />
-            <span class="switch__slider"></span>
-          </label>
-          <small>
-            Activalo para permitir que el usuario pueda iniciar sesion.
-          </small>
-        </div>
+        <button class="boton boton--cerrar" type="button" (click)="cerrarModal()" aria-label="Cerrar modal">
+          <span aria-hidden="true">x</span>
+        </button>
       </div>
-
-      <div class="formulario__acciones">
-        <button
-          class="boton boton--primario"
-          type="submit"
+      <form (ngSubmit)="guardarUsuario()" #usuarioForm="ngForm">
+        <section class="consulta-reniec">
+          <div>
+            <strong>Buscar datos por DNI</strong>
+            <p>Consulta RENIEC para autocompletar nombres y apellidos del usuario.</p>
+          </div>
+          <div class="consulta-reniec__control">
+            <input
+              name="consultaDni"
+              type="text"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="DNI de 8 digitos"
+              [(ngModel)]="consultaDni"
+              />
+            <button
+              class="boton boton--primario"
+              type="button"
+              (click)="consultarDniReniec()"
+              [disabled]="consultaCargando"
+              >
+              {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
+            </button>
+          </div>
+        </section>
+        <div class="formulario__grid">
+          <div class="campo">
+            <label for="rol">Rol principal</label>
+            <select id="rol" name="rol" [(ngModel)]="formulario.rol_id" (ngModelChange)="sincronizarRolPrincipal()" required>
+              @for (rol of roles; track rol) {
+                <option [ngValue]="rol.id">
+                  {{ rol.nombre }}
+                </option>
+              }
+            </select>
+            <small>Se usa como rol por defecto si solo tiene un permiso.</small>
+          </div>
+          <div class="campo campo--roles">
+            <label>Roles permitidos</label>
+            <div class="roles-permitidos">
+              @for (rol of roles; track rol) {
+                <label
+                  class="roles-permitidos__opcion"
+                  [class.roles-permitidos__opcion--activo]="rolPermitido(rol.id)"
+                  >
+                  <input
+                    type="checkbox"
+                    [checked]="rolPermitido(rol.id)"
+                    [disabled]="rol.id === formulario.rol_id"
+                    (change)="alternarRolPermitido(rol.id)"
+                    />
+                  <span>{{ rol.nombre }}</span>
+                </label>
+              }
+            </div>
+            <small>Si tiene mas de un rol, al iniciar sesion podra elegir con cual entrar.</small>
+          </div>
+          <div class="campo">
+            <label for="usuario">Usuario</label>
+            <input
+              id="usuario"
+              name="usuario"
+              type="text"
+              [(ngModel)]="formulario.usuario"
+              required
+              minlength="3"
+              #usuarioField="ngModel"
+              />
+              @if (usuarioField.invalid && usuarioField.touched) {
+                <small class="mensaje-error">
+                  El usuario es obligatorio (minimo 3 caracteres).
+                </small>
+              }
+            </div>
+            <div class="campo">
+              <label for="nombres">Nombres</label>
+              <input
+                id="nombres"
+                name="nombres"
+                type="text"
+                [(ngModel)]="formulario.nombres"
+                required
+                #nombresField="ngModel"
+                />
+                @if (nombresField.invalid && nombresField.touched) {
+                  <small class="mensaje-error">
+                    Los nombres son obligatorios.
+                  </small>
+                }
+              </div>
+              <div class="campo">
+                <label for="apellidos">Apellidos</label>
+                <input
+                  id="apellidos"
+                  name="apellidos"
+                  type="text"
+                  [(ngModel)]="formulario.apellidos"
+                  required
+                  #apellidosField="ngModel"
+                  />
+                  @if (apellidosField.invalid && apellidosField.touched) {
+                    <small class="mensaje-error">
+                      Los apellidos son obligatorios.
+                    </small>
+                  }
+                </div>
+                <div class="campo">
+                  <label for="email">Correo electronico</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    [(ngModel)]="formulario.email"
+                    required
+                    #emailField="ngModel"
+                    />
+                    @if (emailField.invalid && emailField.touched) {
+                      <small class="mensaje-error">
+                        Ingresa un correo valido.
+                      </small>
+                    }
+                  </div>
+                  <div class="campo">
+                    <label for="telefono">Telefono</label>
+                    <input
+                      id="telefono"
+                      name="telefono"
+                      type="text"
+                      maxlength="9"
+                      inputmode="numeric"
+                      [(ngModel)]="formulario.telefono"
+                      />
+                      <small>
+                        Opcional: ingresa 9 digitos o deja el campo vacio.
+                      </small>
+                    </div>
+                    <div class="campo">
+                      <label for="password">
+                        {{ modoEdicion ? 'Nueva contrasena' : 'Contrasena' }}
+                      </label>
+                      <div class="campo__password">
+                        <input
+                          id="password"
+                          name="password"
+                          [type]="mostrarPassword ? 'text' : 'password'"
+                          [(ngModel)]="formulario.password"
+                          [required]="!modoEdicion"
+                          minlength="6"
+                          pattern="^(?=.*[A-Za-z])(?=.*\\d).{6,}$"
+                          #passwordField="ngModel"
+                          />
+                          <button
+                            class="boton boton--icono"
+                            type="button"
+                            (click)="mostrarPassword = !mostrarPassword"
+                            [attr.aria-label]="mostrarPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+                            [title]="mostrarPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+                            >
+                          @if (!mostrarPassword) {
+                            <app-icon name="eye"></app-icon>
+                          }
+                          @if (mostrarPassword) {
+                            <app-icon name="eye-off"></app-icon>
+                          }
+                        </button>
+                      </div>
+                      <small>
+                        {{
+                        modoEdicion
+                        ? 'Dejar en blanco si no deseas cambiarla.'
+                        : 'Debe incluir 12 caracteres, mayuscula, minuscula, numero y simbolo.'
+                        }}
+                      </small>
+                      @if (!passwordValida) {
+                        <small class="mensaje-error">
+                          Usa al menos 12 caracteres, mayuscula, minuscula, numero y simbolo.
+                        </small>
+                      }
+                      @if (passwordField.invalid && passwordField.touched) {
+                        <small class="mensaje-error">
+                          La contrasena es obligatoria y debe cumplir el formato solicitado.
+                        </small>
+                      }
+                    </div>
+                    <div class="campo">
+                      <label for="confirmacion">Confirmar contrasena</label>
+                      <div class="campo__password">
+                        <input
+                          id="confirmacion"
+                          name="confirmacion"
+                          [type]="mostrarConfirmacion ? 'text' : 'password'"
+                          [(ngModel)]="formulario.password_confirmation"
+                          [required]="!modoEdicion || formulario.password"
+                          minlength="6"
+                          #confirmacionField="ngModel"
+                          />
+                          <button
+                            class="boton boton--icono"
+                            type="button"
+                            (click)="mostrarConfirmacion = !mostrarConfirmacion"
+                            [attr.aria-label]="mostrarConfirmacion ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+                            [title]="mostrarConfirmacion ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+                            >
+                          @if (!mostrarConfirmacion) {
+                            <app-icon name="eye"></app-icon>
+                          }
+                          @if (mostrarConfirmacion) {
+                            <app-icon name="eye-off"></app-icon>
+                          }
+                        </button>
+                      </div>
+                      @if (!passwordsCoinciden) {
+                        <small class="mensaje-error">
+                          Las contrasenas no coinciden.
+                        </small>
+                      }
+                      @if (confirmacionField.invalid && confirmacionField.touched) {
+                        <small
+                          class="mensaje-error"
+                          >
+                          Confirma la contrasena segura.
+                        </small>
+                      }
+                    </div>
+                    <div class="campo campo--switch">
+                      <label for="activo">Estado activo</label>
+                      <label class="switch">
+                        <input
+                          id="activo"
+                          name="activo"
+                          type="checkbox"
+                          [(ngModel)]="formulario.activo"
+                          />
+                          <span class="switch__slider"></span>
+                        </label>
+                        <small>
+                          Activalo para permitir que el usuario pueda iniciar sesion.
+                        </small>
+                      </div>
+                    </div>
+                    <div class="formulario__acciones">
+                      <button
+                        class="boton boton--primario"
+                        type="submit"
           [disabled]="
             cargando ||
             !passwordsCoinciden ||
             !passwordValida ||
             !formularioValido
           "
-        >
-          {{ modoEdicion ? 'Guardar cambios' : 'Crear usuario' }}
-        </button>
-        <button class="boton" type="button" (click)="cerrarModal()">
-          Cancelar
-        </button>
-      </div>
-      <small class="formulario__ayuda">
-        Verifica que todos los campos esten completos y que la contrasena cumpla con
-        los requisitos antes de guardar.
-      </small>
-      <small class="formulario__ayuda" *ngIf="!formularioValido">
-        Asegurate de completar todos los campos obligatorios.
-      </small>
-      <small class="formulario__ayuda" *ngIf="!passwordsCoinciden">
-        Las contrasenas deben coincidir para poder guardar.
-      </small>
-      <small class="formulario__ayuda" *ngIf="!passwordValida">
-        La contrasena debe tener 12 caracteres, mayuscula, minuscula, numero y simbolo.
-      </small>
+                        >
+                        {{ modoEdicion ? 'Guardar cambios' : 'Crear usuario' }}
+                      </button>
+                      <button class="boton" type="button" (click)="cerrarModal()">
+                        Cancelar
+                      </button>
+                    </div>
+                    <small class="formulario__ayuda">
+                      Verifica que todos los campos esten completos y que la contrasena cumpla con
+                      los requisitos antes de guardar.
+                    </small>
+                    @if (!formularioValido) {
+                      <small class="formulario__ayuda">
+                        Asegurate de completar todos los campos obligatorios.
+                      </small>
+                    }
+                    @if (!passwordsCoinciden) {
+                      <small class="formulario__ayuda">
+                        Las contrasenas deben coincidir para poder guardar.
+                      </small>
+                    }
+                    @if (!passwordValida) {
+                      <small class="formulario__ayuda">
+                        La contrasena debe tener 12 caracteres, mayuscula, minuscula, numero y simbolo.
+                      </small>
+                    }
+                    @if (usuarioSeleccionado) {
+                      <div class="formulario__resumen">
+                        <h4>Resumen del usuario</h4>
+                        <p><strong>ID:</strong> {{ usuarioSeleccionado.usuario_id }}</p>
+                        <p><strong>Creado:</strong> {{ usuarioSeleccionado.creado_en | date: 'medium' }}</p>
+                        <p>
+                          <strong>Actualizado:</strong>
+                          {{ usuarioSeleccionado.actualizado_en | date: 'medium' }}
+                        </p>
+                      </div>
+                    }
+                  </form>
+                </div>
+              </div>
+            }
 
-      <div class="formulario__resumen" *ngIf="usuarioSeleccionado">
-        <h4>Resumen del usuario</h4>
-        <p><strong>ID:</strong> {{ usuarioSeleccionado.usuario_id }}</p>
-        <p><strong>Creado:</strong> {{ usuarioSeleccionado.creado_en | date: 'medium' }}</p>
-        <p>
-          <strong>Actualizado:</strong>
-          {{ usuarioSeleccionado.actualizado_en | date: 'medium' }}
-        </p>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="modal-error-usuario" *ngIf="mostrarErrorModal" role="dialog" aria-modal="true" aria-labelledby="tituloErrorUsuario">
-  <div class="modal-error-usuario__fondo" (click)="cerrarErrorModal()"></div>
-  <section class="modal-error-usuario__contenido">
-    <div class="modal-error-usuario__icono" aria-hidden="true">!</div>
-    <h3 id="tituloErrorUsuario">No se pudo guardar el usuario</h3>
-    <p>{{ mensajeError }}</p>
-    <button class="boton boton--primario" type="button" (click)="cerrarErrorModal()">Entendido</button>
-  </section>
-</div>
+            @if (mostrarErrorModal) {
+              <div class="modal-error-usuario" role="dialog" aria-modal="true" aria-labelledby="tituloErrorUsuario">
+                <div class="modal-error-usuario__fondo" (click)="cerrarErrorModal()"></div>
+                <section class="modal-error-usuario__contenido">
+                  <div class="modal-error-usuario__icono" aria-hidden="true">!</div>
+                  <h3 id="tituloErrorUsuario">No se pudo guardar el usuario</h3>
+                  <p>{{ mensajeError }}</p>
+                  <button class="boton boton--primario" type="button" (click)="cerrarErrorModal()">Entendido</button>
+                </section>
+              </div>
+            }
 

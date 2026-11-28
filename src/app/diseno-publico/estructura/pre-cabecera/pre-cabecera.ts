@@ -1,5 +1,5 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
 
@@ -8,6 +8,7 @@ import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servici
   standalone: true,
   imports: [IconoLucideComponent, MatIconModule],
   templateUrl: './pre-cabecera.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pre-cabecera.css'
 })
 export class PreCabecera {

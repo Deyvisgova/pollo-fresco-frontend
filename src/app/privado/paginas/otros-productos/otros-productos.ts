@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 
@@ -7,8 +7,9 @@ import { SesionServicio } from '../../../servicios/sesion.servicio';
   selector: 'app-privado-otros-productos',
   // Componente informativo para la seccion de otros-productos.
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './otros-productos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos.css'
 })
 export class PrivadoOtrosProductos implements OnInit {

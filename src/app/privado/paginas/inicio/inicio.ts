@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -22,6 +22,7 @@ interface InicioApi {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, RouterLink],
   templateUrl: './inicio.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inicio.css'
 })
 export class PrivadoInicio implements OnInit {

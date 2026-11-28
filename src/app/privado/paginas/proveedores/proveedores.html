@@ -9,18 +9,22 @@
   </div>
 
   <nav class="seccion__tabs">
-    <a *ngIf="!esVendedor" routerLink="crud" routerLinkActive="tab--activa" class="tab"
-      >Control de Proveedores</a
-    >
-    <a routerLink="registros" routerLinkActive="tab--activa" class="tab"
-      >Registro de pollos</a
-    >
-    <a *ngIf="!esVendedor" routerLink="pagos" routerLinkActive="tab--activa" class="tab"
-      >Historial de Pago</a
-    >
-  </nav>
+    @if (!esVendedor) {
+      <a routerLink="crud" routerLinkActive="tab--activa" class="tab"
+        >Control de Proveedores</a
+        >
+      }
+      <a routerLink="registros" routerLinkActive="tab--activa" class="tab"
+        >Registro de pollos</a
+        >
+        @if (!esVendedor) {
+          <a routerLink="pagos" routerLinkActive="tab--activa" class="tab"
+            >Historial de Pago</a
+            >
+          }
+        </nav>
 
-  <div class="seccion__contenido">
-    <router-outlet></router-outlet>
-  </div>
-</section>
+        <div class="seccion__contenido">
+          <router-outlet></router-outlet>
+        </div>
+      </section>

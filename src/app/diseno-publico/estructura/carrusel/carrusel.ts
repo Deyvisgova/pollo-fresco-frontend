@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
@@ -9,8 +9,9 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-carrusel',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatIconModule, RouterLink],
+  imports: [IconoLucideComponent, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './carrusel.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './carrusel.css'
 })
 export class Carrusel implements OnInit, OnDestroy {

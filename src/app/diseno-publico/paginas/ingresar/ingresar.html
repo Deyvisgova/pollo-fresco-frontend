@@ -7,157 +7,161 @@
             <div class="text-center mb-4">
               <span class="badge text-bg-warning text-uppercase"
                 >Pollo Fresco</span
-              >
-              <h2 class="fw-bold mt-3">Bienvenido de vuelta</h2>
-              <p class="text-muted mb-0">
+                >
+                <h2 class="fw-bold mt-3">Bienvenido de vuelta</h2>
+                <p class="text-muted mb-0">
 
-                Ingresa al sistema de ventas y facturacion electronica.
+                  Ingresa al sistema de ventas y facturacion electronica.
 
-                Ingresa con tu cuenta para gestionar tus pedidos.
+                  Ingresa con tu cuenta para gestionar tus pedidos.
 
-              </p>
+                </p>
+              </div>
+
+              @if (!esperandoSeleccionRol && !esperandoCodigoCorreo) {
+                <form
+                  class="d-grid gap-3"
+                  [formGroup]="formulario"
+                  (ngSubmit)="enviarIngreso()"
+                  >
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Usuario o correo</mat-label>
+                    <input
+                      matInput
+                      type="text"
+                      placeholder="Tu usuario o correo"
+                      autocomplete="username"
+                      formControlName="usuario"
+                      />
+                      <app-icon matPrefix name="person"></app-icon>
+                      @if (formulario.get('usuario')?.hasError('required')) {
+                        <mat-error>
+                          El usuario es obligatorio.
+                        </mat-error>
+                      }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Contrasena</mat-label>
+                      <input
+                        matInput
+                        [type]="hidePassword ? 'password' : 'text'"
+                        placeholder="Tu contrasena"
+                        autocomplete="current-password"
+                        formControlName="password"
+                        />
+                        <button
+                          mat-icon-button
+                          matSuffix
+                          type="button"
+                          (click)="togglePasswordVisibility()"
+                          [attr.aria-label]="hidePassword ? 'Mostrar contrasena' : 'Ocultar contrasena'"
+                          >
+                          <app-icon [name]="hidePassword ? 'visibility' : 'visibility_off'"></app-icon>
+                        </button>
+                        @if (formulario.get('password')?.hasError('required')) {
+                          <mat-error>
+                            La contrasena es obligatoria.
+                          </mat-error>
+                        }
+                      </mat-form-field>
+                      @if (mensajeError) {
+                        <div
+                          class="alert alert-danger py-2 mb-0"
+                          role="alert"
+                          >
+                          {{ mensajeError }}
+                        </div>
+                      }
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <a class="ingresar__link" routerLink="/recuperar-contrasena"
+                          >Olvide mi contrasena</a
+                          >
+                          <button
+                            mat-raised-button
+                            color="primary"
+                            type="submit"
+                            [disabled]="estaCargando"
+                            >
+                            {{ estaCargando ? 'Ingresando...' : 'Ingresar' }}
+                          </button>
+                        </div>
+                      </form>
+                    }
+
+                    @if (esperandoSeleccionRol && !esperandoCodigoCorreo) {
+                      <section class="seleccion-rol">
+                        <div class="seleccion-rol__encabezado">
+                          <h3>Elige como ingresar</h3>
+                          <p>Tu usuario tiene mas de un permiso. Selecciona el rol que usaras en esta sesion.</p>
+                        </div>
+                        <div class="seleccion-rol__grid">
+                          @for (rol of rolesDisponibles; track rol) {
+                            <button
+                              type="button"
+                              class="seleccion-rol__opcion"
+                              (click)="seleccionarRol(rol)"
+                              [disabled]="estaCargando"
+                              >
+                            <app-icon class="seleccion-rol__icono" [name]="rol.role"></app-icon>
+                            <strong>{{ rol.nombre }}</strong>
+                          </button>
+                        }
+                      </div>
+                      <button type="button" class="seleccion-rol__volver" (click)="volverACredenciales()" [disabled]="estaCargando">
+                        Cambiar usuario o contrasena
+                      </button>
+                    </section>
+                  }
+
+                  @if (esperandoCodigoCorreo) {
+                    <section class="segundo-factor">
+                      <div class="segundo-factor__encabezado">
+                        <app-icon name="mark_email_read"></app-icon>
+                        <div>
+                          <h3>Revisa tu correo</h3>
+                          <p>Enviamos un codigo de 6 digitos a <strong>{{ correoEnmascarado }}</strong>. Vence en 10 minutos.</p>
+                        </div>
+                      </div>
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Codigo de 6 digitos</mat-label>
+                        <input
+                          matInput
+                          [(ngModel)]="codigoCorreo"
+                          [ngModelOptions]="{ standalone: true }"
+                          inputmode="numeric"
+                          autocomplete="one-time-code"
+                          maxlength="6"
+                          (keyup.enter)="verificarCodigoCorreo()"
+                          />
+                        <app-icon matPrefix name="password"></app-icon>
+                      </mat-form-field>
+                      <label class="segundo-factor__confiar">
+                        <input type="checkbox" [(ngModel)]="confiarDispositivo" [ngModelOptions]="{ standalone: true }" />
+                        <span>Confiar en este dispositivo durante 30 dias</span>
+                      </label>
+                      @if (mensajeError) {
+                        <div class="alert alert-danger py-2 mb-0" role="alert">
+                          {{ mensajeError }}
+                        </div>
+                      }
+                      <div class="segundo-factor__acciones">
+                        <button mat-button type="button" (click)="volverACredenciales()" [disabled]="estaCargando">Volver</button>
+                        <button mat-raised-button color="primary" type="button" (click)="verificarCodigoCorreo()" [disabled]="estaCargando">
+                          {{ estaCargando ? 'Validando...' : 'Validar codigo' }}
+                        </button>
+                      </div>
+                    </section>
+                  }
+
+                  <mat-divider class="my-4"></mat-divider>
+                  <div class="text-center">
+                    <p class="text-muted mb-0">
+                      El acceso lo habilita el administrador del sistema.
+                    </p>
+                  </div>
+                </mat-card-content>
+              </mat-card>
             </div>
-
-            <form
-              *ngIf="!esperandoSeleccionRol && !esperandoCodigoCorreo"
-              class="d-grid gap-3"
-              [formGroup]="formulario"
-              (ngSubmit)="enviarIngreso()"
-            >
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Usuario o correo</mat-label>
-                <input
-                  matInput
-                  type="text"
-                  placeholder="Tu usuario o correo"
-                  autocomplete="username"
-                  formControlName="usuario"
-                />
-                <app-icon matPrefix name="person"></app-icon>
-                <mat-error *ngIf="formulario.get('usuario')?.hasError('required')">
-                  El usuario es obligatorio.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Contrasena</mat-label>
-                <input
-                  matInput
-                  [type]="hidePassword ? 'password' : 'text'"
-                  placeholder="Tu contrasena"
-                  autocomplete="current-password"
-                  formControlName="password"
-                />
-                <button
-                  mat-icon-button
-                  matSuffix
-                  type="button"
-                  (click)="togglePasswordVisibility()"
-                  [attr.aria-label]="hidePassword ? 'Mostrar contrasena' : 'Ocultar contrasena'"
-                >
-                  <app-icon [name]="hidePassword ? 'visibility' : 'visibility_off'"></app-icon>
-                </button>
-                <mat-error *ngIf="formulario.get('password')?.hasError('required')">
-                  La contrasena es obligatoria.
-                </mat-error>
-              </mat-form-field>
-
-              <div
-                class="alert alert-danger py-2 mb-0"
-                role="alert"
-                *ngIf="mensajeError"
-              >
-                {{ mensajeError }}
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <a class="ingresar__link" routerLink="/recuperar-contrasena"
-                  >Olvide mi contrasena</a
-                >
-                <button
-                  mat-raised-button
-                  color="primary"
-                  type="submit"
-                  [disabled]="estaCargando"
-                >
-                  {{ estaCargando ? 'Ingresando...' : 'Ingresar' }}
-                </button>
-              </div>
-            </form>
-
-            <section class="seleccion-rol" *ngIf="esperandoSeleccionRol && !esperandoCodigoCorreo">
-              <div class="seleccion-rol__encabezado">
-                <h3>Elige como ingresar</h3>
-                <p>Tu usuario tiene mas de un permiso. Selecciona el rol que usaras en esta sesion.</p>
-              </div>
-
-              <div class="seleccion-rol__grid">
-                <button
-                  type="button"
-                  class="seleccion-rol__opcion"
-                  *ngFor="let rol of rolesDisponibles"
-                  (click)="seleccionarRol(rol)"
-                  [disabled]="estaCargando"
-                >
-                  <app-icon class="seleccion-rol__icono" [name]="rol.role"></app-icon>
-                  <strong>{{ rol.nombre }}</strong>
-                </button>
-              </div>
-
-              <button type="button" class="seleccion-rol__volver" (click)="volverACredenciales()" [disabled]="estaCargando">
-                Cambiar usuario o contrasena
-              </button>
-            </section>
-
-            <section class="segundo-factor" *ngIf="esperandoCodigoCorreo">
-              <div class="segundo-factor__encabezado">
-                <app-icon name="mark_email_read"></app-icon>
-                <div>
-                  <h3>Revisa tu correo</h3>
-                  <p>Enviamos un codigo de 6 digitos a <strong>{{ correoEnmascarado }}</strong>. Vence en 10 minutos.</p>
-                </div>
-              </div>
-
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Codigo de 6 digitos</mat-label>
-                <input
-                  matInput
-                  [(ngModel)]="codigoCorreo"
-                  [ngModelOptions]="{ standalone: true }"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                  maxlength="6"
-                  (keyup.enter)="verificarCodigoCorreo()"
-                />
-                <app-icon matPrefix name="password"></app-icon>
-              </mat-form-field>
-
-              <label class="segundo-factor__confiar">
-                <input type="checkbox" [(ngModel)]="confiarDispositivo" [ngModelOptions]="{ standalone: true }" />
-                <span>Confiar en este dispositivo durante 30 dias</span>
-              </label>
-
-              <div class="alert alert-danger py-2 mb-0" role="alert" *ngIf="mensajeError">
-                {{ mensajeError }}
-              </div>
-
-              <div class="segundo-factor__acciones">
-                <button mat-button type="button" (click)="volverACredenciales()" [disabled]="estaCargando">Volver</button>
-                <button mat-raised-button color="primary" type="button" (click)="verificarCodigoCorreo()" [disabled]="estaCargando">
-                  {{ estaCargando ? 'Validando...' : 'Validar codigo' }}
-                </button>
-              </div>
-            </section>
-
-            <mat-divider class="my-4"></mat-divider>
-            <div class="text-center">
-              <p class="text-muted mb-0">
-                El acceso lo habilita el administrador del sistema.
-              </p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  </div>
-</section>
+          </div>
+        </div>
+      </section>

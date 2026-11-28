@@ -1,7 +1,7 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -26,6 +26,7 @@ interface UsuarioFormulario {
   standalone: true,
   imports: [IconoLucideComponent, CommonModule, FormsModule, SelectBonitoDirective],
   templateUrl: './usuarios.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './usuarios.css'
 })
 export class PrivadoUsuarios implements OnInit {

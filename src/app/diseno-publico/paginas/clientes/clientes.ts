@@ -1,15 +1,16 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, MatCardModule, MatIconModule],
+  imports: [IconoLucideComponent, MatCardModule, MatIconModule],
   templateUrl: './clientes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './clientes.css'
 })
 export class Clientes {

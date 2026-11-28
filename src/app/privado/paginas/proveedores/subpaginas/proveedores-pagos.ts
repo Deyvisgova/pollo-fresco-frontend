@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 
@@ -25,6 +25,7 @@ interface PagoProveedor {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: './proveedores-pagos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-pagos.css'
 })
 export class PrivadoProveedoresPagos implements OnInit, OnDestroy {

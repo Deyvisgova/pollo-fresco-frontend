@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
@@ -8,8 +8,9 @@ import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servici
 @Component({
   selector: 'app-ofertas',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatIconModule],
+  imports: [IconoLucideComponent, MatButtonModule, MatIconModule],
   templateUrl: './ofertas.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ofertas.css'
 })
 export class Ofertas {

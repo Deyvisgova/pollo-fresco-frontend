@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
@@ -35,6 +35,7 @@ interface ProveedorFormulario {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: './proveedores-crud.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-crud.css'
 })
 export class PrivadoProveedoresCrud implements OnInit {

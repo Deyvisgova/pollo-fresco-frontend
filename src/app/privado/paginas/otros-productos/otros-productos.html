@@ -6,9 +6,13 @@
   </div>
 
   <nav class="seccion__tabs">
-    <a *ngIf="!esVendedor" routerLink="lotes" routerLinkActive="tab--activa" class="tab">Lotes</a>
+    @if (!esVendedor) {
+      <a routerLink="lotes" routerLinkActive="tab--activa" class="tab">Lotes</a>
+    }
     <a routerLink="ventas-diarias" routerLinkActive="tab--activa" class="tab">Ventas diarias</a>
-    <a *ngIf="!esVendedor" routerLink="productos" routerLinkActive="tab--activa" class="tab">Productos</a>
+    @if (!esVendedor) {
+      <a routerLink="productos" routerLinkActive="tab--activa" class="tab">Productos</a>
+    }
   </nav>
 
   <div class="seccion__contenido">

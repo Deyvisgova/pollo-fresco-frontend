@@ -7,7 +7,7 @@
       fetchpriority="high"
       decoding="sync"
       (error)="usarImagenFallback($event, 'banner')"
-    >
+      >
   </div>
 
   <div class="container">
@@ -24,27 +24,31 @@
     </div>
 
     <div class="productos__lineas" aria-label="Lineas principales de productos">
-      <article class="productos__linea" *ngFor="let linea of lineas" [class]="'productos__linea productos__linea--' + linea.clase">
-        <div class="productos__linea-media">
-          <img [src]="linea.imagen" [alt]="linea.nombre" (error)="usarImagenFallback($event, 'producto')">
-          <span class="productos__linea-etiqueta">{{ linea.etiqueta }}</span>
-          <span class="productos__linea-icono" aria-hidden="true">
-            <app-icon [name]="linea.icono"></app-icon>
-          </span>
-        </div>
-        <div class="productos__linea-contenido">
-          <span class="productos__linea-destacado">{{ linea.destacado }}</span>
-          <h2>{{ linea.nombre }}</h2>
-          <p>{{ linea.descripcion }}</p>
-          <div class="productos__chips">
-            <span *ngFor="let ejemplo of linea.ejemplos">{{ ejemplo }}</span>
+      @for (linea of lineas; track linea) {
+        <article class="productos__linea" [class]="'productos__linea productos__linea--' + linea.clase">
+          <div class="productos__linea-media">
+            <img [src]="linea.imagen" [alt]="linea.nombre" (error)="usarImagenFallback($event, 'producto')">
+            <span class="productos__linea-etiqueta">{{ linea.etiqueta }}</span>
+            <span class="productos__linea-icono" aria-hidden="true">
+              <app-icon [name]="linea.icono"></app-icon>
+            </span>
           </div>
-          <button mat-raised-button type="button" (click)="pedir(linea.nombre)">
-            <app-icon name="chat"></app-icon>
-            Consultar {{ linea.nombre }}
-          </button>
-        </div>
-      </article>
+          <div class="productos__linea-contenido">
+            <span class="productos__linea-destacado">{{ linea.destacado }}</span>
+            <h2>{{ linea.nombre }}</h2>
+            <p>{{ linea.descripcion }}</p>
+            <div class="productos__chips">
+              @for (ejemplo of linea.ejemplos; track ejemplo) {
+                <span>{{ ejemplo }}</span>
+              }
+            </div>
+            <button mat-raised-button type="button" (click)="pedir(linea.nombre)">
+              <app-icon name="chat"></app-icon>
+              Consultar {{ linea.nombre }}
+            </button>
+          </div>
+        </article>
+      }
     </div>
 
     <div class="productos__subtitulo">
@@ -54,20 +58,22 @@
     </div>
 
     <div class="productos__grid">
-      <article class="productos__card" *ngFor="let p of catalogo">
-        <div class="productos__imagen">
-          <img [src]="p.imagen_url" [alt]="p.nombre" (error)="usarImagenFallback($event, 'producto')">
-        </div>
-        <div class="productos__contenido">
-          <span class="productos__precio">{{ p.precio }}</span>
-          <h2>{{ p.nombre }}</h2>
-          <p>{{ p.descripcion }}</p>
-          <button mat-raised-button type="button" (click)="pedir(p.nombre)">
-            <app-icon name="shopping_bag"></app-icon>
-            Pedir por WhatsApp
-          </button>
-        </div>
-      </article>
+      @for (p of catalogo; track p) {
+        <article class="productos__card">
+          <div class="productos__imagen">
+            <img [src]="p.imagen_url" [alt]="p.nombre" (error)="usarImagenFallback($event, 'producto')">
+          </div>
+          <div class="productos__contenido">
+            <span class="productos__precio">{{ p.precio }}</span>
+            <h2>{{ p.nombre }}</h2>
+            <p>{{ p.descripcion }}</p>
+            <button mat-raised-button type="button" (click)="pedir(p.nombre)">
+              <app-icon name="shopping_bag"></app-icon>
+              Pedir por WhatsApp
+            </button>
+          </div>
+        </article>
+      }
     </div>
   </div>
 </section>

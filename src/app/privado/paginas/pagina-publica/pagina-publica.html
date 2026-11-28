@@ -1,33 +1,89 @@
 <section class="cms">
   <header class="cms__cabecera"><div><span class="eyebrow">Sitio público</span><h2>Gestor de contenidos</h2><p>Actualiza tu página sin modificar el código.</p></div><div class="acciones"><a class="btn btn--suave" href="/inicio" target="_blank"><app-icono-lucide nombre="eye"/> Vista previa</a><button class="btn btn--suave" (click)="guardarBorrador()" [disabled]="procesando"><app-icono-lucide nombre="save"/> Guardar borrador</button><button class="btn btn--primario" (click)="publicar()" [disabled]="procesando"><app-icono-lucide nombre="send"/> Publicar</button></div></header>
   <div class="estado" [class.estado--pendiente]="cambiosLocales || estado?.tiene_cambios"><span></span>{{ cambiosLocales ? 'Tienes cambios sin guardar' : estado?.tiene_cambios ? 'Hay un borrador pendiente de publicar' : 'La página está al día' }}</div>
-  <div class="alerta alerta--ok" *ngIf="mensaje">{{mensaje}}</div><div class="alerta alerta--error" *ngIf="error">{{error}}</div>
-  <div class="cargando" *ngIf="cargando">Cargando contenido…</div>
-  <div class="cms__cuerpo" *ngIf="!cargando">
-    <aside class="menu"><button *ngFor="let item of menu" [class.activo]="seccion===item.id" (click)="cambiar(item.id)"><app-icono-lucide [nombre]="item.icono"/>{{item.texto}}</button></aside>
-    <main class="contenido" (input)="modificado()">
-      <ng-container *ngIf="seccion==='resumen'">
-        <div class="titulo"><div><h3>Resumen</h3><p>Estado general de la página pública.</p></div></div>
-        <div class="metricas"><article><app-icono-lucide nombre="shopping-basket"/><strong>{{productos.length}}</strong><span>Productos registrados</span></article><article><app-icono-lucide nombre="tags"/><strong>{{ofertas.length}}</strong><span>Ofertas creadas</span></article><article><app-icono-lucide nombre="images"/><strong>{{multimedia.length}}</strong><span>Archivos multimedia</span></article><article><app-icono-lucide nombre="history"/><strong>{{estado?.versiones?.length || 0}}</strong><span>Versiones publicadas</span></article></div>
-        <section class="panel"><h4>Accesos rápidos</h4><div class="atajos"><button (click)="cambiar('productos')">Administrar productos</button><button (click)="cambiar('ofertas')">Administrar ofertas</button><button (click)="cambiar('multimedia')">Biblioteca multimedia</button></div></section>
-        <section class="panel" *ngIf="estado?.versiones?.length"><h4>Historial de publicaciones</h4><div class="version" *ngFor="let v of estado?.versiones"><span>Versión {{v.numero}} · {{v.publicado_en | date:'dd/MM/yyyy HH:mm'}}</span><button class="link" (click)="restaurar(v.cms_version_id)">Recuperar como borrador</button></div></section>
-      </ng-container>
-
-      <ng-container *ngIf="seccion==='inicio'"><div class="titulo"><div><h3>Inicio</h3><p>Portada y carrusel principal.</p></div></div><section class="panel grid"><label>Título principal<input [(ngModel)]="form.titulo_portada"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_portada"></textarea></label></section><section class="panel"><div class="panel__titulo"><div><h4>Carrusel</h4><p>Recomendado: 1920 × 800 px.</p></div><button class="btn btn--suave" (click)="agregarSlide()">Agregar diapositiva</button></div><article class="editor" *ngFor="let slide of form.slides;index as i"><div class="preview"><img *ngIf="slide.imagen_url" [src]="slide.imagen_url"><span *ngIf="!slide.imagen_url">Sin imagen</span></div><div class="grid"><label>Título<input [(ngModel)]="slide.titulo"></label><label>Resumen<input [(ngModel)]="slide.resumen"></label><label class="ancho">Detalle<textarea rows="2" [(ngModel)]="slide.detalle"></textarea></label><label class="archivo ancho">Cambiar imagen<input type="file" accept="image/*" (change)="subirSlide($event,i)"></label><button class="link peligro ancho" (click)="quitarSlide(i)" [disabled]="form.slides.length===1">Quitar diapositiva</button></div></article></section></ng-container>
-
-      <ng-container *ngIf="seccion==='nosotros'"><div class="titulo"><div><h3>Nosotros</h3><p>Historia, propósito e identidad.</p></div></div><section class="panel grid"><label class="check ancho"><input type="checkbox" [(ngModel)]="form.mostrar_nosotros"> Mostrar esta página</label><label>Título<input [(ngModel)]="form.titulo_nosotros"></label><label class="ancho">Historia<textarea rows="5" [(ngModel)]="form.descripcion_nosotros"></textarea></label><label>Misión<textarea rows="4" [(ngModel)]="form.mision"></textarea></label><label>Visión<textarea rows="4" [(ngModel)]="form.vision"></textarea></label><label class="ancho">Valores<textarea rows="3" [(ngModel)]="form.valores"></textarea></label><div class="banner ancho"><img [src]="form.banner_nosotros_url"><label class="archivo">Cambiar banner<input type="file" accept="image/*" (change)="subirBanner($event,'banner_nosotros_url')"></label></div></section></ng-container>
-
-      <ng-container *ngIf="seccion==='productos'"><div class="titulo"><div><h3>Productos públicos</h3><p>Elige cuáles de tus productos reales aparecerán en la web.</p></div></div><section class="panel grid"><label>Título de la sección<input [(ngModel)]="form.titulo_productos"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_productos"></textarea></label></section><article class="producto" *ngFor="let p of productos"><div class="producto__nombre"><strong>{{p.nombre}}</strong><small>{{p.grupo_venta}}</small></div><ng-container *ngIf="presentacion(p) as x"><label class="check"><input type="checkbox" [(ngModel)]="x.visible"> Visible</label><input placeholder="Título público" [(ngModel)]="x.titulo_publico"><input type="number" min="0" step="0.01" placeholder="Precio referencial" [(ngModel)]="x.precio_referencia"><textarea rows="2" placeholder="Descripción para clientes" [(ngModel)]="x.descripcion"></textarea><select [(ngModel)]="x.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option><option *ngFor="let a of multimedia" [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option></select><button class="btn btn--suave" (click)="guardarProducto(p)">Guardar producto</button></ng-container></article></ng-container>
-
-      <ng-container *ngIf="seccion==='ofertas'"><div class="titulo"><div><h3>Ofertas y promociones</h3><p>Se muestran automáticamente durante las fechas indicadas.</p></div></div><section class="panel grid"><label class="ancho">Título<input [(ngModel)]="nuevaOferta.titulo"></label><label>Producto relacionado<select [(ngModel)]="nuevaOferta.producto_id"><option [ngValue]="null">Oferta general</option><option *ngFor="let p of productos" [ngValue]="p.producto_id">{{p.nombre}}</option></select></label><label>Imagen<select [(ngModel)]="nuevaOferta.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option><option *ngFor="let a of multimedia" [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option></select></label><label>Precio normal<input type="number" min="0" step="0.01" [(ngModel)]="nuevaOferta.precio_normal"></label><label>Precio promocional<input type="number" min="0" step="0.01" [(ngModel)]="nuevaOferta.precio_promocional"></label><label>Desde<input type="date" [(ngModel)]="nuevaOferta.inicia_en"></label><label>Hasta<input type="date" [(ngModel)]="nuevaOferta.finaliza_en"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="nuevaOferta.descripcion"></textarea></label><label class="check"><input type="checkbox" [(ngModel)]="nuevaOferta.activa"> Oferta activa</label><button class="btn btn--primario" (click)="guardarOferta(nuevaOferta)">{{nuevaOferta.cms_oferta_id?'Actualizar':'Crear'}} oferta</button></section><article class="fila" *ngFor="let o of ofertas"><div><strong>{{o.titulo}}</strong><small>{{nombreProducto(o.producto_id)}} · {{o.activa?'Activa':'Inactiva'}}</small></div><span *ngIf="o.precio_promocional">S/ {{o.precio_promocional}}</span><div><button class="link" (click)="editarOferta(o)">Editar</button><button class="link peligro" (click)="eliminarOferta(o)">Eliminar</button></div></article></ng-container>
-
-      <ng-container *ngIf="seccion==='clientes'"><div class="titulo"><div><h3>Clientes</h3><p>Testimonios que respaldan tu negocio.</p></div><button class="btn btn--suave" (click)="agregarTestimonio()">Agregar testimonio</button></div><section class="panel grid"><label>Título<input [(ngModel)]="form.titulo_clientes"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_clientes"></textarea></label></section><article class="editor editor--texto" *ngFor="let t of form.testimonios;index as i"><div class="grid"><label>Cliente o negocio<input [(ngModel)]="t.autor"></label><label class="ancho">Testimonio<textarea rows="3" [(ngModel)]="t.texto"></textarea></label><button class="link peligro ancho" (click)="quitarTestimonio(i)">Quitar testimonio</button></div></article></ng-container>
-
-      <ng-container *ngIf="seccion==='contacto'"><div class="titulo"><div><h3>Contacto y pie de página</h3><p>Canales que usarán tus clientes.</p></div></div><section class="panel grid"><label class="check ancho"><input type="checkbox" [(ngModel)]="form.mostrar_contacto"> Mostrar esta página</label><label>Título<input [(ngModel)]="form.titulo_contacto"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_contacto"></textarea></label><label>Dirección<input [(ngModel)]="form.direccion"></label><label>Horario<input [(ngModel)]="form.horario"></label><label>Teléfono<input [(ngModel)]="form.telefono"></label><label>WhatsApp<input [(ngModel)]="form.whatsapp"></label><label>Correo<input type="email" [(ngModel)]="form.correo"></label><label>Facebook<input [(ngModel)]="form.facebook_url"></label><label>Instagram<input [(ngModel)]="form.instagram_url"></label><label>TikTok<input [(ngModel)]="form.tiktok_url"></label><label class="ancho">Texto del pie de página<textarea rows="3" [(ngModel)]="form.descripcion_footer"></textarea></label></section></ng-container>
-
-      <ng-container *ngIf="seccion==='multimedia'"><div class="titulo"><div><h3>Biblioteca multimedia</h3><p>Un solo lugar para imágenes y videos del sitio.</p></div><label class="btn btn--primario archivo-inline"><app-icono-lucide nombre="upload"/> Subir archivo<input type="file" accept="image/*,video/mp4,video/webm" (change)="subir($event,'general')"></label></div><div class="biblioteca"><article *ngFor="let a of multimedia"><img *ngIf="a.tipo==='imagen'" [src]="a.url" [alt]="a.texto_alternativo||a.nombre_original"><video *ngIf="a.tipo==='video'" [src]="a.url"></video><div><strong>{{a.nombre_original}}</strong><small>{{a.categoria}}</small></div><button class="link peligro" (click)="eliminarArchivo(a)">Retirar</button></article><p class="vacio" *ngIf="!multimedia.length">Todavía no hay archivos.</p></div></ng-container>
-
-      <ng-container *ngIf="seccion==='configuracion'"><div class="titulo"><div><h3>Identidad del negocio</h3><p>El logo y nombre se actualizan en todo el sistema.</p></div></div><section class="panel grid"><label>Nombre comercial<input [(ngModel)]="empresa.nombreEmpresa"></label><div class="logo ancho"><div><img *ngIf="empresa.logoUrl" [src]="empresa.logoUrl"><app-icono-lucide *ngIf="!empresa.logoUrl" nombre="store"/></div><label class="archivo">Cambiar logotipo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" (change)="subirLogo($event)"></label></div><button class="btn btn--primario" (click)="guardarEmpresa()">Guardar identidad</button></section></ng-container>
-    </main>
-  </div>
+  @if (mensaje) {
+    <div class="alerta alerta--ok">{{mensaje}}</div>
+    }@if (error) {
+    <div class="alerta alerta--error">{{error}}</div>
+  }
+  @if (cargando) {
+    <div class="cargando">Cargando contenido…</div>
+  }
+  @if (!cargando) {
+    <div class="cms__cuerpo">
+      <aside class="menu">@for (item of menu; track item) {
+        <button [class.activo]="seccion===item.id" (click)="cambiar(item.id)"><app-icono-lucide [nombre]="item.icono"/>{{item.texto}}</button>
+      }</aside>
+      <main class="contenido" (input)="modificado()">
+        @if (seccion==='resumen') {
+          <div class="titulo"><div><h3>Resumen</h3><p>Estado general de la página pública.</p></div></div>
+          <div class="metricas"><article><app-icono-lucide nombre="shopping-basket"/><strong>{{productos.length}}</strong><span>Productos registrados</span></article><article><app-icono-lucide nombre="tags"/><strong>{{ofertas.length}}</strong><span>Ofertas creadas</span></article><article><app-icono-lucide nombre="images"/><strong>{{multimedia.length}}</strong><span>Archivos multimedia</span></article><article><app-icono-lucide nombre="history"/><strong>{{estado?.versiones?.length || 0}}</strong><span>Versiones publicadas</span></article></div>
+          <section class="panel"><h4>Accesos rápidos</h4><div class="atajos"><button (click)="cambiar('productos')">Administrar productos</button><button (click)="cambiar('ofertas')">Administrar ofertas</button><button (click)="cambiar('multimedia')">Biblioteca multimedia</button></div></section>
+          @if (estado?.versiones?.length) {
+            <section class="panel"><h4>Historial de publicaciones</h4>@for (v of estado?.versiones; track v) {
+            <div class="version"><span>Versión {{v.numero}} · {{v.publicado_en | date:'dd/MM/yyyy HH:mm'}}</span><button class="link" (click)="restaurar(v.cms_version_id)">Recuperar como borrador</button></div>
+          }</section>
+        }
+      }
+      @if (seccion==='inicio') {
+        <div class="titulo"><div><h3>Inicio</h3><p>Portada y carrusel principal.</p></div></div><section class="panel grid"><label>Título principal<input [(ngModel)]="form.titulo_portada"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_portada"></textarea></label></section><section class="panel"><div class="panel__titulo"><div><h4>Carrusel</h4><p>Recomendado: 1920 × 800 px.</p></div><button class="btn btn--suave" (click)="agregarSlide()">Agregar diapositiva</button></div>@for (slide of form.slides; track slide; let i = $index) {
+        <article class="editor"><div class="preview">@if (slide.imagen_url) {
+          <img [src]="slide.imagen_url">
+          }@if (!slide.imagen_url) {
+          <span>Sin imagen</span>
+          }</div><div class="grid"><label>Título<input [(ngModel)]="slide.titulo"></label><label>Resumen<input [(ngModel)]="slide.resumen"></label><label class="ancho">Detalle<textarea rows="2" [(ngModel)]="slide.detalle"></textarea></label><label class="archivo ancho">Cambiar imagen<input type="file" accept="image/*" (change)="subirSlide($event,i)"></label><button class="link peligro ancho" (click)="quitarSlide(i)" [disabled]="form.slides.length===1">Quitar diapositiva</button></div></article>
+        }</section>
+      }
+      @if (seccion==='nosotros') {
+        <div class="titulo"><div><h3>Nosotros</h3><p>Historia, propósito e identidad.</p></div></div><section class="panel grid"><label class="check ancho"><input type="checkbox" [(ngModel)]="form.mostrar_nosotros"> Mostrar esta página</label><label>Título<input [(ngModel)]="form.titulo_nosotros"></label><label class="ancho">Historia<textarea rows="5" [(ngModel)]="form.descripcion_nosotros"></textarea></label><label>Misión<textarea rows="4" [(ngModel)]="form.mision"></textarea></label><label>Visión<textarea rows="4" [(ngModel)]="form.vision"></textarea></label><label class="ancho">Valores<textarea rows="3" [(ngModel)]="form.valores"></textarea></label><div class="banner ancho"><img [src]="form.banner_nosotros_url"><label class="archivo">Cambiar banner<input type="file" accept="image/*" (change)="subirBanner($event,'banner_nosotros_url')"></label></div></section>
+      }
+      @if (seccion==='productos') {
+        <div class="titulo"><div><h3>Productos públicos</h3><p>Elige cuáles de tus productos reales aparecerán en la web.</p></div></div><section class="panel grid"><label>Título de la sección<input [(ngModel)]="form.titulo_productos"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_productos"></textarea></label></section>@for (p of productos; track p) {
+        <article class="producto"><div class="producto__nombre"><strong>{{p.nombre}}</strong><small>{{p.grupo_venta}}</small></div>@if (presentacion(p); as x) {
+        <label class="check"><input type="checkbox" [(ngModel)]="x.visible"> Visible</label><input placeholder="Título público" [(ngModel)]="x.titulo_publico"><input type="number" min="0" step="0.01" placeholder="Precio referencial" [(ngModel)]="x.precio_referencia"><textarea rows="2" placeholder="Descripción para clientes" [(ngModel)]="x.descripcion"></textarea><select [(ngModel)]="x.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option>@for (a of multimedia; track a) {
+        <option [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option>
+        }</select><button class="btn btn--suave" (click)="guardarProducto(p)">Guardar producto</button>
+      }</article>
+    }
+  }
+  @if (seccion==='ofertas') {
+    <div class="titulo"><div><h3>Ofertas y promociones</h3><p>Se muestran automáticamente durante las fechas indicadas.</p></div></div><section class="panel grid"><label class="ancho">Título<input [(ngModel)]="nuevaOferta.titulo"></label><label>Producto relacionado<select [(ngModel)]="nuevaOferta.producto_id"><option [ngValue]="null">Oferta general</option>@for (p of productos; track p) {
+    <option [ngValue]="p.producto_id">{{p.nombre}}</option>
+    }</select></label><label>Imagen<select [(ngModel)]="nuevaOferta.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option>@for (a of multimedia; track a) {
+    <option [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option>
+    }</select></label><label>Precio normal<input type="number" min="0" step="0.01" [(ngModel)]="nuevaOferta.precio_normal"></label><label>Precio promocional<input type="number" min="0" step="0.01" [(ngModel)]="nuevaOferta.precio_promocional"></label><label>Desde<input type="date" [(ngModel)]="nuevaOferta.inicia_en"></label><label>Hasta<input type="date" [(ngModel)]="nuevaOferta.finaliza_en"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="nuevaOferta.descripcion"></textarea></label><label class="check"><input type="checkbox" [(ngModel)]="nuevaOferta.activa"> Oferta activa</label><button class="btn btn--primario" (click)="guardarOferta(nuevaOferta)">{{nuevaOferta.cms_oferta_id?'Actualizar':'Crear'}} oferta</button></section>@for (o of ofertas; track o) {
+    <article class="fila"><div><strong>{{o.titulo}}</strong><small>{{nombreProducto(o.producto_id)}} · {{o.activa?'Activa':'Inactiva'}}</small></div>@if (o.precio_promocional) {
+    <span>S/ {{o.precio_promocional}}</span>
+    }<div><button class="link" (click)="editarOferta(o)">Editar</button><button class="link peligro" (click)="eliminarOferta(o)">Eliminar</button></div></article>
+  }
+}
+@if (seccion==='clientes') {
+  <div class="titulo"><div><h3>Clientes</h3><p>Testimonios que respaldan tu negocio.</p></div><button class="btn btn--suave" (click)="agregarTestimonio()">Agregar testimonio</button></div><section class="panel grid"><label>Título<input [(ngModel)]="form.titulo_clientes"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_clientes"></textarea></label></section>@for (t of form.testimonios; track t; let i = $index) {
+  <article class="editor editor--texto"><div class="grid"><label>Cliente o negocio<input [(ngModel)]="t.autor"></label><label class="ancho">Testimonio<textarea rows="3" [(ngModel)]="t.texto"></textarea></label><button class="link peligro ancho" (click)="quitarTestimonio(i)">Quitar testimonio</button></div></article>
+}
+}
+@if (seccion==='contacto') {
+  <div class="titulo"><div><h3>Contacto y pie de página</h3><p>Canales que usarán tus clientes.</p></div></div><section class="panel grid"><label class="check ancho"><input type="checkbox" [(ngModel)]="form.mostrar_contacto"> Mostrar esta página</label><label>Título<input [(ngModel)]="form.titulo_contacto"></label><label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_contacto"></textarea></label><label>Dirección<input [(ngModel)]="form.direccion"></label><label>Horario<input [(ngModel)]="form.horario"></label><label>Teléfono<input [(ngModel)]="form.telefono"></label><label>WhatsApp<input [(ngModel)]="form.whatsapp"></label><label>Correo<input type="email" [(ngModel)]="form.correo"></label><label>Facebook<input [(ngModel)]="form.facebook_url"></label><label>Instagram<input [(ngModel)]="form.instagram_url"></label><label>TikTok<input [(ngModel)]="form.tiktok_url"></label><label class="ancho">Texto del pie de página<textarea rows="3" [(ngModel)]="form.descripcion_footer"></textarea></label></section>
+}
+@if (seccion==='multimedia') {
+  <div class="titulo"><div><h3>Biblioteca multimedia</h3><p>Un solo lugar para imágenes y videos del sitio.</p></div><label class="btn btn--primario archivo-inline"><app-icono-lucide nombre="upload"/> Subir archivo<input type="file" accept="image/*,video/mp4,video/webm" (change)="subir($event,'general')"></label></div><div class="biblioteca">@for (a of multimedia; track a) {
+  <article>@if (a.tipo==='imagen') {
+    <img [src]="a.url" [alt]="a.texto_alternativo||a.nombre_original">
+    }@if (a.tipo==='video') {
+    <video [src]="a.url"></video>
+    }<div><strong>{{a.nombre_original}}</strong><small>{{a.categoria}}</small></div><button class="link peligro" (click)="eliminarArchivo(a)">Retirar</button></article>
+    }@if (!multimedia.length) {
+    <p class="vacio">Todavía no hay archivos.</p>
+  }</div>
+}
+@if (seccion==='configuracion') {
+  <div class="titulo"><div><h3>Identidad del negocio</h3><p>El logo y nombre se actualizan en todo el sistema.</p></div></div><section class="panel grid"><label>Nombre comercial<input [(ngModel)]="empresa.nombreEmpresa"></label><div class="logo ancho"><div>@if (empresa.logoUrl) {
+  <img [src]="empresa.logoUrl">
+  }@if (!empresa.logoUrl) {
+  <app-icono-lucide nombre="store"/>
+  }</div><label class="archivo">Cambiar logotipo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" (change)="subirLogo($event)"></label></div><button class="btn btn--primario" (click)="guardarEmpresa()">Guardar identidad</button></section>
+}
+</main>
+</div>
+}
 </section>

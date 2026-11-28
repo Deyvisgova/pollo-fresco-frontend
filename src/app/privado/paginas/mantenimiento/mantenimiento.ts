@@ -1,7 +1,7 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { CommonModule } from '@angular/common';
+
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -48,8 +48,9 @@ type AccionCritica = 'restaurar' | 'fabrica';
 @Component({
   selector: 'app-privado-mantenimiento',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule],
+  imports: [IconoLucideComponent, FormsModule, HttpClientModule],
   templateUrl: './mantenimiento.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './mantenimiento.css'
 })
 export class PrivadoMantenimiento implements OnInit {

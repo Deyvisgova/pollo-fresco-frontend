@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
@@ -106,6 +106,7 @@ interface DropdownPosicion {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './otros-productos-ventas-diarias.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-ventas-diarias.css'
 })
 export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {

@@ -1,62 +1,66 @@
-<section 
-  class="carrusel-hero" 
+<section
+  class="carrusel-hero"
   aria-label="Promociones destacadas"
   (mouseenter)="pauseAutoSlide()"
   (mouseleave)="resumeAutoSlide()"
->
+  >
   <div #viewport class="carrusel-hero__viewport" (scroll)="onScroll()">
     <div class="carrusel-hero__track">
-      <article class="carrusel-hero__slide" *ngFor="let slide of slides; index as i" [attr.aria-hidden]="i !== activeIndex">
-        <img 
-          [src]="slide.image" [alt]="slide.title" class="carrusel-hero__banner-img"
-          width="1600" height="700" [attr.loading]="i === 0 ? 'eager' : 'lazy'"
-          decoding="async" (error)="usarSlideFallback($event)">
-        <div class="carrusel-hero__vignette"></div>
-        <div class="carrusel-hero__stage">
-          <div class="carrusel-hero__content-card">
-            <div class="carrusel-hero__badge-row">
-              <span class="carrusel-hero__glass-badge"><span class="pulse-dot"></span> FRESCURA GARANTIZADA</span>
-              <span class="carrusel-hero__counter"><span class="highlight">0{{ i + 1 }}</span> / 0{{ slides.length }}</span>
-            </div>
-            <h1 class="carrusel-hero__title">{{ slide.title }}</h1>
-            <p class="carrusel-hero__summary">{{ slide.summary }}</p>
-            <div class="carrusel-hero__trust-chips">
-              <span class="trust-chip"><app-icon name="check_circle"></app-icon> Pollo fresco diario</span>
-              <span class="trust-chip"><app-icon name="verified"></app-icon> Al peso y mayorista</span>
-            </div>
-            <div class="carrusel-hero__actions">
-              <a mat-raised-button routerLink="/productos" class="btn-hero-primary"><app-icon name="storefront"></app-icon> Ver productos</a>
-              <button type="button" class="btn-hero-whatsapp" (click)="abrirWhatsApp()"><app-icon name="chat"></app-icon> Pedir por WhatsApp</button>
+      @for (slide of slides; track slide; let i = $index) {
+        <article class="carrusel-hero__slide" [attr.aria-hidden]="i !== activeIndex">
+          <img
+            [src]="slide.image" [alt]="slide.title" class="carrusel-hero__banner-img"
+            width="1600" height="700" [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+            decoding="async" (error)="usarSlideFallback($event)">
+          <div class="carrusel-hero__vignette"></div>
+          <div class="carrusel-hero__stage">
+            <div class="carrusel-hero__content-card">
+              <div class="carrusel-hero__badge-row">
+                <span class="carrusel-hero__glass-badge"><span class="pulse-dot"></span> FRESCURA GARANTIZADA</span>
+                <span class="carrusel-hero__counter"><span class="highlight">0{{ i + 1 }}</span> / 0{{ slides.length }}</span>
+              </div>
+              <h1 class="carrusel-hero__title">{{ slide.title }}</h1>
+              <p class="carrusel-hero__summary">{{ slide.summary }}</p>
+              <div class="carrusel-hero__trust-chips">
+                <span class="trust-chip"><app-icon name="check_circle"></app-icon> Pollo fresco diario</span>
+                <span class="trust-chip"><app-icon name="verified"></app-icon> Al peso y mayorista</span>
+              </div>
+              <div class="carrusel-hero__actions">
+                <a mat-raised-button routerLink="/productos" class="btn-hero-primary"><app-icon name="storefront"></app-icon> Ver productos</a>
+                <button type="button" class="btn-hero-whatsapp" (click)="abrirWhatsApp()"><app-icon name="chat"></app-icon> Pedir por WhatsApp</button>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
+        </article>
+      }
     </div>
   </div>
 
   <!-- Flechas de navegacion -->
-  <button 
-    type="button" 
-    class="carrusel-hero__arrow carrusel-hero__arrow--prev" 
-    (click)="previousSlide()" 
+  <button
+    type="button"
+    class="carrusel-hero__arrow carrusel-hero__arrow--prev"
+    (click)="previousSlide()"
     aria-label="Diapositiva anterior"
-  >
+    >
     <app-icon name="chevron_left"></app-icon>
   </button>
-  
-  <button 
-    type="button" 
-    class="carrusel-hero__arrow carrusel-hero__arrow--next" 
-    (click)="nextSlide()" 
+
+  <button
+    type="button"
+    class="carrusel-hero__arrow carrusel-hero__arrow--next"
+    (click)="nextSlide()"
     aria-label="Diapositiva siguiente"
-  >
+    >
     <app-icon name="chevron_right"></app-icon>
   </button>
 
   <div class="carrusel-hero__dots" role="tablist" aria-label="Seleccionar banner">
-    <button *ngFor="let slide of slides; index as i" type="button" role="tab"
-      [class.active]="i === activeIndex" [attr.aria-selected]="i === activeIndex"
+    @for (slide of slides; track slide; let i = $index) {
+      <button type="button" role="tab"
+        [class.active]="i === activeIndex" [attr.aria-selected]="i === activeIndex"
       [attr.aria-label]="'Mostrar banner ' + (i + 1)" (click)="goToSlide(i)"></button>
+    }
   </div>
 
 </section>

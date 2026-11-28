@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
@@ -38,6 +38,7 @@ interface ClienteFormulario {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: './clientes-crud.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './clientes-crud.css'
 })
 export class PrivadoClientesCrud implements OnInit {

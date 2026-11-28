@@ -20,34 +20,38 @@
   </section>
 
   @if (contenido().ofertas?.length) {
-  <section class="ofertas__catalogo" aria-label="Ofertas vigentes">
-    <div class="container ofertas__grid">
-      @for (oferta of contenido().ofertas; track oferta.cms_oferta_id) {
-        <article class="ofertas__card">
-          @if (oferta.imagen_url) { <img [src]="oferta.imagen_url" [alt]="oferta.titulo"> }
-          <div><span class="ofertas__vigente">Oferta vigente</span><h2>{{oferta.titulo}}</h2><p>{{oferta.descripcion}}</p>
-            <div class="ofertas__precios"><del *ngIf="oferta.precio_normal">S/ {{oferta.precio_normal}}</del><strong *ngIf="oferta.precio_promocional">S/ {{oferta.precio_promocional}}</strong></div>
-            <button mat-raised-button type="button" (click)="consultarOferta(oferta.titulo)"><app-icon name="chat"></app-icon> Solicitar por WhatsApp</button>
-          </div>
-        </article>
-      }
-    </div>
-  </section>
-  } @else {
-  <section class="ofertas__proximamente" aria-labelledby="titulo-proximamente">
-    <div class="container ofertas__proximamente-contenido">
-      <app-icon aria-hidden="true" name="inventory_2"></app-icon>
-      <div>
-        <h2 id="titulo-proximamente">Las promociones se publicarán aquí</h2>
-        <p>Cuando los combos estén confirmados podrás revisar sus productos, precio, vigencia y disponibilidad antes de solicitarlos por WhatsApp.</p>
+    <section class="ofertas__catalogo" aria-label="Ofertas vigentes">
+      <div class="container ofertas__grid">
+        @for (oferta of contenido().ofertas; track oferta.cms_oferta_id) {
+          <article class="ofertas__card">
+            @if (oferta.imagen_url) { <img [src]="oferta.imagen_url" [alt]="oferta.titulo"> }
+              <div><span class="ofertas__vigente">Oferta vigente</span><h2>{{oferta.titulo}}</h2><p>{{oferta.descripcion}}</p>
+              <div class="ofertas__precios">@if (oferta.precio_normal) {
+                <del>S/ {{oferta.precio_normal}}</del>
+                }@if (oferta.precio_promocional) {
+                <strong>S/ {{oferta.precio_promocional}}</strong>
+              }</div>
+              <button mat-raised-button type="button" (click)="consultarOferta(oferta.titulo)"><app-icon name="chat"></app-icon> Solicitar por WhatsApp</button>
+            </div>
+          </article>
+        }
       </div>
-      <button mat-stroked-button type="button" [disabled]="!whatsappDisponible" (click)="consultarPorWhatsApp()">
-        Consultar por WhatsApp
-      </button>
-    </div>
-    @if (!whatsappDisponible) {
-      <p class="ofertas__sin-whatsapp" role="status">El contacto por WhatsApp no está disponible temporalmente.</p>
-    }
-  </section>
+    </section>
+  } @else {
+    <section class="ofertas__proximamente" aria-labelledby="titulo-proximamente">
+      <div class="container ofertas__proximamente-contenido">
+        <app-icon aria-hidden="true" name="inventory_2"></app-icon>
+        <div>
+          <h2 id="titulo-proximamente">Las promociones se publicarán aquí</h2>
+          <p>Cuando los combos estén confirmados podrás revisar sus productos, precio, vigencia y disponibilidad antes de solicitarlos por WhatsApp.</p>
+        </div>
+        <button mat-stroked-button type="button" [disabled]="!whatsappDisponible" (click)="consultarPorWhatsApp()">
+          Consultar por WhatsApp
+        </button>
+      </div>
+      @if (!whatsappDisponible) {
+        <p class="ofertas__sin-whatsapp" role="status">El contacto por WhatsApp no está disponible temporalmente.</p>
+      }
+    </section>
   }
 </main>

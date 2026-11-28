@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 
@@ -24,6 +24,7 @@ interface ReporteApi {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: './reportes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reportes.css'
 })
 export class PrivadoReportes implements OnInit {

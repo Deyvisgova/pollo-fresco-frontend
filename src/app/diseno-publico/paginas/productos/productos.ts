@@ -1,15 +1,16 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatIconModule],
+  imports: [IconoLucideComponent, MatButtonModule, MatIconModule],
   templateUrl: './productos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './productos.css'
 })
 export class Productos {

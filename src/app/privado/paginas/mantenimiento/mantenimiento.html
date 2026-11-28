@@ -11,8 +11,12 @@
     </button>
   </header>
 
-  <p class="aviso aviso--exito" *ngIf="mensaje" role="status">{{ mensaje }}</p>
-  <p class="aviso aviso--error" *ngIf="error" role="alert">{{ error }}</p>
+  @if (mensaje) {
+    <p class="aviso aviso--exito" role="status">{{ mensaje }}</p>
+  }
+  @if (error) {
+    <p class="aviso aviso--error" role="alert">{{ error }}</p>
+  }
 
   <section class="resumen" aria-label="Programacion de respaldos">
     <article>
@@ -45,118 +49,135 @@
 
       <div class="drive-card__datos">
         <div><span>Carpeta</span><strong>{{ googleDrive.carpeta_nombre || 'Respaldos Pollo Fresco' }}</strong></div>
-        <div><span>Ultimo respaldo subido</span><strong>{{ googleDrive.ultima_sincronizacion ? formatearFecha(googleDrive.ultima_sincronizacion) : 'Aun no realizado' }}</strong><small *ngIf="googleDrive.ultimo_archivo">{{ googleDrive.ultimo_archivo }}</small></div>
-        <div><span>Proteccion</span><strong>Respaldos cifrados</strong></div>
-      </div>
-
-      <div class="drive-card__pie">
-        <p [class.drive-error]="googleDrive.ultimo_error">{{ googleDrive.ultimo_error || googleDrive.mensaje }}</p>
-        <div>
-          <button class="boton boton--suave" type="button" (click)="probarGoogleDrive()" [disabled]="!googleDrive.conectado || probandoDrive">
-            {{ probandoDrive ? 'Probando...' : 'Probar conexion' }}
-          </button>
-          <button class="boton boton--drive" type="button" (click)="conectarGoogleDrive()" [disabled]="!googleDrive.configurado || conectandoDrive">
-            {{ conectandoDrive ? 'Conectando...' : (googleDrive.conectado ? 'Volver a conectar' : 'Conectar Google Drive') }}
-          </button>
-        </div>
-      </div>
+        <div><span>Ultimo respaldo subido</span><strong>{{ googleDrive.ultima_sincronizacion ? formatearFecha(googleDrive.ultima_sincronizacion) : 'Aun no realizado' }}</strong>@if (googleDrive.ultimo_archivo) {
+        <small>{{ googleDrive.ultimo_archivo }}</small>
+      }</div>
+      <div><span>Proteccion</span><strong>Respaldos cifrados</strong></div>
     </div>
-  </section>
 
-  <section class="bloque">
-    <div class="bloque__titulo">
+    <div class="drive-card__pie">
+      <p [class.drive-error]="googleDrive.ultimo_error">{{ googleDrive.ultimo_error || googleDrive.mensaje }}</p>
       <div>
-        <h2>Respaldos disponibles</h2>
-        <p>Descarga una copia externa o restaura una version anterior.</p>
-      </div>
-      <span class="contador">{{ respaldos.length }}</span>
-    </div>
-
-    <div class="estado-vacio" *ngIf="cargando">Cargando respaldos...</div>
-    <div class="estado-vacio" *ngIf="!cargando && !respaldos.length">Aun no hay respaldos disponibles.</div>
-
-    <div class="respaldos" *ngIf="!cargando && respaldos.length">
-      <article class="respaldo" *ngFor="let respaldo of respaldos">
-        <div class="respaldo__icono"><app-icon class="icono" name="database"></app-icon></div>
-        <div class="respaldo__datos">
-          <strong>{{ etiquetaTipo(respaldo.tipo) }}</strong>
-          <span>{{ formatearFecha(respaldo.creado_en) }}</span>
-          <small>{{ formatearTamano(respaldo.tamano_bytes) }} · Verificado</small>
-        </div>
-        <div class="respaldo__acciones">
-          <button class="boton boton--suave" type="button" (click)="descargar(respaldo)" [disabled]="descargando === respaldo.archivo">
-            {{ descargando === respaldo.archivo ? 'Descargando...' : 'Descargar' }}
-          </button>
-          <button class="boton boton--advertencia" type="button" (click)="abrirRestauracion(respaldo)">Restaurar</button>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="bloque">
-    <div class="bloque__titulo">
-      <div>
-        <h2>Historial de actividad</h2>
-        <p>Ultimas operaciones realizadas sobre los respaldos.</p>
+        <button class="boton boton--suave" type="button" (click)="probarGoogleDrive()" [disabled]="!googleDrive.conectado || probandoDrive">
+          {{ probandoDrive ? 'Probando...' : 'Probar conexion' }}
+        </button>
+        <button class="boton boton--drive" type="button" (click)="conectarGoogleDrive()" [disabled]="!googleDrive.configurado || conectandoDrive">
+          {{ conectandoDrive ? 'Conectando...' : (googleDrive.conectado ? 'Volver a conectar' : 'Conectar Google Drive') }}
+        </button>
       </div>
     </div>
-    <div class="tabla-scroll">
-      <table>
-        <thead><tr><th>Fecha</th><th>Usuario</th><th>Accion</th><th>Estado</th><th>Detalle</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let registro of auditoria">
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="bloque__titulo">
+    <div>
+      <h2>Respaldos disponibles</h2>
+      <p>Descarga una copia externa o restaura una version anterior.</p>
+    </div>
+    <span class="contador">{{ respaldos.length }}</span>
+  </div>
+
+  @if (cargando) {
+    <div class="estado-vacio">Cargando respaldos...</div>
+  }
+  @if (!cargando && !respaldos.length) {
+    <div class="estado-vacio">Aun no hay respaldos disponibles.</div>
+  }
+
+  @if (!cargando && respaldos.length) {
+    <div class="respaldos">
+      @for (respaldo of respaldos; track respaldo) {
+        <article class="respaldo">
+          <div class="respaldo__icono"><app-icon class="icono" name="database"></app-icon></div>
+          <div class="respaldo__datos">
+            <strong>{{ etiquetaTipo(respaldo.tipo) }}</strong>
+            <span>{{ formatearFecha(respaldo.creado_en) }}</span>
+            <small>{{ formatearTamano(respaldo.tamano_bytes) }} · Verificado</small>
+          </div>
+          <div class="respaldo__acciones">
+            <button class="boton boton--suave" type="button" (click)="descargar(respaldo)" [disabled]="descargando === respaldo.archivo">
+              {{ descargando === respaldo.archivo ? 'Descargando...' : 'Descargar' }}
+            </button>
+            <button class="boton boton--advertencia" type="button" (click)="abrirRestauracion(respaldo)">Restaurar</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<section class="bloque">
+  <div class="bloque__titulo">
+    <div>
+      <h2>Historial de actividad</h2>
+      <p>Ultimas operaciones realizadas sobre los respaldos.</p>
+    </div>
+  </div>
+  <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>Accion</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody>
+        @for (registro of auditoria; track registro) {
+          <tr>
             <td>{{ formatearFecha(registro.creado_en) }}</td>
             <td>{{ registro.usuario || 'Sistema' }}</td>
             <td class="texto-capitalizado">{{ etiquetaAccion(registro.accion) }}</td>
             <td><span class="estado" [class.estado--error]="registro.estado !== 'completado'">{{ registro.estado }}</span></td>
             <td>{{ registro.detalle || registro.archivo || '-' }}</td>
           </tr>
-          <tr *ngIf="!auditoria.length"><td colspan="5">Sin actividad registrada.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="zona-peligro">
-    <div>
-      <h2>Restablecer sistema de fábrica</h2>
-      <p>Deja el sistema limpio para una nueva empresa. Elimina datos operativos y configuraciones anteriores, conserva solo los catálogos indispensables y reinicia los correlativos.</p>
-    </div>
-    <button class="boton boton--peligro" type="button" (click)="abrirRestablecimiento()">Restablecer de fábrica</button>
-  </section>
+        }
+        @if (!auditoria.length) {
+          <tr><td colspan="5">Sin actividad registrada.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>
 
-<div class="modal" *ngIf="modalAbierto" role="dialog" aria-modal="true" [attr.aria-label]="tituloModal">
-  <button class="modal__fondo" type="button" aria-label="Cerrar" (click)="cerrarModal()"></button>
-  <section class="modal__panel">
-    <header>
-      <div class="modal__alerta" aria-hidden="true">!</div>
-      <div><h2>{{ tituloModal }}</h2><p>Esta operacion modifica informacion real del sistema.</p></div>
-    </header>
+<section class="zona-peligro">
+  <div>
+    <h2>Restablecer sistema de fábrica</h2>
+    <p>Deja el sistema limpio para una nueva empresa. Elimina datos operativos y configuraciones anteriores, conserva solo los catálogos indispensables y reinicia los correlativos.</p>
+  </div>
+  <button class="boton boton--peligro" type="button" (click)="abrirRestablecimiento()">Restablecer de fábrica</button>
+</section>
+</section>
 
-    <div class="modal__detalle" *ngIf="accionCritica === 'restaurar' && respaldoSeleccionado">
-      <span>Respaldo seleccionado</span>
-      <strong>{{ formatearFecha(respaldoSeleccionado.creado_en) }}</strong>
-    </div>
-    <div class="modal__detalle" *ngIf="accionCritica === 'fabrica'">
-      <span>Se conservara</span>
-      <strong>Administrador y catálogos indispensables</strong>
-    </div>
-
-    <label>
-      <span>Escribe {{ palabraConfirmacion }}</span>
-      <input type="text" [(ngModel)]="confirmacion" autocomplete="off" [placeholder]="palabraConfirmacion" />
-    </label>
-    <label>
-      <span>Contrasena del administrador</span>
-      <input type="password" [(ngModel)]="password" autocomplete="current-password" />
-    </label>
-
-    <footer>
-      <button class="boton boton--suave" type="button" (click)="cerrarModal()" [disabled]="procesando">Cancelar</button>
-      <button class="boton boton--peligro" type="button" (click)="ejecutarAccionCritica()" [disabled]="procesando">
-        {{ procesando ? 'Procesando...' : palabraConfirmacion }}
-      </button>
-    </footer>
-  </section>
-</div>
+@if (modalAbierto) {
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="tituloModal">
+    <button class="modal__fondo" type="button" aria-label="Cerrar" (click)="cerrarModal()"></button>
+    <section class="modal__panel">
+      <header>
+        <div class="modal__alerta" aria-hidden="true">!</div>
+        <div><h2>{{ tituloModal }}</h2><p>Esta operacion modifica informacion real del sistema.</p></div>
+      </header>
+      @if (accionCritica === 'restaurar' && respaldoSeleccionado) {
+        <div class="modal__detalle">
+          <span>Respaldo seleccionado</span>
+          <strong>{{ formatearFecha(respaldoSeleccionado.creado_en) }}</strong>
+        </div>
+      }
+      @if (accionCritica === 'fabrica') {
+        <div class="modal__detalle">
+          <span>Se conservara</span>
+          <strong>Administrador y catálogos indispensables</strong>
+        </div>
+      }
+      <label>
+        <span>Escribe {{ palabraConfirmacion }}</span>
+        <input type="text" [(ngModel)]="confirmacion" autocomplete="off" [placeholder]="palabraConfirmacion" />
+      </label>
+      <label>
+        <span>Contrasena del administrador</span>
+        <input type="password" [(ngModel)]="password" autocomplete="current-password" />
+      </label>
+      <footer>
+        <button class="boton boton--suave" type="button" (click)="cerrarModal()" [disabled]="procesando">Cancelar</button>
+        <button class="boton boton--peligro" type="button" (click)="ejecutarAccionCritica()" [disabled]="procesando">
+          {{ procesando ? 'Procesando...' : palabraConfirmacion }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

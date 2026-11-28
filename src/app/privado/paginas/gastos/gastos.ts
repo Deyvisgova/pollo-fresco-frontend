@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -85,6 +85,7 @@ interface ResumenGastosApi {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './gastos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './gastos.css'
 })
 export class PrivadoGastos implements OnInit {

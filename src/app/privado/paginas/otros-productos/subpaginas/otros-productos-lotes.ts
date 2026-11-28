@@ -1,7 +1,7 @@
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
@@ -93,6 +93,7 @@ interface ProveedorApi {
   standalone: true,
   imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './otros-productos-lotes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-lotes.css'
 })
 export class PrivadoOtrosProductosLotes implements OnInit {

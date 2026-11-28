@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -26,19 +26,9 @@ import { SesionServicio } from '../../../servicios/sesion.servicio';
 @Component({
   selector: 'app-ingresar',
   standalone: true,
-  imports: [IconoLucideComponent,
-    CommonModule,
-    MatButtonModule,
-    MatCardModule,
-    MatDividerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterLink
-  ],
+  imports: [IconoLucideComponent, MatButtonModule, MatCardModule, MatDividerModule, MatFormFieldModule, MatIconModule, MatInputModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './ingresar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ingresar.css'
 })
 export class Ingresar {

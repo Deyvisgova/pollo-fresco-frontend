@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
@@ -28,8 +28,9 @@ interface ConfiguracionSunat {
   selector: 'app-privado-configuracion',
   // Componente para editar la configuracion visual del modulo privado.
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './configuracion.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './configuracion.css'
 })
 export class PrivadoConfiguracion implements OnInit {

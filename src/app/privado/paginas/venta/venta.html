@@ -5,14 +5,18 @@
   </div>
 
   <div class="seccion__contenido">
-    <div class="pedido-origen" *ngIf="pedidoOrigenId">
-      <div>
-        <strong>Comprobante del pedido #{{ pedidoOrigenId }}</strong>
-        <span>Cliente, productos y total fueron cargados automáticamente. Selecciona nota de venta, boleta o factura y revisa antes de emitir.</span>
+    @if (pedidoOrigenId) {
+      <div class="pedido-origen">
+        <div>
+          <strong>Comprobante del pedido #{{ pedidoOrigenId }}</strong>
+          <span>Cliente, productos y total fueron cargados automáticamente. Selecciona nota de venta, boleta o factura y revisa antes de emitir.</span>
+        </div>
+        <span>Pagado completamente</span>
       </div>
-      <span>Pagado completamente</span>
-    </div>
-    <p class="pedido-origen pedido-origen--cargando" *ngIf="cargandoPedidoOrigen">Cargando informacion del pedido...</p>
+    }
+    @if (cargandoPedidoOrigen) {
+      <p class="pedido-origen pedido-origen--cargando">Cargando informacion del pedido...</p>
+    }
 
     <article class="tarjeta tarjeta--principal">
       <header class="tarjeta__encabezado">
@@ -49,336 +53,374 @@
                 inputmode="numeric"
                 [attr.maxlength]="tipoDocumentoCliente === 'ruc' ? 11 : 8"
                 placeholder="Ingresa DNI o RUC"
-              />
-            </div>
-            <div class="campo">
-              <button
-                type="button"
-                class="boton boton--secundario"
-                (click)="consultarDocumento()"
-                [disabled]="consultaCargando"
-              >
+                />
+              </div>
+              <div class="campo">
+                <button
+                  type="button"
+                  class="boton boton--secundario"
+                  (click)="consultarDocumento()"
+                  [disabled]="consultaCargando"
+                  >
                 <app-icon name="search"></app-icon>
                 {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
               </button>
-              <small *ngIf="mensajeError" class="mensaje-error"
-                >{{ mensajeError }}</small
-              >
+              @if (mensajeError) {
+                <small class="mensaje-error"
+                  >{{ mensajeError }}</small
+                  >
+                }
+              </div>
             </div>
-          </div>
 
-          <div class="cliente-identificado" *ngIf="cliente.documento || cliente.nombre">
-            <div><span>Cliente identificado</span><strong>{{ cliente.documento || 'Sin documento' }}</strong></div>
-            <button type="button" class="boton boton--texto" (click)="limpiarCliente()">Cambiar cliente</button>
-          </div>
+            @if (cliente.documento || cliente.nombre) {
+              <div class="cliente-identificado">
+                <div><span>Cliente identificado</span><strong>{{ cliente.documento || 'Sin documento' }}</strong></div>
+                <button type="button" class="boton boton--texto" (click)="limpiarCliente()">Cambiar cliente</button>
+              </div>
+            }
 
-          <div class="formulario-grid formulario-grid--cliente">
-            <div class="campo">
-              <label>{{ tipoDocumentoCliente === 'ruc' ? 'Razon social' : 'Nombre completo' }}</label>
-              <input
-                [(ngModel)]="cliente.nombre"
-                type="text"
-                placeholder="Cliente"
-              />
+            <div class="formulario-grid formulario-grid--cliente">
+              <div class="campo">
+                <label>{{ tipoDocumentoCliente === 'ruc' ? 'Razon social' : 'Nombre completo' }}</label>
+                <input
+                  [(ngModel)]="cliente.nombre"
+                  type="text"
+                  placeholder="Cliente"
+                  />
+                </div>
+                <div class="campo campo--doble">
+                  <label>Direccion</label>
+                  <input
+                    [(ngModel)]="cliente.direccion"
+                    type="text"
+                    placeholder="Direccion completa"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="tarjeta__seccion tarjeta__seccion--sin-borde">
+                <div class="tarjeta__titulo">
+                  <h4>Comprobante</h4>
+                  <span class="nota">Datos principales de emision.</span>
+                </div>
+
+                <div class="formulario-grid formulario-grid--comprobante">
+                  <div class="campo">
+                    <label>Tipo</label>
+                    <select
+                      [(ngModel)]="tipoComprobante"
+                      (ngModelChange)="actualizarSerieNumero()"
+                      >
+                      <option value="factura">Factura</option>
+                      <option value="boleta">Boleta</option>
+                      <option value="nota-venta">Nota de venta</option>
+                    </select>
+                  </div>
+                  <div class="campo">
+                    <label>Serie</label>
+                    <input [(ngModel)]="serie" type="text" placeholder="Automática" readonly />
+                  </div>
+                  <div class="campo">
+                    <label>Numero</label>
+                    <input [(ngModel)]="numero" type="text" placeholder="Automático" readonly />
+                  </div>
+                  <div class="campo">
+                    <label>Fecha</label>
+                    <input [(ngModel)]="fechaEmision" type="date" />
+                  </div>
+                  <div class="campo">
+                    <label>Moneda</label>
+                    <select [(ngModel)]="moneda">
+                      <option value="PEN">Soles</option>
+                    </select>
+                  </div>
+                  <div class="campo">
+                    <label>Pago</label>
+                    <select [(ngModel)]="formaPago">
+                      <option>Contado</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="campo campo--doble">
-              <label>Direccion</label>
-              <input
-                [(ngModel)]="cliente.direccion"
-                type="text"
-                placeholder="Direccion completa"
-              />
+
+          </article>
+
+          <article class="tarjeta tarjeta--tabla">
+            <div class="tarjeta__titulo">
+              <h4>Detalle de la venta</h4>
+              <div class="acciones-detalle">
+                <div class="buscador-producto">
+                  <label for="productoBusqueda">Producto</label>
+                  <div class="buscador-producto__control">
+                    <input
+                      id="productoBusqueda"
+                      [(ngModel)]="productoSeleccionado"
+                      (input)="actualizarBusquedaProductos()"
+                      (change)="seleccionarProductoDesdeBuscador()"
+                      (keydown.escape)="productosFiltrados = []"
+                      type="text"
+                      placeholder="Buscar producto..."
+                      autocomplete="off"
+                      />
+                  </div>
+                  @if (productoSeleccionado.trim() && productosFiltrados.length) {
+                    <div
+                      class="buscador-producto__resultados"
+                      role="listbox"
+                      aria-label="Productos encontrados"
+                      >
+                      @for (producto of productosFiltrados; track producto) {
+                        <button
+                          type="button"
+                          role="option"
+                          (mousedown)="$event.preventDefault()"
+                          (click)="productoSeleccionado = producto; seleccionarProductoDesdeBuscador()"
+                          >
+                          <span>{{ producto }}</span>
+                          <small>Seleccionar</small>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="boton boton--secundario"
+                  (click)="agregarDetalleVacio()"
+                  >
+                  Agregar fila
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div class="tarjeta__seccion tarjeta__seccion--sin-borde">
-          <div class="tarjeta__titulo">
-            <h4>Comprobante</h4>
-            <span class="nota">Datos principales de emision.</span>
-          </div>
+            <div class="tabla-detalle">
+              <div class="tabla-detalle__encabezado">
+                <span>Cant.</span>
+                <span>Unidad</span>
+                <span>Descripcion</span>
+                <span>Precio</span>
+                <span>Total</span>
+                <span></span>
+              </div>
+              @for (item of detalles; track item; let i = $index) {
+                <div
+                  class="tabla-detalle__fila"
+                  >
+                  <input [(ngModel)]="item.cantidad" type="number" min="0" />
+                  @if (!esDetalleHuevos(item)) {
+                    <select [(ngModel)]="item.unidad">
+                      <option value="KG">KG</option>
+                      <option value="UND">UND</option>
+                    </select>
+                  } @else {
+                    <select [(ngModel)]="item.presentacionVenta">
+                      @for (presentacion of presentacionesHuevo; track presentacion) {
+                        <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+                      }
+                    </select>
+                  }
+                  <input
+                    [(ngModel)]="item.descripcion"
+                    type="text"
+                    placeholder="Escribe nombre del el producto"
+                    />
+                    <input [(ngModel)]="item.precioUnitario" type="number" min="0" [placeholder]="esDetalleHuevos(item) ? 'Precio total' : 'P. unitario'" />
+                    <span class="tabla-detalle__total"
+                      >S/ {{ totalDetalle(item) | number: '1.2-2' }}</span
+                      >
+                      <button
+                        type="button"
+                        class="boton-icono"
+                        aria-label="Eliminar detalle"
+                        title="Eliminar"
+                        (click)="eliminarDetalle(i)"
+                        ><app-icon name="trash-2"></app-icon></button>
+                      </div>
+                    }
+                    @if (!detalles.length) {
+                      <div class="detalle-vacio">
+                        <strong>Agrega un producto para comenzar</strong>
+                        <span>Usa el buscador superior para evitar errores al escribir.</span>
+                      </div>
+                    }
+                  </div>
 
-          <div class="formulario-grid formulario-grid--comprobante">
-            <div class="campo">
-              <label>Tipo</label>
-              <select
-                [(ngModel)]="tipoComprobante"
-                (ngModelChange)="actualizarSerieNumero()"
-              >
-                <option value="factura">Factura</option>
-                <option value="boleta">Boleta</option>
-                <option value="nota-venta">Nota de venta</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label>Serie</label>
-              <input [(ngModel)]="serie" type="text" placeholder="Automática" readonly />
-            </div>
-            <div class="campo">
-              <label>Numero</label>
-              <input [(ngModel)]="numero" type="text" placeholder="Automático" readonly />
-            </div>
-            <div class="campo">
-              <label>Fecha</label>
-              <input [(ngModel)]="fechaEmision" type="date" />
-            </div>
-            <div class="campo">
-              <label>Moneda</label>
-              <select [(ngModel)]="moneda">
-                <option value="PEN">Soles</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label>Pago</label>
-              <select [(ngModel)]="formaPago">
-                <option>Contado</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
+                  <div class="detalle-resumen">
+                    <div class="metodos-pago">
+                      <h5>Metodo de pago:</h5>
+                      <div class="metodos-pago__opciones">
+                        @for (metodo of metodosPago; track metodo) {
+                          <button
+                            type="button"
+                            class="metodos-pago__opcion"
+                            [class.metodos-pago__opcion--activa]="metodoPagoSeleccionado === metodo.id"
+                            (click)="seleccionarMetodoPago(metodo.id)"
+                            >
+                            <span class="metodos-pago__icono" aria-hidden="true"
+                              >
+                            @switch (metodo.id) {
+                              @case ('efectivo') {
+                                <app-icon name="banknote"></app-icon>
+                              }
+                              @case ('tarjeta') {
+                                <app-icon name="credit-card"></app-icon>
+                              }
+                              @case ('transferencia') {
+                                <app-icon name="arrow-left-right"></app-icon>
+                              }
+                              @case ('plin') {
+                                <app-icon name="smartphone"></app-icon>
+                              }
+                              @case ('yape') {
+                                <app-icon name="wallet"></app-icon>
+                              }
+                              @default {
+                                <app-icon name="ellipsis"></app-icon>
+                              }
+                            }
+                          </span>
+                          <span class="metodos-pago__texto">{{ metodo.etiqueta }}</span>
+                        </button>
+                      }
+                    </div>
+                    @if (metodoPagoSeleccionado === 'efectivo') {
+                      <div
+                        class="metodos-pago__efectivo"
+                        >
+                        <div class="campo">
+                          <label>Pago con</label>
+                          <input
+                            [(ngModel)]="montoRecibido"
+                            type="number"
+                            min="0"
+                            placeholder="S/ 0.00"
+                            />
+                          </div>
+                          <div class="campo">
+                            <label>Vuelto</label>
+                            <input [value]="vuelto | number: '1.2-2'" type="text" disabled />
+                          </div>
+                        </div>
+                      }
+                    </div>
 
-    </article>
+                    <div class="resumen">
+                      <div>
+                        <span>Operacion exonerada</span>
+                        <strong>S/ {{ subtotal | number: '1.2-2' }}</strong>
+                      </div>
+                      <div>
+                        <span>IGV</span>
+                        <strong>S/ 0.00</strong>
+                      </div>
+                      <div class="resumen__total">
+                        <span>Total a pagar</span>
+                        <strong>S/ {{ total | number: '1.2-2' }}</strong>
+                      </div>
+                    </div>
+                  </div>
 
-    <article class="tarjeta tarjeta--tabla">
-      <div class="tarjeta__titulo">
-        <h4>Detalle de la venta</h4>
-        <div class="acciones-detalle">
-          <div class="buscador-producto">
-            <label for="productoBusqueda">Producto</label>
-            <div class="buscador-producto__control">
-              <input
-                id="productoBusqueda"
-                [(ngModel)]="productoSeleccionado"
-                (input)="actualizarBusquedaProductos()"
-                (change)="seleccionarProductoDesdeBuscador()"
-                (keydown.escape)="productosFiltrados = []"
-                type="text"
-                placeholder="Buscar producto..."
-                autocomplete="off"
-              />
-            </div>
-            <div
-              class="buscador-producto__resultados"
-              *ngIf="productoSeleccionado.trim() && productosFiltrados.length"
-              role="listbox"
-              aria-label="Productos encontrados"
-            >
-              <button
-                *ngFor="let producto of productosFiltrados"
-                type="button"
-                role="option"
-                (mousedown)="$event.preventDefault()"
-                (click)="productoSeleccionado = producto; seleccionarProductoDesdeBuscador()"
-              >
-                <span>{{ producto }}</span>
-                <small>Seleccionar</small>
-              </button>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="boton boton--secundario"
-            (click)="agregarDetalleVacio()"
-          >
-            Agregar fila
-          </button>
-        </div>
-      </div>
+                  <footer class="acciones">
+                    @if (mensajeVenta) {
+                      <small class="mensaje-ok">{{ mensajeVenta }}</small>
+                    }
+                    @if (errorVenta) {
+                      <small class="mensaje-error">{{ errorVenta }}</small>
+                    }
+                    @if (advertenciaVenta) {
+                      <small class="mensaje-error">{{ advertenciaVenta }}</small>
+                    }
+                    <button class="boton boton--primario" type="button" (click)="emitirComprobante()"
+                      [disabled]="guardandoVenta || !detalles.length || total <= 0">
+                      {{ guardandoVenta ? 'Guardando...' : 'Emitir comprobante' }}
+                    </button>
+                  </footer>
 
-      <div class="tabla-detalle">
-        <div class="tabla-detalle__encabezado">
-          <span>Cant.</span>
-          <span>Unidad</span>
-          <span>Descripcion</span>
-          <span>Precio</span>
-          <span>Total</span>
-          <span></span>
-        </div>
-        <div
-          class="tabla-detalle__fila"
-          *ngFor="let item of detalles; let i = index"
-        >
-          <input [(ngModel)]="item.cantidad" type="number" min="0" />
-          <select [(ngModel)]="item.unidad" *ngIf="!esDetalleHuevos(item); else presentacionHuevoVenta">
-            <option value="KG">KG</option>
-            <option value="UND">UND</option>
-          </select>
-          <ng-template #presentacionHuevoVenta>
-            <select [(ngModel)]="item.presentacionVenta">
-              <option *ngFor="let presentacion of presentacionesHuevo" [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
-            </select>
-          </ng-template>
-          <input
-            [(ngModel)]="item.descripcion"
-            type="text"
-            placeholder="Escribe nombre del el producto"
-          />
-          <input [(ngModel)]="item.precioUnitario" type="number" min="0" [placeholder]="esDetalleHuevos(item) ? 'Precio total' : 'P. unitario'" />
-          <span class="tabla-detalle__total"
-            >S/ {{ totalDetalle(item) | number: '1.2-2' }}</span
-          >
-          <button
-            type="button"
-            class="boton-icono"
-            aria-label="Eliminar detalle"
-            title="Eliminar"
-            (click)="eliminarDetalle(i)"
-          ><app-icon name="trash-2"></app-icon></button>
-        </div>
-        <div class="detalle-vacio" *ngIf="!detalles.length">
-          <strong>Agrega un producto para comenzar</strong>
-          <span>Usa el buscador superior para evitar errores al escribir.</span>
-        </div>
-      </div>
+                </article>
 
-      <div class="detalle-resumen">
-        <div class="metodos-pago">
-          <h5>Metodo de pago:</h5>
-          <div class="metodos-pago__opciones">
-            <button
-              type="button"
-              class="metodos-pago__opcion"
-              *ngFor="let metodo of metodosPago"
-              [class.metodos-pago__opcion--activa]="metodoPagoSeleccionado === metodo.id"
-              (click)="seleccionarMetodoPago(metodo.id)"
-            >
-              <span class="metodos-pago__icono" aria-hidden="true"
-                [ngSwitch]="metodo.id">
-                <app-icon *ngSwitchCase="'efectivo'" name="banknote"></app-icon>
-                <app-icon *ngSwitchCase="'tarjeta'" name="credit-card"></app-icon>
-                <app-icon *ngSwitchCase="'transferencia'" name="arrow-left-right"></app-icon>
-                <app-icon *ngSwitchCase="'plin'" name="smartphone"></app-icon>
-                <app-icon *ngSwitchCase="'yape'" name="wallet"></app-icon>
-                <app-icon *ngSwitchDefault name="ellipsis"></app-icon>
-              </span>
-              <span class="metodos-pago__texto">{{ metodo.etiqueta }}</span>
-            </button>
-          </div>
-          <div
-            class="metodos-pago__efectivo"
-            *ngIf="metodoPagoSeleccionado === 'efectivo'"
-          >
-            <div class="campo">
-              <label>Pago con</label>
-              <input
-                [(ngModel)]="montoRecibido"
-                type="number"
-                min="0"
-                placeholder="S/ 0.00"
-              />
-            </div>
-            <div class="campo">
-              <label>Vuelto</label>
-              <input [value]="vuelto | number: '1.2-2'" type="text" disabled />
-            </div>
-          </div>
-        </div>
+              </div>
+            </section>
 
-        <div class="resumen">
-          <div>
-            <span>Operacion exonerada</span>
-            <strong>S/ {{ subtotal | number: '1.2-2' }}</strong>
-          </div>
-          <div>
-            <span>IGV</span>
-            <strong>S/ 0.00</strong>
-          </div>
-          <div class="resumen__total">
-            <span>Total a pagar</span>
-            <strong>S/ {{ total | number: '1.2-2' }}</strong>
-          </div>
-        </div>
-      </div>
+            @if (mostrarModalProducto) {
+              <div class="modal">
+                <div class="modal__contenido">
+                  <h4>Nuevo producto</h4>
+                  <div class="campo">
+                    <label>Nombre del producto</label>
+                    <input
+                      [(ngModel)]="nuevoProducto"
+                      type="text"
+                      placeholder="Ej. Pollo fresco entero"
+                      />
+                    </div>
+                    <div class="modal__acciones">
+                      <button
+                        type="button"
+                        class="boton boton--secundario"
+                        (click)="cerrarModalProducto()"
+                        >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        class="boton boton--primario"
+                        (click)="guardarProductoNuevo()"
+                        >
+                        Guardar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
 
-      <footer class="acciones">
-        <small class="mensaje-ok" *ngIf="mensajeVenta">{{ mensajeVenta }}</small>
-        <small class="mensaje-error" *ngIf="errorVenta">{{ errorVenta }}</small>
-        <small class="mensaje-error" *ngIf="advertenciaVenta">{{ advertenciaVenta }}</small>
-        <button class="boton boton--primario" type="button" (click)="emitirComprobante()"
-          [disabled]="guardandoVenta || !detalles.length || total <= 0">
-          {{ guardandoVenta ? 'Guardando...' : 'Emitir comprobante' }}
-        </button>
-      </footer>
-
-    </article>
-
-  </div>
-</section>
-
-<div class="modal" *ngIf="mostrarModalProducto">
-  <div class="modal__contenido">
-    <h4>Nuevo producto</h4>
-    <div class="campo">
-      <label>Nombre del producto</label>
-      <input
-        [(ngModel)]="nuevoProducto"
-        type="text"
-        placeholder="Ej. Pollo fresco entero"
-      />
-    </div>
-    <div class="modal__acciones">
-      <button
-        type="button"
-        class="boton boton--secundario"
-        (click)="cerrarModalProducto()"
-      >
-        Cancelar
-      </button>
-      <button
-        type="button"
-        class="boton boton--primario"
-        (click)="guardarProductoNuevo()"
-      >
-        Guardar
-      </button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" *ngIf="mostrarModalVoucher && ultimaVentaEmitida">
-  <div class="modal__contenido modal__contenido--voucher">
-    <h4>Comprobante emitido</h4>
-    <p class="nota">Selecciona el formato y la accion que deseas realizar.</p>
-    <div class="campo">
-      <label>Formato de comprobante</label>
-      <select [(ngModel)]="formatoVoucher">
-        <option value="a4">A4</option>
-        <option value="ticket-80">Tiquetera laser 8 cm</option>
-        <option value="ticket-57">Tiquetera laser 5.7 cm</option>
-      </select>
-    </div>
-    <div class="acciones-voucher__botones">
-      <button class="boton-icono-accion" type="button" (click)="imprimirVoucher()" title="Imprimir">
-        Imp.
-      </button>
-      <button class="boton-icono-accion" type="button" (click)="descargarVoucher()" title="Descargar PDF">
-        PDF
-      </button>
-      <button class="boton-icono-accion" type="button" (click)="enviarVoucher()" title="Enviar">
-        Env.
-      </button>
-      <button class="boton-icono-accion" type="button" (click)="descargarXmlVoucher()" title="Descargar XML">
-        XML
-      </button>
-      <button
-        class="boton-icono-accion"
-        type="button"
-        (click)="enviarSunat()"
-        [disabled]="guardandoVenta || ultimaVentaEmitida.serie.startsWith('NV')"
-        title="Enviar factura a SUNAT"
-      >
-        SUNAT
-      </button>
-    </div>
-    <div class="modal__acciones">
-      <button
-        type="button"
-        class="boton boton--secundario"
-        (click)="cerrarModalVoucher()"
-      >
-        Cerrar
-      </button>
-    </div>
-  </div>
-</div>
+              @if (mostrarModalVoucher && ultimaVentaEmitida) {
+                <div class="modal">
+                  <div class="modal__contenido modal__contenido--voucher">
+                    <h4>Comprobante emitido</h4>
+                    <p class="nota">Selecciona el formato y la accion que deseas realizar.</p>
+                    <div class="campo">
+                      <label>Formato de comprobante</label>
+                      <select [(ngModel)]="formatoVoucher">
+                        <option value="a4">A4</option>
+                        <option value="ticket-80">Tiquetera laser 8 cm</option>
+                        <option value="ticket-57">Tiquetera laser 5.7 cm</option>
+                      </select>
+                    </div>
+                    <div class="acciones-voucher__botones">
+                      <button class="boton-icono-accion" type="button" (click)="imprimirVoucher()" title="Imprimir">
+                        Imp.
+                      </button>
+                      <button class="boton-icono-accion" type="button" (click)="descargarVoucher()" title="Descargar PDF">
+                        PDF
+                      </button>
+                      <button class="boton-icono-accion" type="button" (click)="enviarVoucher()" title="Enviar">
+                        Env.
+                      </button>
+                      <button class="boton-icono-accion" type="button" (click)="descargarXmlVoucher()" title="Descargar XML">
+                        XML
+                      </button>
+                      <button
+                        class="boton-icono-accion"
+                        type="button"
+                        (click)="enviarSunat()"
+                        [disabled]="guardandoVenta || ultimaVentaEmitida.serie.startsWith('NV')"
+                        title="Enviar factura a SUNAT"
+                        >
+                      SUNAT
+                    </button>
+                  </div>
+                  <div class="modal__acciones">
+                    <button
+                      type="button"
+                      class="boton boton--secundario"
+                      (click)="cerrarModalVoucher()"
+                      >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }

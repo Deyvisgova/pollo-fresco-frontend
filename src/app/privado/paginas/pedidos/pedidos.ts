@@ -13,6 +13,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -173,6 +174,7 @@ interface EstadoVentaDiariaPedidoApi {
   standalone: true,
   imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './pedidos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pedidos.css',
 })
 export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {

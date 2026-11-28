@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 
@@ -7,8 +7,9 @@ import { SesionServicio } from '../../../servicios/sesion.servicio';
   selector: 'app-privado-proveedores',
   // Componente informativo para la seccion de proveedores.
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './proveedores.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores.css'
 })
 export class PrivadoProveedores implements OnInit {

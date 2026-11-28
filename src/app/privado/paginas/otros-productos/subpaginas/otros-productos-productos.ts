@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
@@ -29,8 +29,9 @@ interface ProductoFormulario {
 @Component({
   selector: 'app-privado-otros-productos-productos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './otros-productos-productos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-productos.css'
 })
 export class PrivadoOtrosProductosProductos implements OnInit {

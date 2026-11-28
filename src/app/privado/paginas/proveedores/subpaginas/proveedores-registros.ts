@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
@@ -96,6 +96,7 @@ interface PagoProveedor {
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './proveedores-registros.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-registros.css'
 })
 export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
