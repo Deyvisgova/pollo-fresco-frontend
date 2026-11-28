@@ -1,5 +1,6 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, HostListener } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
@@ -8,20 +9,17 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-carrusel',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, RouterLink],
+  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './carrusel.html',
   styleUrl: './carrusel.css'
 })
 export class Carrusel implements OnInit, OnDestroy {
+  @ViewChild('viewport') private viewport?: ElementRef<HTMLElement>;
+
   activeIndex = 0;
   isPaused = false;
-  progressPercent = 0;
-  
   private readonly autoSlideIntervalMs = 6000;
-  private progressIntervalTimer?: ReturnType<typeof setInterval>;
-
-  private touchStartX = 0;
-  private touchEndX = 0;
+  private autoSlideTimer?: ReturnType<typeof setInterval>;
 
   constructor(private pagina: PaginaPublicaServicio) {}
 
@@ -48,20 +46,24 @@ export class Carrusel implements OnInit, OnDestroy {
 
   nextSlide(): void {
     if (!this.slides.length) return;
-    this.activeIndex = (this.activeIndex + 1) % this.slides.length;
-    this.resetProgress();
+    this.goToSlide((this.activeIndex + 1) % this.slides.length);
   }
 
   previousSlide(): void {
     if (!this.slides.length) return;
-    this.activeIndex = (this.activeIndex - 1 + this.slides.length) % this.slides.length;
-    this.resetProgress();
+    this.goToSlide((this.activeIndex - 1 + this.slides.length) % this.slides.length);
   }
 
   goToSlide(index: number): void {
-    if (index === this.activeIndex) return;
     this.activeIndex = index;
+    this.scrollToActiveSlide();
     this.restartAutoSlide();
+  }
+
+  onScroll(): void {
+    const element = this.viewport?.nativeElement;
+    if (!element?.clientWidth) return;
+    this.activeIndex = Math.round(element.scrollLeft / element.clientWidth);
   }
 
   pauseAutoSlide(): void {
@@ -83,24 +85,9 @@ export class Carrusel implements OnInit, OnDestroy {
     }
   }
 
-  onTouchStart(event: TouchEvent): void {
-    this.touchStartX = event.changedTouches[0].screenX;
-  }
-
-  onTouchEnd(event: TouchEvent): void {
-    this.touchEndX = event.changedTouches[0].screenX;
-    this.handleSwipe();
-  }
-
-  private handleSwipe(): void {
-    const swipeThreshold = 40;
-    if (this.touchEndX < this.touchStartX - swipeThreshold) {
-      this.nextSlide();
-      this.restartAutoSlide();
-    } else if (this.touchEndX > this.touchStartX + swipeThreshold) {
-      this.previousSlide();
-      this.restartAutoSlide();
-    }
+  @HostListener('window:resize')
+  onResize(): void {
+    this.scrollToActiveSlide('auto');
   }
 
   abrirWhatsApp(): void {
@@ -117,30 +104,22 @@ export class Carrusel implements OnInit, OnDestroy {
 
   private startAutoSlide(): void {
     this.stopAutoSlide();
-    this.progressPercent = 0;
-    
-    const stepMs = 50;
-    const totalSteps = this.autoSlideIntervalMs / stepMs;
-    
-    this.progressIntervalTimer = setInterval(() => {
-      if (!this.isPaused) {
-        this.progressPercent += (100 / totalSteps);
-        if (this.progressPercent >= 100) {
-          this.nextSlide();
-        }
-      }
-    }, stepMs);
+    this.autoSlideTimer = setInterval(() => {
+      if (!this.isPaused) this.nextSlide();
+    }, this.autoSlideIntervalMs);
   }
 
   private stopAutoSlide(): void {
-    if (this.progressIntervalTimer) {
-      clearInterval(this.progressIntervalTimer);
-      this.progressIntervalTimer = undefined;
+    if (this.autoSlideTimer) {
+      clearInterval(this.autoSlideTimer);
+      this.autoSlideTimer = undefined;
     }
   }
 
-  private resetProgress(): void {
-    this.progressPercent = 0;
+  private scrollToActiveSlide(behavior: ScrollBehavior = 'smooth'): void {
+    const element = this.viewport?.nativeElement;
+    if (!element) return;
+    element.scrollTo({ left: this.activeIndex * element.clientWidth, behavior });
   }
 
   private restartAutoSlide(): void {

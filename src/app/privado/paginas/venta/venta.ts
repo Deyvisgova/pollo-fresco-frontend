@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule, Location } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
@@ -114,7 +115,7 @@ interface PreparacionPedido {
   selector: 'app-privado-venta',
   // Componente informativo para la seccion de venta.
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './venta.html',
   styleUrl: './venta.css'
 })

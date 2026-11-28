@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
@@ -23,7 +24,7 @@ interface UsuarioFormulario {
 @Component({
   selector: 'app-privado-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, SelectBonitoDirective],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css'
 })

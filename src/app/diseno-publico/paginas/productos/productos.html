@@ -18,7 +18,7 @@
         <p>Atendemos pollo y gallina, congelados y huevos con disponibilidad diaria para hogares y negocios.</p>
       </div>
       <button mat-raised-button color="primary" type="button" (click)="pedir('productos disponibles')">
-        <mat-icon>chat</mat-icon>
+        <app-icon name="chat"></app-icon>
         Consultar disponibilidad
       </button>
     </div>
@@ -29,7 +29,7 @@
           <img [src]="linea.imagen" [alt]="linea.nombre" (error)="usarImagenFallback($event, 'producto')">
           <span class="productos__linea-etiqueta">{{ linea.etiqueta }}</span>
           <span class="productos__linea-icono" aria-hidden="true">
-            <mat-icon>{{ linea.icono }}</mat-icon>
+            <app-icon [name]="linea.icono"></app-icon>
           </span>
         </div>
         <div class="productos__linea-contenido">
@@ -40,7 +40,7 @@
             <span *ngFor="let ejemplo of linea.ejemplos">{{ ejemplo }}</span>
           </div>
           <button mat-raised-button type="button" (click)="pedir(linea.nombre)">
-            <mat-icon>chat</mat-icon>
+            <app-icon name="chat"></app-icon>
             Consultar {{ linea.nombre }}
           </button>
         </div>
@@ -54,7 +54,7 @@
     </div>
 
     <div class="productos__grid">
-      <article class="productos__card" *ngFor="let p of contenido().productos_destacados">
+      <article class="productos__card" *ngFor="let p of catalogo">
         <div class="productos__imagen">
           <img [src]="p.imagen_url" [alt]="p.nombre" (error)="usarImagenFallback($event, 'producto')">
         </div>
@@ -63,7 +63,7 @@
           <h2>{{ p.nombre }}</h2>
           <p>{{ p.descripcion }}</p>
           <button mat-raised-button type="button" (click)="pedir(p.nombre)">
-            <mat-icon>shopping_bag</mat-icon>
+            <app-icon name="shopping_bag"></app-icon>
             Pedir por WhatsApp
           </button>
         </div>

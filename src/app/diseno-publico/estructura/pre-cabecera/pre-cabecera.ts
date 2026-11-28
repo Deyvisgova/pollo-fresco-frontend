@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
@@ -5,7 +6,7 @@ import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servici
 @Component({
   selector: 'app-pre-cabecera',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [IconoLucideComponent, MatIconModule],
   templateUrl: './pre-cabecera.html',
   styleUrl: './pre-cabecera.css'
 })

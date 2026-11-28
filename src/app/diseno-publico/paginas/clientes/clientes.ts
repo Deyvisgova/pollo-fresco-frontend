@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatIconModule],
+  imports: [IconoLucideComponent, CommonModule, MatCardModule, MatIconModule],
   templateUrl: './clientes.html',
   styleUrl: './clientes.css'
 })

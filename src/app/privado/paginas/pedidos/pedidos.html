@@ -284,7 +284,7 @@
                   title="Ver detalle del pedido"
                   aria-label="Ver detalle del pedido"
                   (click)="abrirDetallePedido(pedido)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-7 0-11 7-11 7s4 7 11 7 11-7 11-7-4-7-11-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+                  <app-icon name="eye"></app-icon>
                 </button>
                 <button
                   *ngIf="puedeEmitirComprobante(pedido)"
@@ -548,17 +548,17 @@
 <ng-template #accesosDirectosDelivery let-pedido="pedido">
   <div class="delivery-card__acciones delivery-card__acciones--movil">
     <button type="button" class="delivery-accion-icono" title="Abrir ruta en Google Maps" aria-label="Abrir ruta en Google Maps" (click)="$event.stopPropagation(); abrirUbicacionPedido(pedido)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+      <app-icon name="map-pin"></app-icon>
     </button>
     <button type="button" class="delivery-accion-icono" title="Ver foto del frontis" aria-label="Ver foto del frontis" (click)="$event.stopPropagation(); verFotoFrontis(pedido)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 11.5l2.5 3.01L14.5 10l4.5 6H5l3.5-4.5Z"/></svg>
+      <app-icon name="image"></app-icon>
     </button>
     <button type="button" title="Enviar WhatsApp" aria-label="Enviar WhatsApp" (click)="$event.stopPropagation(); abrirWhatsapp(pedido)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.88 11.88 0 0 0 12.06 0 11.94 11.94 0 0 0 1.73 17.9L0 24l6.3-1.65A11.95 11.95 0 0 0 24 12.06a11.88 11.88 0 0 0-3.48-8.58ZM12.06 21.8a9.7 9.7 0 0 1-4.95-1.35l-.36-.22-3.74.98 1-3.65-.24-.38a9.73 9.73 0 1 1 8.29 4.62Zm5.34-7.27c-.3-.15-1.77-.87-2.05-.97s-.48-.15-.69.15-.78.97-.96 1.17-.36.22-.66.07a7.95 7.95 0 0 1-2.34-1.44 8.67 8.67 0 0 1-1.6-1.98c-.17-.3 0-.47.13-.62.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.38-.02-.52-.08-.15-.7-1.68-.96-2.3-.25-.59-.5-.52-.69-.53h-.58a1.11 1.11 0 0 0-.81.37 3.33 3.33 0 0 0-1.03 2.48c0 1.47 1.08 2.89 1.23 3.09.15.2 2.12 3.23 5.14 4.53.72.3 1.29.48 1.73.62.73.23 1.39.2 1.91.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+      <app-icon name="message-circle"></app-icon>
       <span>WhatsApp</span>
     </button>
     <button type="button" title="Llamar cliente" aria-label="Llamar cliente" (click)="$event.stopPropagation(); llamarCliente(pedido)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.56 0 1 .45 1 1V20c0 .55-.44 1-1 1C10.85 21 3 13.15 3 3.99c0-.55.45-1 1-1H7.5c.55 0 1 .44 1 1 0 1.24.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.21Z"/></svg>
+      <app-icon name="phone"></app-icon>
       <span>Llamar</span>
     </button>
   </div>
@@ -841,11 +841,11 @@
       <h5>Ficha de domicilio</h5>
       <div class="acciones-ubicacion">
         <button type="button" class="boton boton--secundario boton-icono-delivery" title="Capturar GPS" aria-label="Capturar GPS" (click)="capturarUbicacionActual()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A9.01 9.01 0 0 0 13 3.06V1h-2v2.06A9.01 9.01 0 0 0 3.06 11H1v2h2.06A9.01 9.01 0 0 0 11 20.94V23h2v-2.06A9.01 9.01 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
+          <app-icon name="crosshair"></app-icon>
         </button>
         <button type="button" class="boton boton--secundario" [disabled]="comprimiendoFotoFrontis || guardandoUbicacion" (click)="frontisInput.click()">
           <span *ngIf="comprimiendoFotoFrontis || guardandoUbicacion">Guardando frontis...</span>
-          <svg *ngIf="!comprimiendoFotoFrontis && !guardandoUbicacion" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5h-3.17l-1.84-2H9.01L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-8 13a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>
+          <app-icon *ngIf="!comprimiendoFotoFrontis && !guardandoUbicacion" name="camera"></app-icon>
         </button>
         <input #frontisInput type="file" accept="image/*" capture="environment" hidden (change)="manejarFotoFrontis($event)" />
       </div>

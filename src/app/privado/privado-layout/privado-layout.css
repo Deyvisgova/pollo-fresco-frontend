@@ -392,6 +392,20 @@
   transform: rotate(180deg);
 }
 
+.theme-track-icon::before,
+.panel__usuario-icono::before,
+.panel__usuario-flecha::before,
+.panel__link-icono::before {
+  content: none;
+  display: none;
+}
+
+.panel__chevron {
+  background: none;
+  mask: none;
+  -webkit-mask: none;
+}
+
 .panel__submenu {
   margin-left: 16px;
   padding-left: 12px;

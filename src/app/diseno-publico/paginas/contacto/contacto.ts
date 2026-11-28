@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,7 +10,7 @@ import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servici
 @Component({
   selector: 'app-contacto',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './contacto.html',
   styleUrl: './contacto.css'
 })

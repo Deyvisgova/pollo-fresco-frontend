@@ -22,8 +22,8 @@
         (click)="toggleTema()"
         [attr.aria-label]="temaActual() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
       >
-        <span class="theme-track-icon theme-track-icon-sun" aria-hidden="true"></span>
-        <span class="theme-track-icon theme-track-icon-moon" aria-hidden="true"></span>
+        <app-icon class="theme-track-icon theme-track-icon-sun" name="sun"></app-icon>
+        <app-icon class="theme-track-icon theme-track-icon-moon" name="moon"></app-icon>
         <span class="theme-toggle__knob" aria-hidden="true"></span>
       </button>
 
@@ -34,9 +34,9 @@
         [attr.aria-expanded]="menuUsuarioAbierto"
         (click)="toggleMenuUsuario($event)"
       >
-        <span class="panel__usuario-icono" aria-hidden="true"></span>
+        <app-icon class="panel__usuario-icono" name="user"></app-icon>
         <span class="panel__usuario-nombre">{{ nombreUsuario() }}</span>
-        <span class="panel__usuario-flecha" aria-hidden="true"></span>
+        <app-icon class="panel__usuario-flecha" name="chevron-down"></app-icon>
       </button>
 
       <div class="panel__usuario-menu" *ngIf="menuUsuarioAbierto">
@@ -86,7 +86,7 @@
           [attr.title]="item.etiqueta"
           (click)="cerrarSidebarEnMovil()"
         >
-          <span class="panel__link-icono" [attr.data-icon]="item.icono" aria-hidden="true"></span>
+          <app-icon class="panel__link-icono" [name]="item.icono"></app-icon>
           <span class="panel__link-texto">{{ item.etiqueta }}</span>
         </a>
 
@@ -99,9 +99,9 @@
             [attr.aria-expanded]="ventaMenuAbierto"
             title="Venta"
           >
-            <span class="panel__link-icono" data-icon="venta" aria-hidden="true"></span>
+            <app-icon class="panel__link-icono" name="venta"></app-icon>
             <span class="panel__link-texto">Venta</span>
-            <span class="panel__chevron" aria-hidden="true"></span>
+            <app-icon class="panel__chevron" name="chevron-down"></app-icon>
           </button>
 
           <div class="panel__submenu" *ngIf="ventaMenuAbierto">
@@ -134,13 +134,13 @@
           [attr.title]="item.etiqueta"
           (click)="cerrarSidebarEnMovil()"
         >
-          <span class="panel__link-icono" [attr.data-icon]="item.icono" aria-hidden="true"></span>
+          <app-icon class="panel__link-icono" [name]="item.icono"></app-icon>
           <span class="panel__link-texto">{{ item.etiqueta }}</span>
         </a>
       </nav>
 
       <button class="panel__salir panel__salir--fijo" type="button" (click)="cerrarSesion()" title="Cerrar sesion">
-        <span class="panel__link-icono" data-icon="salir" aria-hidden="true"></span>
+        <app-icon class="panel__link-icono" name="salir"></app-icon>
         <span class="panel__link-texto">Cerrar sesion</span>
       </button>
     </aside>
@@ -179,7 +179,7 @@
     <button class="confirmacion-sistema__fondo" type="button" aria-label="Cancelar" (click)="cancelarConfirmacion()"></button>
     <section class="confirmacion-sistema__panel" [class.confirmacion-sistema__panel--peligro]="confirmacion.tipo === 'peligro'">
       <div class="confirmacion-sistema__icono" aria-hidden="true">
-        {{ confirmacion.tipo === 'peligro' ? '!' : '?' }}
+        <app-icon name="circle-alert"></app-icon>
       </div>
       <div class="confirmacion-sistema__contenido">
         <h3>{{ confirmacion.titulo }}</h3>

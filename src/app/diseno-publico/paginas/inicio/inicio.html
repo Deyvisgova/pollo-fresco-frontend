@@ -1,13 +1,32 @@
 <section id="inicio" class="inicio">
   <app-carrusel></app-carrusel>
 
-  <section class="inicio__presentacion">
+  <aside class="inicio__confianza" aria-label="Ventajas principales">
+    <div class="container inicio__confianza-grid">
+      <span><app-icon name="schedule"></app-icon> Atencion desde las 5 a. m.</span>
+      <span><app-icon name="verified"></app-icon> Seleccion diaria</span>
+      <span><app-icon name="local_shipping"></app-icon> Delivery coordinado</span>
+      <span><app-icon name="support_agent"></app-icon> Pedido directo</span>
+    </div>
+  </aside>
+
+  <section class="inicio__presentacion" data-reveal>
     <div class="container">
       <div class="inicio__intro-grid">
         <div class="inicio__encabezado">
-          <span class="inicio__etiqueta">Atencion diaria para hogares y negocios</span>
+          <span class="inicio__etiqueta">01 / Una compra simple</span>
           <h2>{{ contenido().titulo_portada }}</h2>
           <p>{{ contenido().descripcion_portada }}</p>
+          <div class="inicio__encabezado-acciones">
+            <a mat-raised-button routerLink="/productos">
+              <app-icon name="storefront"></app-icon>
+              Explorar productos
+            </a>
+            <button mat-button type="button" (click)="abrirWhatsApp()">
+              Consultar disponibilidad
+              <app-icon name="arrow_forward"></app-icon>
+            </button>
+          </div>
         </div>
 
         <div class="inicio__metricas" aria-label="Resumen de atencion">
@@ -23,22 +42,22 @@
       </div>
 
       <div class="inicio__beneficios">
-        <article>
-          <mat-icon>verified</mat-icon>
+        <article data-reveal-card>
+          <app-icon name="verified"></app-icon>
           <div>
             <h3>Calidad controlada</h3>
             <p>Seleccionamos cada producto antes de atender tu pedido.</p>
           </div>
         </article>
-        <article>
-          <mat-icon>local_shipping</mat-icon>
+        <article data-reveal-card>
+          <app-icon name="local_shipping"></app-icon>
           <div>
             <h3>Entrega coordinada</h3>
             <p>Organizamos la ruta para hogares, negocios y pedidos frecuentes.</p>
           </div>
         </article>
-        <article>
-          <mat-icon>support_agent</mat-icon>
+        <article data-reveal-card>
+          <app-icon name="support_agent"></app-icon>
           <div>
             <h3>Pedido rapido</h3>
             <p>Atendemos consultas, disponibilidad y reservas por WhatsApp.</p>
@@ -48,50 +67,50 @@
     </div>
   </section>
 
-  <section class="inicio__lineas">
+  <section class="inicio__lineas" data-reveal>
     <div class="container">
       <div class="inicio__seccion-titulo">
-        <span>Catalogo fresco</span>
-        <h2>Elige por linea de producto</h2>
+        <span>02 / Catalogo fresco</span>
+        <h2>Todo lo esencial, bien organizado</h2>
         <p>Atendemos pedidos diarios, al peso y por volumen segun disponibilidad.</p>
       </div>
 
       <div class="inicio__lineas-grid">
-        <article class="inicio__linea inicio__linea--pollo">
+        <article class="inicio__linea inicio__linea--pollo" data-reveal-card>
           <div class="inicio__linea-icono">
-            <mat-icon>restaurant</mat-icon>
+            <app-icon name="restaurant"></app-icon>
           </div>
           <span>Pollo + gallina</span>
           <h3>Cortes frescos para cocina y negocio</h3>
           <p>Pollo entero, gallina y derivados como pechuga, filete, piernas y alitas.</p>
           <a routerLink="/productos">
-            <mat-icon>storefront</mat-icon>
+            <app-icon name="storefront"></app-icon>
             Ver productos
           </a>
         </article>
 
-        <article class="inicio__linea inicio__linea--congelados">
+        <article class="inicio__linea inicio__linea--congelados" data-reveal-card>
           <div class="inicio__linea-icono">
-            <mat-icon>ac_unit</mat-icon>
+            <app-icon name="ac_unit"></app-icon>
           </div>
           <span>Congelados</span>
           <h3>Productos listos para preparar</h3>
           <p>Pavita, mollejitas, patitas, mondonguito y productos seleccionados.</p>
           <a routerLink="/productos">
-            <mat-icon>inventory_2</mat-icon>
+            <app-icon name="inventory_2"></app-icon>
             Consultar stock
           </a>
         </article>
 
-        <article class="inicio__linea inicio__linea--huevos">
+        <article class="inicio__linea inicio__linea--huevos" data-reveal-card>
           <div class="inicio__linea-icono">
-            <mat-icon>egg_alt</mat-icon>
+            <app-icon name="egg_alt"></app-icon>
           </div>
           <span>Huevos</span>
           <h3>Venta por unidad, casillero o java</h3>
           <p>Huevos pequenos, medianos y extra para hogares, tiendas y negocios.</p>
           <a routerLink="/productos">
-            <mat-icon>chat</mat-icon>
+            <app-icon name="chat"></app-icon>
             Pedir huevos
           </a>
         </article>
@@ -99,20 +118,51 @@
     </div>
   </section>
 
-  <section class="inicio__cta">
+  <section class="inicio__proceso" data-reveal>
+    <div class="container">
+      <div class="inicio__seccion-titulo inicio__seccion-titulo--claro">
+        <span>03 / Asi de facil</span>
+        <h2>Tu pedido en tres pasos</h2>
+        <p>Sin formularios largos ni procesos confusos. Te atendemos de manera directa.</p>
+      </div>
+
+      <div class="inicio__pasos">
+        <article data-reveal-card>
+          <strong>01</strong>
+          <app-icon name="storefront"></app-icon>
+          <h3>Elige</h3>
+          <p>Revisa nuestras lineas y selecciona lo que necesitas.</p>
+        </article>
+        <article data-reveal-card>
+          <strong>02</strong>
+          <app-icon name="chat"></app-icon>
+          <h3>Consulta</h3>
+          <p>Confirma disponibilidad, cantidad y precio por WhatsApp.</p>
+        </article>
+        <article data-reveal-card>
+          <strong>03</strong>
+          <app-icon name="local_shipping"></app-icon>
+          <h3>Recibe</h3>
+          <p>Coordinamos el horario de recojo o la entrega de tu pedido.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="inicio__cta" data-reveal>
     <div class="container inicio__cta-contenido">
       <div>
-        <span>Compra simple y directa</span>
-        <h2>Coordina tu pedido con nuestro equipo</h2>
+        <span>04 / Estamos listos</span>
+        <h2>¿Preparamos tu pedido?</h2>
         <p>Te ayudamos a elegir productos, cantidades y horario de entrega.</p>
       </div>
       <div class="inicio__acciones">
         <button mat-raised-button type="button" (click)="abrirWhatsApp()">
-          <mat-icon>chat</mat-icon>
+          <app-icon name="chat"></app-icon>
           Hablar por WhatsApp
         </button>
         <a mat-stroked-button routerLink="/productos">
-          <mat-icon>storefront</mat-icon>
+          <app-icon name="storefront"></app-icon>
           Ver productos
         </a>
       </div>

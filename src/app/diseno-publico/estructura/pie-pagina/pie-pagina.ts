@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
@@ -7,7 +8,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-pie-pagina',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [IconoLucideComponent, CommonModule, RouterLink],
   templateUrl: './pie-pagina.html',
   styleUrl: './pie-pagina.css'
 })
@@ -22,5 +23,11 @@ export class PiePagina {
   ) {
     this.contenido = servicio.contenido;
     this.configuracionEmpresa = configuracionEmpresaServicio.configuracion;
+  }
+
+  enlaceRed(url: string): string {
+    const valor = (url || '').trim();
+    if (!valor) return '#';
+    return /^https?:\/\//i.test(valor) ? valor : `https://${valor}`;
   }
 }

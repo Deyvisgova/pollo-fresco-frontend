@@ -3,9 +3,9 @@
   top: 0;
   z-index: 1030;
   min-height: 74px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-  background: #4356b8 !important;
-  box-shadow: 0 10px 28px rgba(18, 55, 108, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 59, 42, 0.96) !important;
+  box-shadow: 0 8px 18px rgba(7, 42, 29, 0.18);
 }
 
 .barra-navegacion__contenido {
@@ -36,9 +36,8 @@
   padding: 6px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 16px;
+  border-radius: 10px;
   background: #ffffff;
-  box-shadow: 0 8px 20px rgba(18, 55, 108, 0.18);
 }
 
 .barra-navegacion__logo-imagen img {
@@ -48,7 +47,7 @@
 }
 
 .barra-navegacion__logo-imagen span {
-  color: #173668;
+  color: #0c3b2a;
   font-weight: 900;
 }
 
@@ -72,7 +71,7 @@
 
 .barra-navegacion__slogan {
   margin-top: 4px;
-  color: rgba(255, 255, 255, 0.82);
+  color: #f5c75f;
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -99,10 +98,10 @@
   font-weight: 900;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 220ms ease, color 220ms ease, transform 220ms ease;
 }
 
-.barra-navegacion__enlaces .nav-link mat-icon {
+.barra-navegacion__enlaces .nav-link app-icon {
   width: 1.05rem;
   height: 1.05rem;
   font-size: 1.05rem;
@@ -114,14 +113,67 @@
 }
 
 .barra-navegacion__enlaces .barra-navegacion__ingresar {
-  background: #ffd27a;
-  color: #5a2a04;
+  background: #f5c75f;
+  color: #332500;
+}
+
+.barra-navegacion__enlaces .barra-navegacion__ofertas {
+  position: relative;
+  border: 1px solid #f5c75f;
+  background: #f5c75f;
+  color: #332500;
+  box-shadow: 0 8px 18px rgba(8, 32, 23, 0.24);
+  animation: ofertasAttention 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.barra-navegacion__enlaces .barra-navegacion__ofertas app-icon {
+  color: #c93f2b;
+  animation: ofertasStar 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.barra-navegacion__enlaces .barra-navegacion__ofertas::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0;
+  animation: ofertasSpark 4.2s ease-out infinite;
+}
+
+.barra-navegacion__enlaces .barra-navegacion__ofertas:hover,
+.barra-navegacion__enlaces .barra-navegacion__ofertas.active {
+  border-color: #ffe29a;
+  background: #ffe29a;
+  color: #332500;
+}
+
+@keyframes ofertasStar {
+  0%, 68%, 100% { transform: scale(1) rotate(0); }
+  74% { transform: scale(1.28) rotate(-16deg); }
+  82% { transform: scale(1.12) rotate(14deg); }
+  90% { transform: scale(1) rotate(0); }
+}
+
+@keyframes ofertasAttention {
+  0%, 68%, 100% { transform: translateY(0); box-shadow: 0 8px 18px rgba(8, 32, 23, 0.24); }
+  76% { transform: translateY(-3px); box-shadow: 0 13px 24px rgba(8, 32, 23, 0.3); }
+  90% { transform: translateY(0); box-shadow: 0 8px 18px rgba(8, 32, 23, 0.24); }
+}
+
+@keyframes ofertasSpark {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.3); }
+  78% { opacity: 1; transform: scale(1.35); }
+  88% { opacity: 0; transform: scale(0.5); }
 }
 
 .barra-navegacion__enlaces .barra-navegacion__ingresar:hover,
 .barra-navegacion__enlaces .barra-navegacion__ingresar.active {
-  background: #ffc14d;
-  color: #492800;
+  background: #ffe29a;
+  color: #332500;
 }
 
 .barra-navegacion__menu {
@@ -132,10 +184,9 @@
   height: 46px;
   margin-left: auto;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 14px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(18, 55, 108, 0.16);
 }
 
 @media (max-width: 991.98px) {
@@ -162,10 +213,10 @@
     right: 12px;
     margin: 0;
     padding: 12px;
-    border: 1px solid #d9e3f2;
-    border-radius: 16px;
-    background: #ffffff;
-    box-shadow: 0 20px 38px rgba(17, 38, 73, 0.22);
+    border: 1px solid rgba(23, 38, 31, 0.14);
+    border-radius: 12px;
+    background: #fffdf8;
+    box-shadow: 0 14px 30px rgba(23, 38, 31, 0.16);
   }
 
   .barra-navegacion__nav.abierto {
@@ -183,19 +234,37 @@
     min-height: 48px;
     box-sizing: border-box;
     justify-content: flex-start;
-    color: #173668;
-    background: #f2f6fc;
+    color: #17261f;
+    background: #dcefe4;
   }
 
   .barra-navegacion__enlaces .nav-link:hover,
   .barra-navegacion__enlaces .nav-link.active {
-    background: #dce8ff;
-    color: #1746b0;
+    background: #dcefe4;
+    color: #0c3b2a;
   }
 
   .barra-navegacion__enlaces .barra-navegacion__ingresar {
-    background: #ffe5b0;
-    color: #653307;
+    background: #f5c75f;
+    color: #332500;
+  }
+
+  .barra-navegacion__enlaces .barra-navegacion__ofertas {
+    border-color: #f5c75f;
+    color: #332500;
+    background: #f5c75f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-navegacion__enlaces .barra-navegacion__ofertas,
+  .barra-navegacion__enlaces .barra-navegacion__ofertas app-icon,
+  .barra-navegacion__enlaces .barra-navegacion__ofertas::after {
+    animation: none;
+  }
+
+  .barra-navegacion__enlaces .barra-navegacion__ofertas::after {
+    opacity: 1;
   }
 }
 

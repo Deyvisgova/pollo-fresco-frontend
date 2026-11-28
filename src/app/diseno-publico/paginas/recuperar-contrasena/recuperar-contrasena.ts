@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
@@ -16,7 +17,7 @@ interface RespuestaMensajeApi {
 @Component({
   selector: 'app-recuperar-contrasena',
   standalone: true,
-  imports: [
+  imports: [IconoLucideComponent,
     CommonModule,
     MatButtonModule,
     MatFormFieldModule,

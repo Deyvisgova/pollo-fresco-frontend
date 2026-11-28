@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, HostListener, OnInit } from '@angular/core';
@@ -90,7 +91,7 @@ interface ProveedorApi {
 @Component({
   selector: 'app-privado-otros-productos-lotes',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './otros-productos-lotes.html',
   styleUrl: './otros-productos-lotes.css'
 })

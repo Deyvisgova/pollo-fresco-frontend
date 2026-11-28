@@ -1,7 +1,6 @@
 .productos {
   padding: 0 0 clamp(4rem, 7vw, 6rem);
-  background:
-    linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  background: #fffdf8;
 }
 
 .productos__cabecera {
@@ -47,8 +46,8 @@
   white-space: nowrap;
 }
 
-.productos__cabecera mat-icon,
-.productos__card mat-icon {
+.productos__cabecera app-icon,
+.productos__card app-icon {
   margin-right: 7px;
 }
 
@@ -66,16 +65,14 @@
   min-height: 100%;
   overflow: hidden;
   border: 1px solid #dfe7f1;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 20px 48px rgba(25, 45, 76, 0.11);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .productos__linea:hover {
   transform: translateY(-4px);
   border-color: #bdd0ef;
-  box-shadow: 0 26px 58px rgba(25, 45, 76, 0.16);
 }
 
 .productos__linea-media {
@@ -129,20 +126,13 @@
 .productos__linea-icono {
   right: 18px;
   top: 18px;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #10213d;
-  box-shadow: 0 10px 24px rgba(25, 45, 76, 0.14);
+  color: #ffffff;
 }
 
-.productos__linea-icono mat-icon {
-  width: 28px;
-  height: 28px;
-  font-size: 28px;
+.productos__linea-icono app-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 34px;
 }
 
 .productos__linea-contenido {
@@ -216,7 +206,7 @@
   background: #15803d;
 }
 
-.productos__linea button mat-icon {
+.productos__linea button app-icon {
   margin-right: 7px;
 }
 
@@ -249,15 +239,14 @@
   display: grid;
   overflow: hidden;
   border: 1px solid #dfe7f1;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 18px 42px rgba(25, 45, 76, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .productos__card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 24px 50px rgba(25, 45, 76, 0.15);
+  border-color: #176b45;
 }
 
 .productos__imagen {

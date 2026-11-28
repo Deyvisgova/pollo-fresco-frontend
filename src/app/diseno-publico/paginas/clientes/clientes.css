@@ -1,16 +1,15 @@
 .clientes__card {
   overflow: hidden;
   border: 1px solid #dfe7f1;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #ffffff;
   text-align: center;
-  box-shadow: 0 16px 36px rgba(25, 45, 76, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .clientes__card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 22px 46px rgba(25, 45, 76, 0.14);
+  border-color: #176b45;
 }
 
 .clientes__card .mat-mdc-card-content {
@@ -24,21 +23,13 @@
 
 .clientes__icono {
   position: relative;
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border-radius: 18px;
-  background:
-    linear-gradient(135deg, #eaf1ff 0%, #dcfce7 100%);
-  color: #2455df;
-  box-shadow: inset 0 0 0 1px rgba(37, 85, 223, 0.12);
+  color: #176b45;
 }
 
-.clientes__icono mat-icon {
-  width: 28px;
-  height: 28px;
-  font-size: 28px;
+.clientes__icono app-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
 }
 
 .clientes__card p {

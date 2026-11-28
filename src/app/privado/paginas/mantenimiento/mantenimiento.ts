@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
@@ -47,7 +48,7 @@ type AccionCritica = 'restaurar' | 'fabrica';
 @Component({
   selector: 'app-privado-mantenimiento',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule],
   templateUrl: './mantenimiento.html',
   styleUrl: './mantenimiento.css'
 })

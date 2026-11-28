@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
@@ -25,7 +26,7 @@ import { SesionServicio } from '../../../servicios/sesion.servicio';
 @Component({
   selector: 'app-ingresar',
   standalone: true,
-  imports: [
+  imports: [IconoLucideComponent,
     CommonModule,
     MatButtonModule,
     MatCardModule,

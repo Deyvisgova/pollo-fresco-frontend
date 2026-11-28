@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import {
   HttpClient,
@@ -170,7 +171,7 @@ interface EstadoVentaDiariaPedidoApi {
 @Component({
   selector: 'app-privado-pedidos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
   templateUrl: './pedidos.html',
   styleUrl: './pedidos.css',
 })

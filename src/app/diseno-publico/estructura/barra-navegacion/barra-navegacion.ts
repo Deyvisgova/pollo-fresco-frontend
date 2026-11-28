@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -8,7 +9,7 @@ import { ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-e
 @Component({
   selector: 'app-barra-navegacion',
   standalone: true,
-  imports: [CommonModule, MatToolbarModule, MatIconModule, RouterLink, RouterLinkActive],
+  imports: [IconoLucideComponent, CommonModule, MatToolbarModule, MatIconModule, RouterLink, RouterLinkActive],
   templateUrl: './barra-navegacion.html',
   styleUrl: './barra-navegacion.css'
 })

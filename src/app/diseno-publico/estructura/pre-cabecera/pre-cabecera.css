@@ -1,7 +1,7 @@
 .pre-cabecera {
-  background: #fff7e6;
-  color: #5f3b1d;
-  border-bottom: 1px solid rgba(95, 59, 29, 0.1);
+  background: #fff8eb;
+  color: #35473e;
+  border-bottom: 1px solid rgba(23, 38, 31, 0.1);
   font-size: 0.84rem;
 }
 
@@ -22,12 +22,12 @@
   font-weight: 650;
 }
 
-.pre-cabecera__dato mat-icon {
+.pre-cabecera__dato app-icon {
   flex: 0 0 auto;
   width: 17px;
   height: 17px;
   font-size: 17px;
-  color: #9a4b0b;
+  color: #d7472f;
 }
 
 .pre-cabecera__telefono {

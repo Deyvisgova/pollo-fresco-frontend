@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../compartido/icono-lucide/icono-lucide';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, HostListener, OnDestroy, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +27,7 @@ interface AccesoVendedor {
 @Component({
   selector: 'app-privado-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, HttpClientModule],
+  imports: [IconoLucideComponent, CommonModule, RouterModule, FormsModule, HttpClientModule],
   templateUrl: './privado-layout.html',
   styleUrl: './privado-layout.css'
 })

@@ -27,8 +27,8 @@
   color: #1f55d9;
 }
 
-.recuperacion__marca mat-icon,
-.recuperacion__check mat-icon {
+.recuperacion__marca app-icon,
+.recuperacion__check app-icon {
   width: 30px;
   height: 30px;
   font-size: 30px;
@@ -87,7 +87,7 @@ form > button,
   text-decoration: none;
 }
 
-.recuperacion__volver mat-icon {
+.recuperacion__volver app-icon {
   font-size: 19px;
   width: 19px;
   height: 19px;

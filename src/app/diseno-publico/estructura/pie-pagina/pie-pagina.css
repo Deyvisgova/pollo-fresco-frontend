@@ -1,8 +1,7 @@
 .pie-pagina {
-  background:
-    linear-gradient(135deg, #0d1b2e 0%, #132744 100%);
+  background: #0c3b2a;
   color: #dce5f0;
-  border-top: 5px solid #f59e0b;
+  border-top: 5px solid #f5c75f;
 }
 
 .pie-pagina__contenido {
@@ -50,7 +49,7 @@
 
 .pie-pagina__identidad small {
   margin-top: 4px;
-  color: #f6b94b;
+  color: #f5c75f;
   font-weight: 700;
 }
 
@@ -62,7 +61,7 @@
   height: 58px;
   padding: 6px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #ffffff;
   color: #13213a;
   font-weight: 900;
@@ -90,7 +89,7 @@
 }
 
 .pie-pagina a:hover {
-  color: #f6b94b;
+  color: #f5c75f;
 }
 
 .pie-pagina__datos li {
@@ -103,7 +102,7 @@
 
 .pie-pagina__datos i {
   flex: 0 0 auto;
-  color: #f6b94b;
+  color: #f5c75f;
   margin-top: 2px;
 }
 
@@ -111,6 +110,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
+}
+
+.pie-pagina__redes-titulo {
+  display: block;
+  margin: 22px 0 10px;
+  color: #ffffff;
+  font-size: 13px;
 }
 
 .pie-pagina__redes a {
@@ -123,9 +129,24 @@
   color: #ffffff;
 }
 
+.pie-pagina__redes svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pie-pagina__redes svg .relleno {
+  fill: currentColor;
+  stroke: none;
+}
+
 .pie-pagina__redes a:hover {
-  border-color: #f59e0b;
-  background: #f59e0b;
+  border-color: #f5c75f;
+  background: #f5c75f;
   color: #14213a;
 }
 

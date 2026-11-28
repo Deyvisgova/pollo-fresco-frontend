@@ -6,7 +6,7 @@
       <p>Respalda y recupera la informacion del negocio sin exponer la base de datos.</p>
     </div>
     <button class="boton boton--primario" type="button" (click)="crearRespaldo()" [disabled]="creando || procesando">
-      <span class="icono icono--respaldo" aria-hidden="true"></span>
+      <app-icon class="icono" name="database-backup"></app-icon>
       {{ creando ? 'Creando respaldo...' : 'Crear respaldo ahora' }}
     </button>
   </header>
@@ -16,15 +16,15 @@
 
   <section class="resumen" aria-label="Programacion de respaldos">
     <article>
-      <span class="icono icono--escudo" aria-hidden="true"></span>
+      <app-icon class="icono" name="shield-check"></app-icon>
       <div><strong>Archivos cifrados</strong><small>Solo este sistema puede restaurarlos.</small></div>
     </article>
     <article>
-      <span class="icono icono--reloj" aria-hidden="true"></span>
+      <app-icon class="icono" name="clock"></app-icon>
       <div><strong>Respaldo diario</strong><small>{{ programacion['diario'] || '02:00' }}</small></div>
     </article>
     <article>
-      <span class="icono icono--calendario" aria-hidden="true"></span>
+      <app-icon class="icono" name="calendar-days"></app-icon>
       <div><strong>Copias de mayor plazo</strong><small>{{ programacion['semanal'] }} / {{ programacion['mensual'] }}</small></div>
     </article>
   </section>
@@ -77,7 +77,7 @@
 
     <div class="respaldos" *ngIf="!cargando && respaldos.length">
       <article class="respaldo" *ngFor="let respaldo of respaldos">
-        <div class="respaldo__icono"><span class="icono icono--base-datos" aria-hidden="true"></span></div>
+        <div class="respaldo__icono"><app-icon class="icono" name="database"></app-icon></div>
         <div class="respaldo__datos">
           <strong>{{ etiquetaTipo(respaldo.tipo) }}</strong>
           <span>{{ formatearFecha(respaldo.creado_en) }}</span>

@@ -2,6 +2,22 @@
 
 @import 'leaflet/dist/leaflet.css';
 
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/assets/fonts/alegreya-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/assets/fonts/alegreya-latin-ext.woff2') format('woff2');
+}
+
 :root {
   --app-bg: #f5f7fb;
   --surface-card: #ffffff;
@@ -54,12 +70,49 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+:is(app-carrusel, app-inicio, app-productos, app-nosotros, app-clientes, app-contacto, app-ingresar) :is(h1, h2, h3) {
+  font-family: 'Alegreya', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: #f5c75f;
+  color: #17261f;
+}
+
 button,
 a,
 input,
 select,
 textarea {
   font: inherit;
+}
+
+app-icon {
+  --icon-color: currentColor;
+  color: var(--icon-color);
+}
+
+.panel__rutas app-icon,
+.panel__sidebar app-icon {
+  --icon-color: currentColor;
+}
+
+/* Los iconos Lucide se muestran limpios, sin baldosas de color decorativas. */
+:where(
+  .panel__link-icono,
+  .panel-vendedor__icono,
+  .seleccion-rol__icono,
+  .respaldo__icono,
+  .metodos-pago__icono,
+  .clientes__icono,
+  .productos__linea-icono,
+  .inicio__linea-icono
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
 }
 
 /* Campos de fecha y hora: apariencia uniforme en todo el sistema. */

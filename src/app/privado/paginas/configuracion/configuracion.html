@@ -1,63 +1,8 @@
-<!-- Configuracion visual del panel administrativo -->
 <section class="seccion">
   <div class="seccion__encabezado">
-    <h2>Configuracion interna</h2>
-    <p>Identidad utilizada dentro del panel privado. El contenido para clientes se administra en Pagina publica.</p>
+    <h2>Configuración tributaria</h2>
+    <p>Credenciales y datos necesarios para la facturación electrónica.</p>
   </div>
-
-  <form class="seccion__tarjeta formulario" (ngSubmit)="guardarConfiguracion()">
-    <label class="formulario__campo">
-      <span>Nombre de empresa</span>
-      <input
-        type="text"
-        name="nombreEmpresa"
-        [(ngModel)]="configuracion.nombreEmpresa"
-        placeholder="Ejemplo: Pollos Frescos S.A."
-      />
-    </label>
-
-    <label class="formulario__campo">
-      <span>Subir logo</span>
-      <small>JPG, PNG o WebP · 512 × 512 px recomendado · máximo 2 MB.</small>
-      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarLogo($event)" />
-    </label>
-
-    @if (configuracion.logoUrl.trim()) {
-      <div class="formulario__preview">
-        <p>Vista previa del logo:</p>
-        <img [src]="configuracion.logoUrl" alt="Vista previa del logo" />
-      </div>
-
-      <button
-        type="button"
-        class="formulario__boton formulario__boton--secundario"
-        [disabled]="subiendoLogo || eliminandoLogo"
-        (click)="eliminarLogo()"
-      >
-        Eliminar imagen
-      </button>
-    }
-
-    <button type="submit" class="formulario__boton" [disabled]="subiendoLogo || eliminandoLogo">
-      Guardar cambios
-    </button>
-
-    @if (subiendoLogo) {
-      <p class="formulario__mensaje">Subiendo logo...</p>
-    }
-
-    @if (eliminandoLogo) {
-      <p class="formulario__mensaje">Eliminando logo...</p>
-    }
-
-    @if (mensajeGuardado) {
-      <p class="formulario__mensaje">{{ mensajeGuardado }}</p>
-    }
-
-    @if (mensajeError) {
-      <p class="formulario__mensaje formulario__mensaje--error">{{ mensajeError }}</p>
-    }
-  </form>
 
   <form class="seccion__tarjeta formulario" (ngSubmit)="guardarSunat()">
     <div class="formulario__cabecera">

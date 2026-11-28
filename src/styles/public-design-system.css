@@ -1,0 +1,36 @@
+:root {
+  /* Pollo Fresco public design system */
+  --pf-color-brand: #0c3b2a;
+  --pf-color-brand-strong: #072a1d;
+  --pf-color-brand-soft: #dcefe4;
+  --pf-color-action: #c93f2b;
+  --pf-color-action-hover: #a93324;
+  --pf-color-promo: #f5c75f;
+  --pf-color-canvas: #fffdf8;
+  --pf-color-surface-warm: #fff8eb;
+  --pf-color-ink: #17261f;
+  --pf-color-line: rgba(23, 38, 31, 0.16);
+
+  --pf-font-heading: 'Alegreya', Georgia, serif;
+  --pf-font-body: 'Aptos', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  --pf-text-base: 1rem;
+
+  --pf-radius-control: 0.625rem;
+  --pf-shadow-control: 0 8px 18px rgba(7, 42, 29, 0.18);
+  --pf-motion-base: 220ms;
+  --pf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body {
+  margin: 0;
+  background: var(--pf-color-canvas);
+  color: var(--pf-color-ink);
+  font-family: var(--pf-font-body);
+  font-size: var(--pf-text-base);
+  line-height: 1.55;
+}
+
+app-ofertas h1,
+app-ofertas h2 {
+  font-family: var(--pf-font-heading);
+}

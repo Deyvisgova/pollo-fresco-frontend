@@ -45,6 +45,12 @@ export const routes: Routes = [
     component: Productos
   },
   {
+    path: 'ofertas',
+    loadComponent: () =>
+      import('./diseno-publico/paginas/ofertas/ofertas')
+        .then((modulo) => modulo.Ofertas)
+  },
+  {
     path: 'clientes',
     component: Clientes
   },

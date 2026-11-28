@@ -1,28 +1,39 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PaginaPublicaContenido, PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { ConfiguracionEmpresa, ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-empresa.servicio';
+import { CmsEstado, CmsMultimedia, CmsOferta, CmsProducto, CmsProductoPublico, PaginaPublicaContenido, PaginaPublicaServicio, PAGINA_PUBLICA_BASE } from '../../../servicios/pagina-publica.servicio';
 
-@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './pagina-publica.html', styleUrls: ['./pagina-publica.css', './imagenes.css'] })
+type Seccion = 'resumen'|'inicio'|'nosotros'|'productos'|'ofertas'|'clientes'|'contacto'|'multimedia'|'configuracion';
+
+@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, IconoLucideComponent], templateUrl: './pagina-publica.html', styleUrls: ['./pagina-publica.css'] })
 export class PaginaPublicaAdmin {
-  form: PaginaPublicaContenido;
-  seccion: 'slider' | 'paginas' | 'contacto' = 'slider';
-  guardando = false; subiendo = false; mensaje = ''; error = '';
-  constructor(private servicio: PaginaPublicaServicio) { this.form = { ...servicio.contenido() }; servicio.obtener().subscribe({ next: r => this.form = { ...r } }); }
-  guardar(): void { this.guardando = true; this.error = ''; this.servicio.guardar(this.form).subscribe({ next: () => { this.guardando = false; this.mensaje = 'Contenido publico guardado correctamente.'; }, error: e => { this.guardando = false; this.error = e?.error?.message || 'No se pudo guardar.'; } }); }
-  subirA(e: Event, destino: 'banner_nosotros_url'|'banner_productos_url'|'banner_clientes_url'|'banner_contacto_url', slide?: number): void {
-    const archivo = (e.target as HTMLInputElement).files?.[0]; if (!archivo) return; this.subiendo = true;
-    this.servicio.subirImagen(archivo, slide === undefined ? 'banners' : 'slider').subscribe({ next: r => { if (slide === undefined) this.form[destino] = r.imagen_url; else this.form.slides[slide].imagen_url = r.imagen_url; this.subiendo = false; }, error: () => { this.subiendo = false; this.error = 'No se pudo cargar la imagen.'; } });
-  }
-  subirProducto(e: Event, indice: number): void { const archivo=(e.target as HTMLInputElement).files?.[0]; if(!archivo)return; this.subiendo=true; this.servicio.subirImagen(archivo, 'productos').subscribe({next:r=>{this.form.productos_destacados[indice].imagen_url=r.imagen_url;this.subiendo=false;},error:()=>{this.subiendo=false;this.error='No se pudo cargar la imagen.';}}); }
-  agregarSlide(): void {
-    this.form.slides.push({ titulo: 'Nueva promocion', resumen: 'Resumen de la promocion.', detalle: '', imagen_url: 'assets/images/carusel/carousel-2.svg' });
-  }
-  quitarSlide(indice: number): void { if (this.form.slides.length > 1) this.form.slides.splice(indice, 1); }
-  agregarProducto(): void {
-    this.form.productos_destacados.push({ nombre: 'Nuevo producto', descripcion: 'Descripcion del producto.', precio: '', imagen_url: 'assets/images/carusel/carousel-2.svg' });
-  }
-  quitarProducto(indice: number): void { if (this.form.productos_destacados.length > 1) this.form.productos_destacados.splice(indice, 1); }
-  agregarTestimonio(): void { this.form.testimonios.push({ autor: 'Cliente o negocio', texto: 'Escribe aqui su experiencia.' }); }
-  quitarTestimonio(indice: number): void { if (this.form.testimonios.length > 1) this.form.testimonios.splice(indice, 1); }
+  form: PaginaPublicaContenido = structuredClone(PAGINA_PUBLICA_BASE);
+  seccion: Seccion = 'resumen'; estado?: CmsEstado; multimedia: CmsMultimedia[] = []; ofertas: CmsOferta[] = []; productos: CmsProducto[] = []; productosPublicos: CmsProductoPublico[] = [];
+  empresa: ConfiguracionEmpresa = { nombreEmpresa: 'EL POLLO FRESCO', logoUrl: '' };
+  cargando = true; procesando = false; mensaje = ''; error = ''; cambiosLocales = false;
+  nuevaOferta: CmsOferta = this.ofertaVacia();
+  readonly menu: Array<{id: Seccion; texto: string; icono: string}> = [
+    {id:'resumen',texto:'Resumen',icono:'layout-dashboard'}, {id:'inicio',texto:'Inicio',icono:'house'}, {id:'nosotros',texto:'Nosotros',icono:'users'},
+    {id:'productos',texto:'Productos',icono:'shopping-basket'}, {id:'ofertas',texto:'Ofertas',icono:'tags'}, {id:'clientes',texto:'Clientes',icono:'message-square-quote'},
+    {id:'contacto',texto:'Contacto',icono:'phone'}, {id:'multimedia',texto:'Multimedia',icono:'images'}, {id:'configuracion',texto:'Configuración',icono:'settings'}
+  ];
+  constructor(private cms: PaginaPublicaServicio, private config: ConfiguracionEmpresaServicio) { this.cargar(); }
+  cargar(): void { this.cargando=true; this.cms.obtenerCms().subscribe({next:e=>{this.estado=e;this.form=structuredClone(e.borrador);this.multimedia=e.multimedia;this.ofertas=e.ofertas;this.productos=e.productos;this.productosPublicos=e.productos_publicos;this.cargando=false;},error:e=>{this.cargando=false;this.fallar(e,'No se pudo abrir el CMS.');}});this.config.sincronizarConServidor().subscribe({next:r=>this.empresa=r}); }
+  cambiar(s:Seccion):void{this.seccion=s;this.limpiarAvisos();} modificado():void{this.cambiosLocales=true;}
+  guardarBorrador():void{this.procesando=true;this.limpiarAvisos();this.cms.guardarBorrador(this.form).subscribe({next:()=>{this.procesando=false;this.cambiosLocales=false;this.mensaje='Borrador guardado. Aún no es visible para los clientes.';this.cargarEstado();},error:e=>{this.procesando=false;this.fallar(e,'No se pudo guardar el borrador.');}});}
+  publicar():void{this.procesando=true;this.limpiarAvisos();const ejecutar=()=>this.cms.publicar().subscribe({next:()=>{this.procesando=false;this.cambiosLocales=false;this.mensaje='Cambios publicados correctamente.';this.cargarEstado();},error:e=>{this.procesando=false;this.fallar(e,'No se pudo publicar.');}});if(this.cambiosLocales)this.cms.guardarBorrador(this.form).subscribe({next:ejecutar,error:e=>{this.procesando=false;this.fallar(e,'No se pudo guardar antes de publicar.');}});else ejecutar();}
+  restaurar(id:number):void{if(!confirm('¿Recuperar esta versión como borrador?'))return;this.cms.restaurar(id).subscribe({next:r=>{this.form=structuredClone(r.contenido);this.cambiosLocales=false;this.mensaje='Versión recuperada como borrador.';},error:e=>this.fallar(e,'No se pudo recuperar la versión.')});}
+  subir(e:Event,categoria:string,asignar?:(url:string,id:number)=>void):void{const input=e.target as HTMLInputElement;const archivo=input.files?.[0];if(!archivo)return;this.procesando=true;this.cms.subirMultimedia(archivo,categoria).subscribe({next:r=>{this.procesando=false;this.multimedia.unshift(r.archivo);if(asignar)asignar(r.archivo.url,r.archivo.cms_multimedia_id);this.modificado();this.mensaje='Archivo agregado a la biblioteca.';input.value='';},error:err=>{this.procesando=false;this.fallar(err,'No se pudo subir el archivo.');}});}
+  subirSlide(e:Event,i:number):void{this.subir(e,'banners',url=>this.form.slides[i].imagen_url=url);} subirBanner(e:Event,campo:'banner_nosotros_url'|'banner_productos_url'|'banner_clientes_url'|'banner_contacto_url'):void{this.subir(e,'banners',url=>this.form[campo]=url);}
+  eliminarArchivo(a:CmsMultimedia):void{if(!confirm(`¿Retirar ${a.nombre_original} de la biblioteca?`))return;this.cms.eliminarMultimedia(a.cms_multimedia_id).subscribe({next:()=>this.multimedia=this.multimedia.filter(x=>x.cms_multimedia_id!==a.cms_multimedia_id),error:e=>this.fallar(e,'No se puede retirar el archivo.')});}
+  agregarSlide():void{this.form.slides.push({titulo:'Nueva promoción',resumen:'Describe el beneficio.',detalle:'',imagen_url:''});this.modificado();} quitarSlide(i:number):void{if(this.form.slides.length>1){this.form.slides.splice(i,1);this.modificado();}}
+  agregarTestimonio():void{this.form.testimonios.push({autor:'Cliente o negocio',texto:'Escribe aquí su experiencia.'});this.modificado();} quitarTestimonio(i:number):void{if(this.form.testimonios.length>1){this.form.testimonios.splice(i,1);this.modificado();}}
+  guardarOferta(o:CmsOferta):void{this.procesando=true;this.cms.guardarOferta(o).subscribe({next:()=>{this.procesando=false;this.nuevaOferta=this.ofertaVacia();this.mensaje='Oferta guardada.';this.cargarEstado();},error:e=>{this.procesando=false;this.fallar(e,'No se pudo guardar la oferta.');}});} editarOferta(o:CmsOferta):void{this.nuevaOferta={...o};window.scrollTo({top:0,behavior:'smooth'});} eliminarOferta(o:CmsOferta):void{if(!o.cms_oferta_id||!confirm('¿Eliminar esta oferta?'))return;this.cms.eliminarOferta(o.cms_oferta_id).subscribe({next:()=>this.ofertas=this.ofertas.filter(x=>x.cms_oferta_id!==o.cms_oferta_id),error:e=>this.fallar(e,'No se pudo eliminar la oferta.')});}
+  presentacion(p:CmsProducto):CmsProductoPublico{let x=this.productosPublicos.find(v=>+v.producto_id===+p.producto_id);if(!x){x={producto_id:p.producto_id,titulo_publico:p.nombre,descripcion:'',precio_referencia:null,cms_multimedia_id:null,visible:false,orden:this.productosPublicos.length};this.productosPublicos.push(x);}return x;} guardarProducto(p:CmsProducto):void{const x=this.presentacion(p);this.cms.guardarProductoPublico(p.producto_id,x).subscribe({next:()=>this.mensaje=`Presentación de ${p.nombre} guardada.`,error:e=>this.fallar(e,'No se pudo guardar el producto.')});}
+  guardarEmpresa():void{this.procesando=true;this.config.guardarConfiguracionServidor(this.empresa).subscribe({next:r=>{this.empresa=r;this.procesando=false;this.mensaje='Nombre comercial actualizado.';},error:e=>{this.procesando=false;this.fallar(e,'No se pudo actualizar la empresa.');}});} subirLogo(e:Event):void{const input=e.target as HTMLInputElement;const f=input.files?.[0];if(!f)return;this.procesando=true;this.config.subirLogo(f).subscribe({next:url=>{this.empresa={...this.empresa,logoUrl:url};this.procesando=false;this.mensaje='Logotipo actualizado.';},error:err=>{this.procesando=false;this.fallar(err,'No se pudo subir el logotipo.');}});}
+  imagen(id?:number|null):string{return this.multimedia.find(x=>x.cms_multimedia_id===+id!)?.url||'';} nombreProducto(id?:number|null):string{return this.productos.find(x=>+x.producto_id===+id!)?.nombre||'Oferta general';}
+  private ofertaVacia():CmsOferta{return{titulo:'',descripcion:'',producto_id:null,precio_normal:null,precio_promocional:null,cms_multimedia_id:null,inicia_en:null,finaliza_en:null,activa:true,orden:0};}
+  private cargarEstado():void{this.cms.obtenerCms().subscribe({next:e=>{this.estado=e;this.multimedia=e.multimedia;this.ofertas=e.ofertas;this.productos=e.productos;this.productosPublicos=e.productos_publicos;}});} private limpiarAvisos():void{this.mensaje='';this.error='';} private fallar(e:any,d:string):void{this.error=e?.error?.message||Object.values(e?.error?.errors||{})?.flat()?.[0]||d;}
 }

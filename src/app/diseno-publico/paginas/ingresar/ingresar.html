@@ -33,7 +33,7 @@
                   autocomplete="username"
                   formControlName="usuario"
                 />
-                <mat-icon matPrefix>person</mat-icon>
+                <app-icon matPrefix name="person"></app-icon>
                 <mat-error *ngIf="formulario.get('usuario')?.hasError('required')">
                   El usuario es obligatorio.
                 </mat-error>
@@ -55,10 +55,7 @@
                   (click)="togglePasswordVisibility()"
                   [attr.aria-label]="hidePassword ? 'Mostrar contrasena' : 'Ocultar contrasena'"
                 >
-                  <mat-icon
-                    >{{ hidePassword ? 'visibility' : 'visibility_off'
-                    }}</mat-icon
-                  >
+                  <app-icon [name]="hidePassword ? 'visibility' : 'visibility_off'"></app-icon>
                 </button>
                 <mat-error *ngIf="formulario.get('password')?.hasError('required')">
                   La contrasena es obligatoria.
@@ -102,7 +99,7 @@
                   (click)="seleccionarRol(rol)"
                   [disabled]="estaCargando"
                 >
-                  <span class="seleccion-rol__icono" [attr.data-role]="rol.role" aria-hidden="true"></span>
+                  <app-icon class="seleccion-rol__icono" [name]="rol.role"></app-icon>
                   <strong>{{ rol.nombre }}</strong>
                 </button>
               </div>
@@ -114,7 +111,7 @@
 
             <section class="segundo-factor" *ngIf="esperandoCodigoCorreo">
               <div class="segundo-factor__encabezado">
-                <mat-icon>mark_email_read</mat-icon>
+                <app-icon name="mark_email_read"></app-icon>
                 <div>
                   <h3>Revisa tu correo</h3>
                   <p>Enviamos un codigo de 6 digitos a <strong>{{ correoEnmascarado }}</strong>. Vence en 10 minutos.</p>
@@ -132,7 +129,7 @@
                   maxlength="6"
                   (keyup.enter)="verificarCodigoCorreo()"
                 />
-                <mat-icon matPrefix>password</mat-icon>
+                <app-icon matPrefix name="password"></app-icon>
               </mat-form-field>
 
               <label class="segundo-factor__confiar">

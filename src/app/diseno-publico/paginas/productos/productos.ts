@@ -1,3 +1,4 @@
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule],
+  imports: [IconoLucideComponent, CommonModule, MatButtonModule, MatIconModule],
   templateUrl: './productos.html',
   styleUrl: './productos.css'
 })
@@ -47,6 +48,11 @@ export class Productos {
   ];
 
   constructor(servicio: PaginaPublicaServicio) { this.contenido = servicio.contenido; }
+  get catalogo() {
+    const publicados = this.contenido().productos_catalogo || [];
+    if (publicados.length) return publicados.map(p => ({ nombre: p.titulo_publico || p.nombre || 'Producto', descripcion: p.descripcion || '', precio: p.precio_referencia ? `S/ ${p.precio_referencia}` : 'Consultar precio', imagen_url: p.imagen_url || 'assets/images/productos/pollo-gallina.svg' }));
+    return [];
+  }
   pedir(nombre: string): void { window.open(`https://wa.me/${this.contenido().whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Hola, deseo consultar por '+nombre)}`,'_blank'); }
   usarImagenFallback(evento: Event, tipo: 'banner' | 'producto'): void {
     const imagen = evento.target as HTMLImageElement;

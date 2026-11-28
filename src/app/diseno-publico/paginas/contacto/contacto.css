@@ -4,12 +4,11 @@
 
 .contacto__formulario {
   background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 111, 0, 0.1);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(23, 38, 31, 0.14);
 }
 
-.contacto__datos mat-icon {
+.contacto__datos app-icon {
   color: #ff6f00;
   font-size: 1.25rem;
 }

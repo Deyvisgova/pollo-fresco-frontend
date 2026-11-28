@@ -42,7 +42,7 @@
   min-height: 110px;
   border: 1px solid #cbd5f5;
   border-radius: 16px;
-  background: #f8fafc;
+  background: transparent;
   color: #0f2f68;
   display: grid;
   place-items: center;
@@ -52,16 +52,16 @@
 }
 
 .seleccion-rol__opcion:hover {
-  border-color: #1d4ed8;
-  background: #dbeafe;
+  border-color: #0c3b2a;
+  background: transparent;
 }
 
 .seleccion-rol__icono {
   width: 42px;
   height: 42px;
   border-radius: 14px;
-  background: #1d4ed8;
-  color: #ffffff;
+  background: transparent;
+  color: #0c3b2a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -74,6 +74,11 @@
   background: currentColor;
   mask: var(--icon-mask) center / contain no-repeat;
   -webkit-mask: var(--icon-mask) center / contain no-repeat;
+}
+
+.seleccion-rol__icono::before {
+  content: none;
+  display: none;
 }
 
 .seleccion-rol__icono[data-role='admin'] {
@@ -109,7 +114,7 @@
   align-items: start;
 }
 
-.segundo-factor__encabezado mat-icon {
+.segundo-factor__encabezado app-icon {
   width: 42px;
   height: 42px;
   display: grid;
