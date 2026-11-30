@@ -11,6 +11,7 @@ import {
   AfterViewChecked,
   Component,
   ElementRef,
+  HostListener,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -22,6 +23,7 @@ import { Subscription } from 'rxjs';
 import type * as Leaflet from 'leaflet';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
 
 interface PedidoCliente {
   cliente_id: number;
@@ -174,7 +176,7 @@ interface EstadoVentaDiariaPedidoApi {
 @Component({
   selector: 'app-privado-pedidos',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective, FechaCalendarioComponent],
   templateUrl: './pedidos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pedidos.css', './pedidos-cliente-modal.css'],
@@ -624,6 +626,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   buscarClientes(): void {
+    this.productosFiltrados = [];
+    document.dispatchEvent(new CustomEvent('select-bonito-cerrar'));
     const termino = this.terminoCliente.trim();
 
     if (this.busquedaClienteTimer !== null) {
@@ -801,6 +805,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   actualizarBusquedaProductos(): void {
+    this.cerrarSugerenciasClientes();
+    document.dispatchEvent(new CustomEvent('select-bonito-cerrar'));
     const termino = this.productoSeleccionado.trim().toLowerCase();
     if (!termino) {
       this.productosFiltrados = [];
@@ -810,6 +816,34 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.productosFiltrados = this.productosDisponibles
       .map((producto) => producto.nombre)
       .filter((nombre) => nombre.toLowerCase().includes(termino));
+  }
+
+  activarBusquedaCliente(): void {
+    this.productosFiltrados = [];
+    document.dispatchEvent(new CustomEvent('select-bonito-cerrar'));
+  }
+
+  activarBusquedaProducto(): void {
+    this.cerrarSugerenciasClientes();
+    document.dispatchEvent(new CustomEvent('select-bonito-cerrar'));
+  }
+
+  @HostListener('document:select-bonito-abierto')
+  cerrarBusquedasAlAbrirSelect(): void {
+    this.productosFiltrados = [];
+    this.cerrarSugerenciasClientes();
+  }
+
+  private cerrarSugerenciasClientes(): void {
+    this.busquedaClienteId++;
+    if (this.busquedaClienteTimer !== null) {
+      clearTimeout(this.busquedaClienteTimer);
+      this.busquedaClienteTimer = null;
+    }
+    this.busquedaClienteSuscripcion?.unsubscribe();
+    this.busquedaClienteSuscripcion = null;
+    this.buscandoClientes = false;
+    this.clientesSugeridos = [];
   }
 
   seleccionarProductoDesdeBuscador(): void {

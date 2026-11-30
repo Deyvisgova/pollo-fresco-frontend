@@ -5,8 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
 type FondoCodigo = 'POLLO_GALLINA' | 'CONGELADOS_HUEVOS';
+type VistaGastos = 'resumen' | 'gasto' | 'capital' | 'venta' | 'categorias' | 'trazabilidad' | 'cierre';
 
 interface FondoResumen {
   codigo: FondoCodigo;
@@ -83,7 +86,7 @@ interface ResumenGastosApi {
 @Component({
   selector: 'app-privado-gastos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, FechaCalendarioComponent, IconoLucideComponent],
   templateUrl: './gastos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './gastos.css'
@@ -95,7 +98,7 @@ export class PrivadoGastos implements OnInit {
   auditoria: AuditoriaGasto[] = [];
   cierresMensuales: CierreMensual[] = [];
   fondoActivo: FondoCodigo = 'POLLO_GALLINA';
-  vistaActiva: 'resumen' | 'gasto' | 'capital' | 'venta' | 'categorias' | 'trazabilidad' | 'cierre' = 'resumen';
+  vistaActiva: VistaGastos = 'resumen';
 
   fechaDesde = this.inicioMesActual();
   fechaHasta = this.finMesActual();
@@ -104,8 +107,11 @@ export class PrivadoGastos implements OnInit {
   guardandoCapital = false;
   guardandoVenta = false;
   cerrandoMes = false;
+  anulandoMovimiento = false;
   mensajeError = '';
   mensajeOk = '';
+  movimientoParaAnular: MovimientoGasto | null = null;
+  motivoAnulacion = '';
 
   gastoForm = {
     fondo: 'POLLO_GALLINA' as FondoCodigo,
@@ -181,7 +187,7 @@ export class PrivadoGastos implements OnInit {
     this.capitalForm.fondo = fondo;
   }
 
-  cambiarVista(vista: 'resumen' | 'gasto' | 'capital' | 'venta' | 'categorias' | 'trazabilidad' | 'cierre'): void {
+  cambiarVista(vista: VistaGastos): void {
     this.vistaActiva = vista;
     this.mensajeError = '';
     this.mensajeOk = '';
@@ -240,13 +246,18 @@ export class PrivadoGastos implements OnInit {
       return;
     }
 
+    if (this.gastoForm.categoriaId === -1 && !this.gastoForm.categoriaNombre.trim()) {
+      this.mensajeError = 'Escribe el nombre de la nueva categoría.';
+      return;
+    }
+
     this.guardandoGasto = true;
     this.http.post(
       '/api/gastos',
       {
         fondo: this.gastoForm.fondo,
-        categoria_id: this.gastoForm.categoriaId,
-        categoria_nombre: this.gastoForm.categoriaNombre.trim() || null,
+        categoria_id: Number(this.gastoForm.categoriaId) > 0 ? this.gastoForm.categoriaId : null,
+        categoria_nombre: this.gastoForm.categoriaId === -1 ? this.gastoForm.categoriaNombre.trim() : null,
         fecha: this.gastoForm.fecha,
         descripcion: this.gastoForm.descripcion.trim(),
         monto: Number(this.gastoForm.monto),
@@ -350,25 +361,47 @@ export class PrivadoGastos implements OnInit {
     });
   }
 
-  anularGasto(movimiento: MovimientoGasto): void {
+  abrirAnulacion(movimiento: MovimientoGasto): void {
     if (movimiento.tipo === 'COMPRA') {
       this.mensajeError = 'Las compras se corrigen desde su modulo de origen.';
       return;
     }
 
-    const etiqueta = movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto';
-    const motivo = window.prompt(`Motivo para anular el ${etiqueta} "${movimiento.titulo}"`);
-    if (!motivo?.trim()) {
+    this.movimientoParaAnular = movimiento;
+    this.motivoAnulacion = '';
+  }
+
+  cerrarAnulacion(): void {
+    if (this.anulandoMovimiento) return;
+    this.movimientoParaAnular = null;
+    this.motivoAnulacion = '';
+  }
+
+  confirmarAnulacion(): void {
+    const movimiento = this.movimientoParaAnular;
+    const motivo = this.motivoAnulacion.trim();
+    if (!movimiento || !motivo) {
+      this.mensajeError = 'Escribe el motivo de la anulación.';
       return;
     }
+
+    const etiqueta = movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto';
 
     const url = movimiento.tipo === 'CAPITAL'
       ? `/api/gastos/capital/${movimiento.id}/anular`
       : `/api/gastos/${movimiento.id}/anular`;
 
-    this.http.patch(url, { motivo: motivo.trim() }, { headers: this.obtenerHeaders() }).subscribe({
-      next: () => this.cargarResumen(),
+    this.anulandoMovimiento = true;
+    this.http.patch(url, { motivo }, { headers: this.obtenerHeaders() }).subscribe({
+      next: () => {
+        this.anulandoMovimiento = false;
+        this.movimientoParaAnular = null;
+        this.motivoAnulacion = '';
+        this.mensajeOk = `${etiqueta === 'capital' ? 'Capital' : 'Gasto'} anulado correctamente.`;
+        this.cargarResumen();
+      },
       error: (error) => {
+        this.anulandoMovimiento = false;
         this.mensajeError = error?.error?.message || `No se pudo anular el ${etiqueta}.`;
       }
     });
@@ -400,6 +433,18 @@ export class PrivadoGastos implements OnInit {
 
   signoMovimiento(movimiento: MovimientoGasto): string {
     return movimiento.tipo === 'CAPITAL' ? '+' : '-';
+  }
+
+  iconoMovimiento(movimiento: MovimientoGasto): string {
+    if (movimiento.tipo === 'CAPITAL') return 'circle-plus';
+    if (movimiento.tipo === 'COMPRA') return 'shopping-basket';
+    return 'receipt-text';
+  }
+
+  etiquetaMovimiento(movimiento: MovimientoGasto): string {
+    if (movimiento.tipo === 'CAPITAL') return 'Capital';
+    if (movimiento.tipo === 'COMPRA') return 'Compra';
+    return 'Gasto';
   }
 
   claseMovimiento(movimiento: MovimientoGasto): string {
@@ -464,9 +509,14 @@ export class PrivadoGastos implements OnInit {
   }
 
   private fechaHoy(): string {
-    const ahora = new Date();
-    const offset = ahora.getTimezoneOffset() * 60000;
-    return new Date(ahora.getTime() - offset).toISOString().slice(0, 10);
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Lima',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((parte) => parte.type === tipo)?.value ?? '';
+    return `${valor('year')}-${valor('month')}-${valor('day')}`;
   }
 
   private inicioMesActual(): string {
@@ -475,10 +525,10 @@ export class PrivadoGastos implements OnInit {
   }
 
   private finMesActual(): string {
-    const ahora = new Date();
-    const fin = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0);
-    const offset = fin.getTimezoneOffset() * 60000;
-    return new Date(fin.getTime() - offset).toISOString().slice(0, 10);
+    const hoy = this.fechaHoy();
+    const [anio, mes] = hoy.split('-').map(Number);
+    const fin = new Date(anio, mes, 0, 12);
+    return `${anio}-${String(mes).padStart(2, '0')}-${String(fin.getDate()).padStart(2, '0')}`;
   }
 
   private periodoActual(): string {

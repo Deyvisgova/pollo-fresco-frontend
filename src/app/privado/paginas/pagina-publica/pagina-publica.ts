@@ -2,12 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
 import { ConfiguracionEmpresa, ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-empresa.servicio';
 import { CmsEstado, CmsMultimedia, CmsOferta, CmsProducto, CmsProductoPublico, PaginaPublicaContenido, PaginaPublicaServicio, PAGINA_PUBLICA_BASE } from '../../../servicios/pagina-publica.servicio';
 
 type Seccion = 'resumen'|'inicio'|'nosotros'|'productos'|'ofertas'|'clientes'|'contacto'|'multimedia'|'configuracion';
 
-@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, IconoLucideComponent], templateUrl: './pagina-publica.html', changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, IconoLucideComponent, FechaCalendarioComponent], templateUrl: './pagina-publica.html', changeDetection: ChangeDetectionStrategy.Eager,
  styleUrls: ['./pagina-publica.css'] })
 export class PaginaPublicaAdmin {
   form: PaginaPublicaContenido = structuredClone(PAGINA_PUBLICA_BASE);

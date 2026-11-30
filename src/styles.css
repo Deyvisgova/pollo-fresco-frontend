@@ -660,6 +660,8 @@ display: none;
 padding: 5px;
 overflow-x: hidden;
 overflow-y: auto;
+overscroll-behavior: contain;
+touch-action: pan-y;
 border: 1px solid #c8d5e8;
 border-radius: 8px;
 background: #ffffff;

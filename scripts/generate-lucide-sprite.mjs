@@ -15,6 +15,17 @@ const names = [
   'house', 'shopping-basket', 'tags', 'message-square-quote', 'images',
   'save', 'send', 'upload', 'history',
   'user-plus', 'id-card', 'scan-search', 'pencil', 'rotate-ccw',
+  // Vistas financieras, reportes y mantenimiento.
+  'badge-dollar-sign', 'calendar-check', 'calendar-clock', 'calendar-range',
+  'circle-dollar-sign', 'circle-plus', 'circle-x', 'cloud', 'cloud-check',
+  'database-zap', 'download', 'factory', 'hand-coins', 'inbox', 'info',
+  'landmark', 'lightbulb', 'link', 'list-ordered', 'package-check',
+  'package-search', 'plus', 'receipt-text', 'refresh-cw', 'rows-3', 'scale',
+  'shield-alert', 'tag', 'trending-up', 'triangle-alert', 'user-round-minus',
+  'wallet-cards',
+  // Iconos usados por flujos existentes que también deben preservarse.
+  'ban', 'cloud-upload', 'file-check-2', 'file-code-2', 'file-down',
+  'file-minus-2', 'file-plus-2', 'printer',
 ];
 
 const iconDir = path.resolve('node_modules/lucide-static/icons');

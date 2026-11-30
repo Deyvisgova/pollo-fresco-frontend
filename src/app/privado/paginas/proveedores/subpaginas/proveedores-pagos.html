@@ -14,12 +14,12 @@
 
     <label class="campo-busqueda">
       <span>Fecha desde</span>
-      <input [(ngModel)]="filtroFechaDesde" (ngModelChange)="cargarPagos()" type="date" />
+      <app-fecha-calendario [(ngModel)]="filtroFechaDesde" (ngModelChange)="cargarPagos()"></app-fecha-calendario>
     </label>
 
     <label class="campo-busqueda">
       <span>Fecha hasta</span>
-      <input [(ngModel)]="filtroFechaHasta" (ngModelChange)="cargarPagos()" type="date" />
+      <app-fecha-calendario [(ngModel)]="filtroFechaHasta" (ngModelChange)="cargarPagos()"></app-fecha-calendario>
     </label>
 
     <label class="campo-busqueda">

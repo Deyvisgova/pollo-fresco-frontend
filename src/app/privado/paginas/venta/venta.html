@@ -113,27 +113,7 @@
                   </div>
                   <div class="campo">
                     <label>Fecha</label>
-                    <div class="fecha-personalizada">
-                      <button type="button" class="fecha-personalizada__trigger" (click)="calendarioAbierto = !calendarioAbierto">
-                        <span>{{ fechaEmision | date:'dd/MM/yyyy' }}</span>
-                        <app-icon name="calendar-days"></app-icon>
-                      </button>
-                      @if (calendarioAbierto) {
-                        <div class="calendario-popover">
-                          <div class="calendario-popover__cabecera">
-                            <button type="button" aria-label="Mes anterior" (click)="cambiarMesCalendario(-1)">‹</button>
-                            <strong>{{ calendarioTitulo }}</strong>
-                            <button type="button" aria-label="Mes siguiente" (click)="cambiarMesCalendario(1)">›</button>
-                          </div>
-                          <div class="calendario-popover__semana"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-                          <div class="calendario-popover__dias">
-                            @for (dia of diasCalendario; track dia.fecha) {
-                              <button type="button" [class.otro-mes]="!dia.mesActual" [class.seleccionado]="dia.fecha === fechaEmision" (click)="seleccionarFechaEmision(dia.fecha)">{{ dia.numero }}</button>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
+                    <app-fecha-calendario [(ngModel)]="fechaEmision"></app-fecha-calendario>
                   </div>
                 </div>
                 <div class="comprobante-automatico" aria-label="Datos automáticos del comprobante">

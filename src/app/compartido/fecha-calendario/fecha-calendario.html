@@ -1,0 +1,41 @@
+<div class="fecha-calendario">
+  <button
+    type="button"
+    class="fecha-calendario__trigger"
+    [class.fecha-calendario__trigger--vacio]="!valor"
+    [disabled]="estaDeshabilitado"
+    [attr.aria-expanded]="abierto"
+    aria-haspopup="dialog"
+    (click)="alternar()"
+  >
+    <span>{{ fechaMostrada }}</span>
+    <span class="fecha-calendario__icono" aria-hidden="true"><app-icon name="calendar-days"></app-icon></span>
+  </button>
+
+  @if (abierto) {
+    <div class="calendario-popover" role="dialog" aria-label="Seleccionar fecha">
+      <div class="calendario-popover__cabecera">
+        <button type="button" aria-label="Mes anterior" (click)="cambiarMes(-1)">‹</button>
+        <strong>{{ calendarioTitulo }}</strong>
+        <button type="button" aria-label="Mes siguiente" (click)="cambiarMes(1)">›</button>
+      </div>
+      <div class="calendario-popover__semana" aria-hidden="true">
+        <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="calendario-popover__dias">
+        @for (dia of diasCalendario; track dia.fecha) {
+          <button
+            type="button"
+            [class.otro-mes]="!dia.mesActual"
+            [class.hoy]="esHoy(dia.fecha)"
+            [class.seleccionado]="dia.fecha === valor"
+            [disabled]="fechaFueraDeRango(dia.fecha)"
+            [attr.aria-label]="dia.fecha"
+            [attr.aria-pressed]="dia.fecha === valor"
+            (click)="seleccionar(dia.fecha)"
+          >{{ dia.numero }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>

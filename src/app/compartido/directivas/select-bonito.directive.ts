@@ -17,7 +17,17 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
 
   private readonly alCambiar = () => this.sincronizar();
   private readonly alRedimensionar = () => this.abierto && this.posicionarMenu();
-  private readonly alDesplazar = () => this.cerrar();
+  private readonly alDesplazar = (event: Event) => {
+    const objetivo = event.target as Node | null;
+    // El menu vive directamente en document.body. Su propio scroll tambien
+    // llega al listener global en fase de captura y no debe cerrar la lista.
+    if (objetivo && (objetivo === this.menu || this.menu?.contains(objetivo))) return;
+    this.cerrar();
+  };
+  private readonly alAbrirOtroSelect = (event: Event) => {
+    if ((event as CustomEvent).detail !== this) this.cerrar();
+  };
+  private readonly alSolicitarCierre = () => this.cerrar();
   private readonly alPulsarDocumento = (event: MouseEvent) => {
     const objetivo = event.target as Node | null;
     if (objetivo && !this.wrapper?.contains(objetivo) && !this.menu?.contains(objetivo)) {
@@ -60,6 +70,8 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
     window.removeEventListener('resize', this.alRedimensionar);
     window.removeEventListener('scroll', this.alDesplazar, true);
     document.removeEventListener('mousedown', this.alPulsarDocumento);
+    document.removeEventListener('select-bonito-abierto', this.alAbrirOtroSelect);
+    document.removeEventListener('select-bonito-cerrar', this.alSolicitarCierre);
     this.observer?.disconnect();
     this.menu?.remove();
   }
@@ -92,6 +104,8 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
     window.addEventListener('resize', this.alRedimensionar);
     window.addEventListener('scroll', this.alDesplazar, true);
     document.addEventListener('mousedown', this.alPulsarDocumento);
+    document.addEventListener('select-bonito-abierto', this.alAbrirOtroSelect);
+    document.addEventListener('select-bonito-cerrar', this.alSolicitarCierre);
 
     this.observer = new MutationObserver(() => this.sincronizar());
     this.observer.observe(this.select, {
@@ -123,6 +137,7 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
 
   private abrir(): void {
     if (!this.trigger) return;
+    document.dispatchEvent(new CustomEvent('select-bonito-abierto', { detail: this }));
     this.construirOpciones();
     this.posicionarMenu();
     this.menu?.classList.add('select-bonito__menu--abierto');

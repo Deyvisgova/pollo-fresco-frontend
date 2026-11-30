@@ -1,183 +1,118 @@
-<section class="mantenimiento">
-  <header class="mantenimiento__encabezado">
-    <div>
-      <p class="mantenimiento__eyebrow">Seguridad de datos</p>
-      <h1>Mantenimiento</h1>
-      <p>Respalda y recupera la informacion del negocio sin exponer la base de datos.</p>
+<section class="mantenimiento-page" aria-label="Centro de mantenimiento y seguridad de datos">
+  <header class="mantenimiento-hero">
+    <div class="mantenimiento-hero__identidad">
+      <span class="mantenimiento-hero__icono"><app-icon name="shield-check"></app-icon></span>
+      <div><span class="eyebrow">Administración protegida</span><h1>Mantenimiento</h1><p>Respaldos, recuperación y seguridad del sistema en un solo lugar.</p></div>
     </div>
-    <button class="boton boton--primario" type="button" (click)="crearRespaldo()" [disabled]="creando || procesando">
-      <app-icon class="icono" name="database-backup"></app-icon>
-      {{ creando ? 'Creando respaldo...' : 'Crear respaldo ahora' }}
-    </button>
+    <button class="boton boton--suave" type="button" (click)="cargar()" [disabled]="cargando"><app-icon name="refresh-cw" [class.icono-girando]="cargando"></app-icon>{{ cargando ? 'Actualizando…' : 'Actualizar estado' }}</button>
   </header>
 
-  @if (mensaje) {
-    <p class="aviso aviso--exito" role="status">{{ mensaje }}</p>
-  }
-  @if (error) {
-    <p class="aviso aviso--error" role="alert">{{ error }}</p>
-  }
+  @if (mensaje) {<div class="aviso aviso--exito" role="status"><app-icon name="circle-check"></app-icon><span>{{ mensaje }}</span><button type="button" aria-label="Cerrar mensaje" (click)="mensaje = ''"><app-icon name="x"></app-icon></button></div>}
+  @if (error) {<div class="aviso aviso--error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ error }}</span><button type="button" aria-label="Cerrar mensaje" (click)="error = ''"><app-icon name="x"></app-icon></button></div>}
 
-  <section class="resumen" aria-label="Programacion de respaldos">
-    <article>
-      <app-icon class="icono" name="shield-check"></app-icon>
-      <div><strong>Archivos cifrados</strong><small>Solo este sistema puede restaurarlos.</small></div>
-    </article>
-    <article>
-      <app-icon class="icono" name="clock"></app-icon>
-      <div><strong>Respaldo diario</strong><small>{{ programacion['diario'] || '02:00' }}</small></div>
-    </article>
-    <article>
-      <app-icon class="icono" name="calendar-days"></app-icon>
-      <div><strong>Copias de mayor plazo</strong><small>{{ programacion['semanal'] }} / {{ programacion['mensual'] }}</small></div>
-    </article>
+  <section class="estado-general" aria-label="Estado del mantenimiento">
+    <article><span class="estado-general__icono"><app-icon name="database-backup"></app-icon></span><div><small>Respaldos disponibles</small><strong>{{ respaldos.length }}</strong><span>{{ respaldosVerificados }} verificados</span></div></article>
+    <article><span class="estado-general__icono estado-general__icono--azul"><app-icon name="clock"></app-icon></span><div><small>Respaldo diario</small><strong>{{ programacion['diario'] || '02:00' }}</strong><span>Programación automática</span></div></article>
+    <article><span class="estado-general__icono" [class.estado-general__icono--error]="!googleDrive.conectado"><app-icon name="cloud"></app-icon></span><div><small>Google Drive</small><strong>{{ googleDrive.conectado ? 'Conectado' : 'Sin conectar' }}</strong><span>{{ googleDrive.conectado ? 'Copia externa activa' : 'Requiere atención' }}</span></div></article>
+    <article><span class="estado-general__icono estado-general__icono--ambar"><app-icon name="calendar-check"></app-icon></span><div><small>Último respaldo</small><strong>{{ ultimoRespaldo ? formatearFecha(ultimoRespaldo.creado_en) : 'Pendiente' }}</strong><span>{{ ultimoRespaldo ? formatearTamano(ultimoRespaldo.tamano_bytes) : 'Aún no disponible' }}</span></div></article>
   </section>
 
-  <section class="drive-card" aria-labelledby="google-drive-titulo">
-    <div class="drive-card__marca" aria-hidden="true">G</div>
-    <div class="drive-card__contenido">
-      <div class="drive-card__cabecera">
-        <div>
-          <p class="drive-card__eyebrow">Copia externa</p>
-          <h2 id="google-drive-titulo">Google Drive</h2>
-          <p>Guarda una copia adicional de los respaldos fuera del servidor.</p>
-        </div>
-        <span class="drive-estado" [class.drive-estado--conectado]="googleDrive.conectado">
-          {{ googleDrive.conectado ? 'Conectado' : 'Pendiente de configuracion' }}
-        </span>
-      </div>
-
-      <div class="drive-card__datos">
-        <div><span>Carpeta</span><strong>{{ googleDrive.carpeta_nombre || 'Respaldos Pollo Fresco' }}</strong></div>
-        <div><span>Ultimo respaldo subido</span><strong>{{ googleDrive.ultima_sincronizacion ? formatearFecha(googleDrive.ultima_sincronizacion) : 'Aun no realizado' }}</strong>@if (googleDrive.ultimo_archivo) {
-        <small>{{ googleDrive.ultimo_archivo }}</small>
-      }</div>
-      <div><span>Proteccion</span><strong>Respaldos cifrados</strong></div>
-    </div>
-
-    <div class="drive-card__pie">
-      <p [class.drive-error]="googleDrive.ultimo_error">{{ googleDrive.ultimo_error || googleDrive.mensaje }}</p>
-      <div>
-        <button class="boton boton--suave" type="button" (click)="probarGoogleDrive()" [disabled]="!googleDrive.conectado || probandoDrive">
-          {{ probandoDrive ? 'Probando...' : 'Probar conexion' }}
-        </button>
-        <button class="boton boton--drive" type="button" (click)="conectarGoogleDrive()" [disabled]="!googleDrive.configurado || conectandoDrive">
-          {{ conectandoDrive ? 'Conectando...' : (googleDrive.conectado ? 'Volver a conectar' : 'Conectar Google Drive') }}
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="bloque">
-  <div class="bloque__titulo">
-    <div>
-      <h2>Respaldos disponibles</h2>
-      <p>Descarga una copia externa o restaura una version anterior.</p>
-    </div>
-    <span class="contador">{{ respaldos.length }}</span>
-  </div>
+  <nav class="mantenimiento-nav" aria-label="Secciones de mantenimiento">
+    <button type="button" [class.activo]="vistaActiva === 'resumen'" (click)="cambiarVista('resumen')"><app-icon name="layout-dashboard"></app-icon><span><strong>Resumen</strong><small>Estado y acciones rápidas</small></span></button>
+    <button type="button" [class.activo]="vistaActiva === 'respaldos'" (click)="cambiarVista('respaldos')"><app-icon name="database"></app-icon><span><strong>Respaldos</strong><small>Descargar o recuperar</small></span><b>{{ respaldos.length }}</b></button>
+    <button type="button" [class.activo]="vistaActiva === 'drive'" (click)="cambiarVista('drive')"><app-icon name="cloud"></app-icon><span><strong>Google Drive</strong><small>Copia externa</small></span><i [class.conectado]="googleDrive.conectado"></i></button>
+    <button type="button" [class.activo]="vistaActiva === 'actividad'" (click)="cambiarVista('actividad')"><app-icon name="history"></app-icon><span><strong>Actividad</strong><small>Historial de acciones</small></span></button>
+    <button type="button" [class.activo]="vistaActiva === 'avanzado'" (click)="cambiarVista('avanzado')"><app-icon name="triangle-alert"></app-icon><span><strong>Avanzado</strong><small>Acciones delicadas</small></span></button>
+  </nav>
 
   @if (cargando) {
-    <div class="estado-vacio">Cargando respaldos...</div>
-  }
-  @if (!cargando && !respaldos.length) {
-    <div class="estado-vacio">Aun no hay respaldos disponibles.</div>
-  }
-
-  @if (!cargando && respaldos.length) {
-    <div class="respaldos">
-      @for (respaldo of respaldos; track respaldo) {
-        <article class="respaldo">
-          <div class="respaldo__icono"><app-icon class="icono" name="database"></app-icon></div>
-          <div class="respaldo__datos">
-            <strong>{{ etiquetaTipo(respaldo.tipo) }}</strong>
-            <span>{{ formatearFecha(respaldo.creado_en) }}</span>
-            <small>{{ formatearTamano(respaldo.tamano_bytes) }} · Verificado</small>
+    <div class="cargando-panel"><span></span><strong>Revisando el estado del sistema…</strong></div>
+  } @else {
+    @if (vistaActiva === 'resumen') {
+      <section class="panel panel--resumen">
+        <header class="panel__cabecera"><div><span class="panel__icono"><app-icon name="layout-dashboard"></app-icon></span><div><span class="eyebrow">Vista rápida</span><h2>Protección de la información</h2><p>Las tareas más importantes, explicadas paso a paso.</p></div></div></header>
+        <div class="resumen-layout">
+          <article class="proteccion-card">
+            <div class="proteccion-card__estado"><span><app-icon name="shield-check"></app-icon></span><div><small>Estado general</small><strong>{{ respaldos.length && googleDrive.conectado ? 'Protección completa' : (respaldos.length ? 'Protección local activa' : 'Necesita un respaldo') }}</strong></div></div>
+            <p>{{ respaldos.length ? 'El sistema cuenta con copias locales disponibles para recuperación.' : 'Crea una primera copia para proteger la información del negocio.' }}</p>
+            <button class="boton boton--primario boton--ancho" type="button" (click)="crearRespaldo()" [disabled]="creando || procesando"><app-icon name="database-backup"></app-icon>{{ creando ? 'Creando respaldo…' : 'Crear respaldo ahora' }}</button>
+          </article>
+          <div class="pasos-seguridad">
+            <h3>¿Qué puedes hacer aquí?</h3>
+            <button type="button" (click)="cambiarVista('respaldos')"><span><app-icon name="download"></app-icon></span><div><strong>Guardar una copia fuera del sistema</strong><small>Descarga un respaldo en tu computadora.</small></div><app-icon name="chevron-right"></app-icon></button>
+            <button type="button" (click)="cambiarVista('drive')"><span><app-icon name="cloud-upload"></app-icon></span><div><strong>Proteger copias en Google Drive</strong><small>{{ googleDrive.conectado ? 'La conexión está activa y puede verificarse.' : 'Conecta Drive para tener una copia externa.' }}</small></div><app-icon name="chevron-right"></app-icon></button>
+            <button type="button" (click)="cambiarVista('actividad')"><span><app-icon name="history"></app-icon></span><div><strong>Revisar quién realizó cambios</strong><small>Consulta el historial de mantenimiento.</small></div><app-icon name="chevron-right"></app-icon></button>
           </div>
-          <div class="respaldo__acciones">
-            <button class="boton boton--suave" type="button" (click)="descargar(respaldo)" [disabled]="descargando === respaldo.archivo">
-              {{ descargando === respaldo.archivo ? 'Descargando...' : 'Descargar' }}
-            </button>
-            <button class="boton boton--advertencia" type="button" (click)="abrirRestauracion(respaldo)">Restaurar</button>
+        </div>
+        <div class="programacion-card"><div><span><app-icon name="calendar-clock"></app-icon></span><div><strong>Copias automáticas programadas</strong><small>El servidor crea copias sin intervención manual.</small></div></div><div><span>Diaria <b>{{ programacion['diario'] || '02:00' }}</b></span><span>Semanal <b>{{ programacion['semanal'] || 'Configurada' }}</b></span><span>Mensual <b>{{ programacion['mensual'] || 'Configurada' }}</b></span></div></div>
+      </section>
+    }
+
+    @if (vistaActiva === 'respaldos') {
+      <section class="panel">
+        <header class="panel__cabecera"><div><span class="panel__icono"><app-icon name="database"></app-icon></span><div><span class="eyebrow">Copias locales</span><h2>Respaldos disponibles</h2><p>Descarga una copia o recupera una versión anterior.</p></div></div><button class="boton boton--primario" type="button" (click)="crearRespaldo()" [disabled]="creando || procesando"><app-icon name="database-backup"></app-icon>{{ creando ? 'Creando…' : 'Crear respaldo' }}</button></header>
+        @if (respaldos.length) {
+          <div class="respaldos-lista">
+            @for (respaldo of respaldos; track respaldo.archivo) {
+              <article class="respaldo-card">
+                <span class="respaldo-card__icono"><app-icon name="database"></app-icon></span>
+                <div class="respaldo-card__datos"><div><strong>{{ etiquetaTipo(respaldo.tipo) }}</strong><span class="verificado"><app-icon name="badge-check"></app-icon>Verificado</span></div><span>{{ formatearFecha(respaldo.creado_en) }}</span><small>{{ respaldo.archivo }}</small></div>
+                <div class="respaldo-card__tamano"><small>Tamaño</small><strong>{{ formatearTamano(respaldo.tamano_bytes) }}</strong></div>
+                <div class="respaldo-card__acciones"><button class="boton boton--suave" type="button" (click)="descargar(respaldo)" [disabled]="descargando === respaldo.archivo"><app-icon name="download"></app-icon>{{ descargando === respaldo.archivo ? 'Descargando…' : 'Descargar' }}</button><button class="boton boton--advertencia" type="button" (click)="abrirRestauracion(respaldo)"><app-icon name="rotate-ccw"></app-icon>Restaurar</button></div>
+              </article>
+            }
           </div>
-        </article>
-      }
-    </div>
+        } @else {<div class="estado-vacio"><span><app-icon name="database-zap"></app-icon></span><strong>Aún no hay respaldos</strong><p>Crea la primera copia para proteger la información.</p><button class="boton boton--primario" type="button" (click)="crearRespaldo()"><app-icon name="database-backup"></app-icon>Crear primer respaldo</button></div>}
+      </section>
+    }
+
+    @if (vistaActiva === 'drive') {
+      <section class="panel">
+        <header class="panel__cabecera"><div><span class="panel__icono panel__icono--drive"><app-icon name="cloud"></app-icon></span><div><span class="eyebrow">Copia externa</span><h2>Google Drive</h2><p>Guarda otra copia fuera del servidor principal.</p></div></div><span class="estado-conexion" [class.estado-conexion--ok]="googleDrive.conectado"><i></i>{{ googleDrive.conectado ? 'Conectado' : 'Sin conectar' }}</span></header>
+        <div class="drive-layout">
+          <article class="drive-info">
+            <span class="drive-info__marca">G</span>
+            <div><small>Carpeta de destino</small><strong>{{ googleDrive.carpeta_nombre || 'Respaldos Pollo Fresco' }}</strong></div>
+            <div><small>Última sincronización</small><strong>{{ googleDrive.ultima_sincronizacion ? formatearFecha(googleDrive.ultima_sincronizacion) : 'Aún no realizada' }}</strong>@if (googleDrive.ultimo_archivo) {<span>{{ googleDrive.ultimo_archivo }}</span>}</div>
+            <div><small>Protección</small><strong>Archivos cifrados</strong></div>
+          </article>
+          <article class="drive-estado-card" [class.drive-estado-card--error]="googleDrive.ultimo_error">
+            <app-icon [name]="googleDrive.ultimo_error ? 'circle-alert' : (googleDrive.conectado ? 'circle-check' : 'info')"></app-icon>
+            <div><strong>{{ googleDrive.ultimo_error ? 'La última prueba falló' : (googleDrive.conectado ? 'Conexión disponible' : 'Conexión pendiente') }}</strong><p>{{ googleDrive.ultimo_error || googleDrive.mensaje }}</p></div>
+          </article>
+        </div>
+        <footer class="panel__acciones"><button class="boton boton--suave" type="button" (click)="probarGoogleDrive()" [disabled]="!googleDrive.conectado || probandoDrive"><app-icon name="cloud-check"></app-icon>{{ probandoDrive ? 'Probando…' : 'Probar conexión' }}</button><button class="boton boton--drive" type="button" (click)="conectarGoogleDrive()" [disabled]="!googleDrive.configurado || conectandoDrive"><app-icon name="link"></app-icon>{{ conectandoDrive ? 'Conectando…' : (googleDrive.conectado ? 'Volver a conectar' : 'Conectar Google Drive') }}</button></footer>
+      </section>
+    }
+
+    @if (vistaActiva === 'actividad') {
+      <section class="panel">
+        <header class="panel__cabecera"><div><span class="panel__icono panel__icono--gris"><app-icon name="history"></app-icon></span><div><span class="eyebrow">Trazabilidad</span><h2>Historial de actividad</h2><p>Últimas operaciones realizadas sobre los respaldos.</p></div></div><span class="contador">{{ auditoria.length }} acciones</span></header>
+        @if (auditoria.length) {<div class="tabla-contenedor"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>@for (registro of auditoria; track registro.mantenimiento_auditoria_id) {<tr><td data-label="Fecha">{{ formatearFecha(registro.creado_en) }}</td><td data-label="Usuario"><strong>{{ registro.usuario || 'Sistema' }}</strong></td><td data-label="Acción"><span class="etiqueta">{{ etiquetaAccion(registro.accion) }}</span></td><td data-label="Estado"><span class="estado-accion" [class.estado-accion--error]="registro.estado !== 'completado'"><app-icon [name]="registro.estado === 'completado' ? 'circle-check' : 'circle-alert'"></app-icon>{{ registro.estado }}</span></td><td data-label="Detalle">{{ registro.detalle || registro.archivo || '-' }}</td></tr>}</tbody></table></div>} @else {<div class="estado-vacio"><span><app-icon name="history"></app-icon></span><strong>Sin actividad registrada</strong><p>Las operaciones de mantenimiento aparecerán aquí.</p></div>}
+      </section>
+    }
+
+    @if (vistaActiva === 'avanzado') {
+      <section class="panel panel--peligro">
+        <header class="panel__cabecera"><div><span class="panel__icono panel__icono--rojo"><app-icon name="triangle-alert"></app-icon></span><div><span class="eyebrow eyebrow--rojo">Acceso restringido</span><h2>Acciones avanzadas</h2><p>Solo deben utilizarse cuando sea realmente necesario.</p></div></div></header>
+        <div class="peligro-card"><span class="peligro-card__icono"><app-icon name="factory"></app-icon></span><div><h3>Restablecer sistema de fábrica</h3><p>Elimina los datos operativos y configuraciones de la empresa actual. Conserva únicamente el administrador y los catálogos indispensables.</p><ul><li>Se crea un respaldo de seguridad antes de comenzar.</li><li>Se reinician los correlativos del sistema.</li><li>La sesión actual se cerrará al finalizar.</li></ul></div><button class="boton boton--peligro" type="button" (click)="abrirRestablecimiento()"><app-icon name="trash-2"></app-icon>Restablecer sistema</button></div>
+      </section>
+    }
   }
-</section>
-
-<section class="bloque">
-  <div class="bloque__titulo">
-    <div>
-      <h2>Historial de actividad</h2>
-      <p>Ultimas operaciones realizadas sobre los respaldos.</p>
-    </div>
-  </div>
-  <div class="tabla-scroll">
-    <table>
-      <thead><tr><th>Fecha</th><th>Usuario</th><th>Accion</th><th>Estado</th><th>Detalle</th></tr></thead>
-      <tbody>
-        @for (registro of auditoria; track registro) {
-          <tr>
-            <td>{{ formatearFecha(registro.creado_en) }}</td>
-            <td>{{ registro.usuario || 'Sistema' }}</td>
-            <td class="texto-capitalizado">{{ etiquetaAccion(registro.accion) }}</td>
-            <td><span class="estado" [class.estado--error]="registro.estado !== 'completado'">{{ registro.estado }}</span></td>
-            <td>{{ registro.detalle || registro.archivo || '-' }}</td>
-          </tr>
-        }
-        @if (!auditoria.length) {
-          <tr><td colspan="5">Sin actividad registrada.</td></tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="zona-peligro">
-  <div>
-    <h2>Restablecer sistema de fábrica</h2>
-    <p>Deja el sistema limpio para una nueva empresa. Elimina datos operativos y configuraciones anteriores, conserva solo los catálogos indispensables y reinicia los correlativos.</p>
-  </div>
-  <button class="boton boton--peligro" type="button" (click)="abrirRestablecimiento()">Restablecer de fábrica</button>
-</section>
 </section>
 
 @if (modalAbierto) {
   <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="tituloModal">
     <button class="modal__fondo" type="button" aria-label="Cerrar" (click)="cerrarModal()"></button>
     <section class="modal__panel">
-      <header>
-        <div class="modal__alerta" aria-hidden="true">!</div>
-        <div><h2>{{ tituloModal }}</h2><p>Esta operacion modifica informacion real del sistema.</p></div>
-      </header>
-      @if (accionCritica === 'restaurar' && respaldoSeleccionado) {
-        <div class="modal__detalle">
-          <span>Respaldo seleccionado</span>
-          <strong>{{ formatearFecha(respaldoSeleccionado.creado_en) }}</strong>
-        </div>
-      }
-      @if (accionCritica === 'fabrica') {
-        <div class="modal__detalle">
-          <span>Se conservara</span>
-          <strong>Administrador y catálogos indispensables</strong>
-        </div>
-      }
-      <label>
-        <span>Escribe {{ palabraConfirmacion }}</span>
-        <input type="text" [(ngModel)]="confirmacion" autocomplete="off" [placeholder]="palabraConfirmacion" />
-      </label>
-      <label>
-        <span>Contrasena del administrador</span>
-        <input type="password" [(ngModel)]="password" autocomplete="current-password" />
-      </label>
-      <footer>
-        <button class="boton boton--suave" type="button" (click)="cerrarModal()" [disabled]="procesando">Cancelar</button>
-        <button class="boton boton--peligro" type="button" (click)="ejecutarAccionCritica()" [disabled]="procesando">
-          {{ procesando ? 'Procesando...' : palabraConfirmacion }}
-        </button>
-      </footer>
+      <button class="modal__cerrar" type="button" aria-label="Cerrar" (click)="cerrarModal()"><app-icon name="x"></app-icon></button>
+      <span class="modal__alerta"><app-icon name="triangle-alert"></app-icon></span>
+      <h2>{{ tituloModal }}</h2><p>Esta operación modifica información real y requiere tu contraseña.</p>
+      @if (accionCritica === 'restaurar' && respaldoSeleccionado) {<div class="modal__detalle"><span>Respaldo seleccionado</span><strong>{{ formatearFecha(respaldoSeleccionado.creado_en) }}</strong></div>}
+      @if (accionCritica === 'fabrica') {<div class="modal__detalle"><span>Se conservará</span><strong>Administrador y catálogos indispensables</strong></div>}
+      <label><span>Escribe <b>{{ palabraConfirmacion }}</b></span><input type="text" [(ngModel)]="confirmacion" autocomplete="off" [placeholder]="palabraConfirmacion" /></label>
+      <label><span>Contraseña del administrador</span><input type="password" [(ngModel)]="password" autocomplete="current-password" /></label>
+      <footer><button class="boton boton--suave" type="button" (click)="cerrarModal()" [disabled]="procesando">Cancelar</button><button class="boton boton--peligro" type="button" (click)="ejecutarAccionCritica()" [disabled]="procesando || !password || confirmacion.trim().toUpperCase() !== palabraConfirmacion"><app-icon name="shield-alert"></app-icon>{{ procesando ? 'Procesando…' : palabraConfirmacion }}</button></footer>
     </section>
   </div>
 }

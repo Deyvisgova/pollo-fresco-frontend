@@ -1,9 +1,10 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
 import { CommonModule, Location } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -118,7 +119,7 @@ interface PreparacionPedido {
   selector: 'app-privado-venta',
   // Componente informativo para la seccion de venta.
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SoloDigitosDirective, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SoloDigitosDirective, SelectBonitoDirective, FechaCalendarioComponent],
   templateUrl: './venta.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './venta.css'
@@ -132,8 +133,6 @@ export class PrivadoVenta implements OnInit {
   serie = 'F001';
   numero = '00012345';
   fechaEmision = this.fechaActualLima();
-  calendarioAbierto = false;
-  calendarioVista = new Date(`${this.fechaEmision}T12:00:00`);
   moneda = 'PEN';
   formaPago = 'Contado';
 
@@ -275,41 +274,6 @@ export class PrivadoVenta implements OnInit {
     if (this.guardandoVenta) return 'Enviando automáticamente a SUNAT…';
     if (this.comprobanteAceptadoSunat) return 'Enviado y aceptado por SUNAT';
     return 'Pendiente de reintento automático';
-  }
-
-  get calendarioTitulo(): string {
-    return new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric' }).format(this.calendarioVista);
-  }
-
-  get diasCalendario(): Array<{ fecha: string; numero: number; mesActual: boolean }> {
-    const year = this.calendarioVista.getFullYear();
-    const month = this.calendarioVista.getMonth();
-    const first = new Date(year, month, 1, 12);
-    const offset = (first.getDay() + 6) % 7;
-    const start = new Date(year, month, 1 - offset, 12);
-    return Array.from({ length: 42 }, (_, index) => {
-      const day = new Date(start);
-      day.setDate(start.getDate() + index);
-      const fecha = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-      return { fecha, numero: day.getDate(), mesActual: day.getMonth() === month };
-    });
-  }
-
-  cambiarMesCalendario(delta: number): void {
-    this.calendarioVista = new Date(this.calendarioVista.getFullYear(), this.calendarioVista.getMonth() + delta, 1, 12);
-  }
-
-  seleccionarFechaEmision(fecha: string): void {
-    this.fechaEmision = fecha;
-    this.calendarioVista = new Date(`${fecha}T12:00:00`);
-    this.calendarioAbierto = false;
-  }
-
-  @HostListener('document:click', ['$event'])
-  cerrarCalendarioFuera(event: MouseEvent): void {
-    if (!(event.target as HTMLElement | null)?.closest('.fecha-personalizada')) {
-      this.calendarioAbierto = false;
-    }
   }
 
   totalDetalle(item: DetalleFactura): number {

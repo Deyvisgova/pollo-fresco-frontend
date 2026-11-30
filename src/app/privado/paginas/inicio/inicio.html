@@ -1,90 +1,102 @@
-<section class="inicio-page">
-  <header class="cabecera">
-    <div><span class="eyebrow">Centro de decisiones</span><h1>Resumen del negocio</h1><p>Resultados reales, riesgos y oportunidades del periodo.</p></div>
-    <div class="filtros"><label>Desde<input type="date" [(ngModel)]="fechaDesde"></label><label>Hasta<input type="date" [(ngModel)]="fechaHasta"></label><button (click)="aplicarMes()">Mes actual</button><button class="primario" (click)="cargar()">Actualizar</button></div>
-  </header>
-  @if (cargando) {
-    <div class="alerta">Actualizando indicadores...</div>
-    }@if (error) {
-    <div class="alerta error">{{ error }}</div>
-  }
-
-  <section class="accesos-rapidos" aria-label="Accesos rápidos">
-    <div class="accesos-rapidos__titulo">
-      <div><span class="eyebrow">Acciones frecuentes</span><h2>Accesos rápidos</h2></div>
-      <small>Ingresa directamente a las tareas principales.</small>
+<section class="inicio-ejecutivo" aria-label="Centro de decisiones del negocio">
+  <header class="bienvenida">
+    <div class="bienvenida__texto">
+      <span class="bienvenida__icono"><app-icon name="layout-dashboard"></app-icon></span>
+      <div>
+        <span class="eyebrow">Centro de decisiones</span>
+        <h1>{{ saludo() }}, {{ nombreUsuario }}</h1>
+        <p>Esto es lo más importante que está pasando en el negocio.</p>
+      </div>
     </div>
-    <nav class="accesos-rapidos__grid">
-      <a routerLink="/privado/pedidos" class="acceso-rapido acceso-rapido--azul"><span>PE</span><div><strong>Pedidos</strong><small>Registrar y revisar pedidos</small></div><b>›</b></a>
-      <a routerLink="/privado/proveedores/registros" class="acceso-rapido acceso-rapido--celeste"><span>PR</span><div><strong>Registro de pollos</strong><small>Ingresar entregas</small></div><b>›</b></a>
-      <a routerLink="/privado/venta" class="acceso-rapido acceso-rapido--verde"><span>CO</span><div><strong>Emitir comprobante</strong><small>Nota, boleta o factura</small></div><b>›</b></a>
-      <a routerLink="/privado/clientes" class="acceso-rapido acceso-rapido--morado"><span>CL</span><div><strong>Clientes</strong><small>Consultar y administrar</small></div><b>›</b></a>
-      <a routerLink="/privado/otros-productos/ventas-diarias" class="acceso-rapido acceso-rapido--naranja"><span>VD</span><div><strong>Ventas diarias</strong><small>Congelados y huevos</small></div><b>›</b></a>
-      <a routerLink="/privado/reportes" class="acceso-rapido acceso-rapido--oscuro"><span>RE</span><div><strong>Reportes</strong><small>Resultados del negocio</small></div><b>›</b></a>
+    <div class="periodo-actual"><app-icon name="calendar-days"></app-icon><span>Periodo analizado</span><strong>{{ fechaDesde | date:'dd MMM' }} — {{ fechaHasta | date:'dd MMM, yyyy' }}</strong></div>
+  </header>
+
+  <section class="barra-control" aria-label="Cambiar periodo">
+    <div class="barra-control__titulo"><app-icon name="calendar-range"></app-icon><div><strong>Periodo de análisis</strong><small>Todos los datos de esta página usan estas fechas.</small></div></div>
+    <div class="barra-control__campos">
+      <label><span>Desde</span><app-fecha-calendario [(ngModel)]="fechaDesde"></app-fecha-calendario></label>
+      <span class="separador"><app-icon name="arrow-right"></app-icon></span>
+      <label><span>Hasta</span><app-fecha-calendario [(ngModel)]="fechaHasta"></app-fecha-calendario></label>
+      <button type="button" class="boton boton--suave" (click)="aplicarMes()"><app-icon name="calendar-clock"></app-icon>Mes actual</button>
+      <button type="button" class="boton boton--primario" (click)="cargar()" [disabled]="cargando"><app-icon name="refresh-cw" [class.girando]="cargando"></app-icon>{{ cargando ? 'Actualizando' : 'Actualizar' }}</button>
+    </div>
+  </section>
+
+  @if (error) {<div class="mensaje mensaje--error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ error }}</span><button type="button" (click)="error = ''" aria-label="Cerrar"><app-icon name="x"></app-icon></button></div>}
+  @if (cargando && !ventasDiarias.length) {<div class="mensaje mensaje--cargando" role="status"><span></span>Preparando el resumen del negocio…</div>}
+
+  <section class="acciones" aria-labelledby="accionesTitulo">
+    <div class="seccion-titulo"><div><span class="eyebrow">Trabajo diario</span><h2 id="accionesTitulo">¿Qué deseas hacer?</h2></div><small>Accede directamente, sin recorrer menús.</small></div>
+    <nav class="acciones__grid">
+      <a routerLink="/privado/pedidos"><span class="accion-icono accion-icono--verde"><app-icon name="clipboard-list"></app-icon></span><div><strong>Gestionar pedidos</strong><small>Registrar, cobrar y revisar entregas</small></div><app-icon name="arrow-right"></app-icon></a>
+      <a routerLink="/privado/venta"><span class="accion-icono accion-icono--azul"><app-icon name="receipt-text"></app-icon></span><div><strong>Emitir comprobante</strong><small>Nota, boleta o factura</small></div><app-icon name="arrow-right"></app-icon></a>
+      <a routerLink="/privado/proveedores/registros"><span class="accion-icono accion-icono--arena"><app-icon name="shopping-basket"></app-icon></span><div><strong>Registrar compra</strong><small>Ingreso de pollo y gallina</small></div><app-icon name="arrow-right"></app-icon></a>
+      <a routerLink="/privado/clientes"><span class="accion-icono accion-icono--violeta"><app-icon name="users"></app-icon></span><div><strong>Revisar clientes</strong><small>Datos, saldos y movimientos</small></div><app-icon name="arrow-right"></app-icon></a>
     </nav>
   </section>
 
-  <div class="kpis">
-    <article class="kpi principal"><span>Resultado neto</span><strong>S/ {{ dinero(indicadores['resultado_neto']) | number:'1.2-2' }}</strong><small>Ganancia generada menos gastos</small></article>
-    <article class="kpi"><span>Ventas generadas</span><strong>S/ {{ dinero(indicadores['ventas_generadas'] || indicadores['total_facturado']) | number:'1.2-2' }}</strong><small>Pedidos, pollo/gallina y otros productos</small></article>
-    <article class="kpi"><span>Dinero cobrado</span><strong>S/ {{ dinero(indicadores['dinero_cobrado'] || indicadores['cobrado_periodo']) | number:'1.2-2' }}</strong><small>Pagos que entraron a caja</small></article>
-    <article class="kpi riesgo"><span>Por cobrar</span><strong>S/ {{ dinero(indicadores['cuentas_por_cobrar']) | number:'1.2-2' }}</strong><small>Deuda pendiente actual</small></article>
-    <article class="kpi"><span>Valor del stock</span><strong>S/ {{ dinero(indicadores['valor_stock']) | number:'1.2-2' }}</strong><small>{{ stockBajo.length }} alertas de stock</small></article>
-    <article class="kpi"><span>Pedidos activos</span><strong>{{ indicadores['pedidos_activos'] || 0 }}</strong><small>{{ indicadores['pedidos_en_ruta'] || 0 }} en ruta</small></article>
-  </div>
+  <section class="lectura-negocio" aria-labelledby="lecturaTitulo">
+    <div class="seccion-titulo seccion-titulo--compacto"><div><span class="eyebrow">Lectura del periodo</span><h2 id="lecturaTitulo">Situación del negocio</h2></div><a routerLink="/privado/reportes">Abrir reportes <app-icon name="arrow-right"></app-icon></a></div>
+    <div class="indicadores">
+      <article class="indicador-principal" [class.indicador-principal--alerta]="!resultadoPositivo()">
+        <span class="indicador-principal__icono"><app-icon [name]="resultadoPositivo() ? 'trending-up' : 'triangle-alert'"></app-icon></span>
+        <div><small>Resultado neto</small><strong>S/ {{ resultadoNeto() | number:'1.2-2' }}</strong><p>{{ resultadoPositivo() ? 'El periodo mantiene un resultado favorable.' : 'Los costos y gastos superan la ganancia.' }}</p></div>
+        <span class="estado"><i></i>{{ resultadoPositivo() ? 'Favorable' : 'Revisar hoy' }}</span>
+      </article>
+      <article class="indicador"><span class="indicador__icono indicador__icono--verde"><app-icon name="chart-no-axes-combined"></app-icon></span><div><small>Ventas generadas</small><strong>S/ {{ ventasGeneradas() | number:'1.2-2' }}</strong><p>Total vendido en el periodo</p></div></article>
+      <article class="indicador"><span class="indicador__icono indicador__icono--azul"><app-icon name="circle-dollar-sign"></app-icon></span><div><small>Dinero cobrado</small><strong>S/ {{ dineroCobrado() | number:'1.2-2' }}</strong><p>{{ porcentajeCobrado() | number:'1.0-1' }}% de las ventas</p></div></article>
+      <article class="indicador indicador--deuda"><span class="indicador__icono"><app-icon name="hand-coins"></app-icon></span><div><small>Por cobrar</small><strong>S/ {{ dinero(indicadores['cuentas_por_cobrar']) | number:'1.2-2' }}</strong><p>{{ deudores.length }} clientes prioritarios</p></div></article>
+      <article class="indicador"><span class="indicador__icono indicador__icono--arena"><app-icon name="package"></app-icon></span><div><small>Valor del stock</small><strong>S/ {{ dinero(indicadores['valor_stock']) | number:'1.2-2' }}</strong><p>{{ stockBajo.length }} productos por reponer</p></div></article>
+    </div>
+  </section>
 
-  <div class="decision-grid">
-    <article class="panel tendencia">
-      <div class="titulo"><div><h2>Movimiento de ventas</h2><p>Ventas generadas por dia del periodo</p></div><strong>S/ {{ dinero(indicadores['ventas_generadas'] || indicadores['total_facturado']) | number:'1.2-2' }}</strong></div>
-      @if (ventasDiarias.length) {
-        <div class="barras">@for (dia of ventasDiarias; track dia) {
-          <div class="barra-item"><div class="barra-valor">S/ {{ dia.total | number:'1.0-0' }}</div><div class="barra" [style.height.%]="altura(dia.total)"></div><span>{{ dia.etiqueta }}</span></div>
-        }</div>
-      }
-    </article>
-    <article class="panel canales">
-      <div class="titulo"><div><h2>Origen de ingresos</h2><p>Participación por línea</p></div></div>
-      <div class="dona-wrap">
-        <div class="dona" [style.background]="estiloDona()">
-          <div class="dona-centro"><span>Total</span><strong>S/ {{ totalDistribucion() | number:'1.2-2' }}</strong></div>
-        </div>
+  <div class="tablero-principal">
+    <section class="panel panel--ventas" aria-labelledby="ventasTitulo">
+      <header class="panel__cabecera"><div><span class="panel__icono"><app-icon name="chart-no-axes-combined"></app-icon></span><div><span class="eyebrow">Comportamiento</span><h2 id="ventasTitulo">Movimiento de ventas</h2><p>Cuánto se vendió cada día del periodo.</p></div></div><strong>S/ {{ ventasGeneradas() | number:'1.2-2' }}</strong></header>
+      <div class="ventas-resumen">
+        <span><small>Promedio diario</small><strong>S/ {{ promedioDiario() | number:'1.2-2' }}</strong></span>
+        <span><small>Mejor día</small><strong>@if (mejorDia(); as dia) { {{ dia.etiqueta }} · S/ {{ dia.total | number:'1.0-0' }} } @else { Sin ventas }</strong></span>
       </div>
-      @for (item of distribucion; track item) {
-        <div class="canal"><div class="canal-linea"><span><i [style.background]="item.color"></i>{{ item.nombre }}</span><strong>{{ porcentaje(item.valor) }}%</strong></div><div class="progreso"><b [style.width.%]="porcentaje(item.valor)" [style.background]="item.color"></b></div><small>S/ {{ item.valor | number:'1.2-2' }}</small></div>
-      }
-    </article>
+      @if (ventasDiarias.length) {
+        <div class="grafico" aria-label="Gráfico de ventas diarias">
+          @for (dia of ventasDiarias; track dia; let i = $index) {
+            <div class="grafico__item" [style.--demora.ms]="i * 18"><span class="grafico__valor">S/ {{ dia.total | number:'1.0-0' }}</span><div class="grafico__barra" [style.height.%]="altura(dia.total)"></div><small>{{ dia.etiqueta }}</small></div>
+          }
+        </div>
+      } @else {<div class="vacio"><span><app-icon name="chart-no-axes-combined"></app-icon></span><strong>Aún no hay ventas</strong><p>Cuando registres ventas, aquí podrás comparar cada día.</p></div>}
+    </section>
+
+    <aside class="panel prioridades" aria-labelledby="prioridadesTitulo">
+      <header class="panel__cabecera"><div><span class="panel__icono panel__icono--alerta"><app-icon name="triangle-alert"></app-icon></span><div><span class="eyebrow eyebrow--alerta">Acción recomendada</span><h2 id="prioridadesTitulo">Prioridades de hoy</h2><p>Lo que conviene atender primero.</p></div></div><span class="contador">{{ alertasTotales() }}</span></header>
+      <div class="prioridades__lista">
+        @for (s of stockBajo; track s) {<a routerLink="/privado/otros-productos"><span class="prioridad-icono prioridad-icono--arena"><app-icon name="package"></app-icon></span><div><strong>Reponer {{ s.producto }}</strong><small>Quedan {{ s.stock }} {{ s.unidad }}</small></div><span>Ver stock <app-icon name="chevron-right"></app-icon></span></a>}
+        @for (d of deudores; track d) {<a routerLink="/privado/pedidos"><span class="prioridad-icono prioridad-icono--rojo"><app-icon name="hand-coins"></app-icon></span><div><strong>Cobrar a {{ d.cliente }}</strong><small>Debe desde {{ d.deuda_desde | date:'dd/MM/yyyy' }}</small></div><b>S/ {{ d.saldo | number:'1.2-2' }}</b></a>}
+        @if (!alertasTotales()) {<div class="todo-bien"><span><app-icon name="circle-check"></app-icon></span><div><strong>Todo está bajo control</strong><p>No hay alertas críticas pendientes.</p></div></div>}
+      </div>
+      <a class="prioridades__pie" routerLink="/privado/reportes">Ver análisis completo <app-icon name="arrow-right"></app-icon></a>
+    </aside>
   </div>
 
-  <div class="decision-grid inferior">
-    <article class="panel">
-      <div class="titulo"><div><h2>Productos que más venden</h2><p>Ranking por ingreso generado</p></div><a routerLink="/privado/otros-productos">Ver productos</a></div>
-      @for (p of productos; track p; let i = $index) {
-        <div class="ranking"><span class="pos">{{ i + 1 }}</span><div><strong>{{ p.producto }}</strong><div class="mini-barra"><b [style.width.%]="anchoProducto(p.total)"></b></div><small>{{ p.cantidad | number:'1.0-2' }} vendidos</small></div><strong>S/ {{ p.total | number:'1.2-2' }}</strong></div>
-      }
-      @if (!productos.length) {
-        <p class="vacio">Aún no hay ventas de productos en este periodo.</p>
-      }
-    </article>
-    <article class="panel alertas">
-      <div class="titulo"><div><h2>Atención requerida</h2><p>Prioridades para actuar hoy</p></div></div>
-      @for (s of stockBajo; track s) {
-        <a routerLink="/privado/otros-productos" class="alerta-item"><span class="indicador naranja"></span><div><strong>Stock bajo: {{ s.producto }}</strong><small>Quedan {{ s.stock }} {{ s.unidad }}</small></div><b>Reponer</b></a>
-      }
-      @for (d of deudores; track d) {
-        <a routerLink="/privado/pedidos" class="alerta-item"><span class="indicador rojo"></span><div><strong>{{ d.cliente }}</strong><small>Debe desde {{ d.deuda_desde | date:'dd/MM/yyyy' }}</small></div><b>S/ {{ d.saldo | number:'1.2-2' }}</b></a>
-      }
-      @if (!stockBajo.length && !deudores.length) {
-        <p class="vacio">No hay alertas críticas pendientes.</p>
-      }
-    </article>
+  <div class="tablero-secundario">
+    <section class="panel cobranza" aria-labelledby="cobranzaTitulo">
+      <header class="panel__cabecera"><div><span class="panel__icono panel__icono--azul"><app-icon name="wallet"></app-icon></span><div><span class="eyebrow">Liquidez</span><h2 id="cobranzaTitulo">Salud de cobranza</h2><p>Qué parte de lo vendido ya ingresó.</p></div></div><span class="estado-cobranza">{{ estadoCobranza() }}</span></header>
+      <div class="cobranza__contenido"><div class="anillo" [style.--avance]="porcentajeCobrado()"><div><strong>{{ porcentajeCobrado() | number:'1.0-0' }}%</strong><small>cobrado</small></div></div><div class="cobranza__datos"><span><i class="i-cobrado"></i><small>Ingresó a caja</small><strong>S/ {{ dineroCobrado() | number:'1.2-2' }}</strong></span><span><i class="i-pendiente"></i><small>Pendiente actual</small><strong>S/ {{ dinero(indicadores['cuentas_por_cobrar']) | number:'1.2-2' }}</strong></span><div class="progreso"><b [style.width.%]="porcentajeCobrado()"></b></div></div></div>
+    </section>
+
+    <section class="panel origen" aria-labelledby="origenTitulo">
+      <header class="panel__cabecera"><div><span class="panel__icono panel__icono--violeta"><app-icon name="scale"></app-icon></span><div><span class="eyebrow">Composición</span><h2 id="origenTitulo">Origen de ingresos</h2><p>Qué línea está generando las ventas.</p></div></div></header>
+      <div class="origen__contenido"><div class="dona" [style.background]="estiloDona()"><div><small>Total</small><strong>S/ {{ totalDistribucion() | number:'1.0-0' }}</strong></div></div><div class="origen__lista">@for (item of distribucion; track item) {<div><span><i [style.background]="item.color"></i>{{ item.nombre }}</span><strong>{{ porcentaje(item.valor) }}%</strong><small>S/ {{ item.valor | number:'1.2-2' }}</small></div>}</div></div>
+    </section>
+
+    <section class="panel operacion" aria-labelledby="operacionTitulo">
+      <header class="panel__cabecera"><div><span class="panel__icono panel__icono--arena"><app-icon name="truck"></app-icon></span><div><span class="eyebrow">Operación</span><h2 id="operacionTitulo">Pedidos y delivery</h2><p>Estado actual de las entregas.</p></div></div><a routerLink="/privado/reportes">Ver reporte</a></header>
+      <div class="pedidos-estado"><span><small>Pedidos activos</small><strong>{{ indicadores['pedidos_activos'] || 0 }}</strong></span><span><small>En ruta</small><strong>{{ indicadores['pedidos_en_ruta'] || 0 }}</strong></span><span><small>Clientes nuevos</small><strong>{{ indicadores['clientes_nuevos'] || 0 }}</strong></span></div>
+      <div class="delivery-lista">@for (d of delivery; track d) {<div><span><strong>{{ d.delivery }}</strong><small>{{ d.entregados }} de {{ d.asignados }} entregados</small></span><b>{{ d.efectividad }}%</b></div>} @if (!delivery.length) {<p>Sin actividad delivery en este periodo.</p>}</div>
+    </section>
   </div>
 
-  <div class="decision-grid inferior">
-    <article class="panel cobranza"><div class="titulo"><div><h2>Salud de cobranza</h2><p>Dinero cobrado y deuda pendiente</p></div></div><div class="cobranza-numero">{{ indicadores['porcentaje_cobrado'] || 0 }}%</div><div class="progreso grande"><b [style.width.%]="indicadores['porcentaje_cobrado'] || 0"></b></div><div class="cobranza-leyenda"><span>Cobrado en periodo<strong>S/ {{ dinero(indicadores['dinero_cobrado'] || indicadores['cobrado_periodo']) | number:'1.2-2' }}</strong></span><span>Por cobrar actual<strong>S/ {{ dinero(indicadores['cuentas_por_cobrar']) | number:'1.2-2' }}</strong></span></div></article>
-    <article class="panel"><div class="titulo"><div><h2>Rendimiento delivery</h2><p>Entregas y efectividad</p></div><a routerLink="/privado/reportes">Ver reporte</a></div>@for (d of delivery; track d) {
-    <div class="delivery"><div><strong>{{ d.delivery }}</strong><small>{{ d.entregados }} de {{ d.asignados }} entregados</small></div><strong>{{ d.efectividad }}%</strong></div>
-    }@if (!delivery.length) {
-    <p class="vacio">Sin actividad delivery en este periodo.</p>
-  }</article>
-</div>
+  <section class="panel productos" aria-labelledby="productosTitulo">
+    <header class="panel__cabecera"><div><span class="panel__icono"><app-icon name="shopping-bag"></app-icon></span><div><span class="eyebrow">Demanda</span><h2 id="productosTitulo">Productos con mejor desempeño</h2><p>Ranking por ingresos generados.</p></div></div><a routerLink="/privado/otros-productos">Gestionar productos <app-icon name="arrow-right"></app-icon></a></header>
+    @if (productos.length) {<div class="productos__grid">@for (p of productos; track p; let i = $index) {<article><span class="posicion">{{ i + 1 }}</span><div><strong>{{ p.producto }}</strong><small>{{ p.cantidad | number:'1.0-2' }} unidades vendidas</small><div class="mini-progreso"><b [style.width.%]="anchoProducto(p.total)"></b></div></div><strong>S/ {{ p.total | number:'1.2-2' }}</strong></article>}</div>} @else {<div class="vacio vacio--compacto"><span><app-icon name="shopping-bag"></app-icon></span><strong>Sin productos vendidos</strong><p>El ranking aparecerá cuando existan ventas en este periodo.</p></div>}
+  </section>
 </section>

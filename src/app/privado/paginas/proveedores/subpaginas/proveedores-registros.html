@@ -7,7 +7,7 @@
   <form class="formulario" (ngSubmit)="$event.preventDefault()">
     <label class="campo">
       <span>Fecha de entrega</span>
-      <input [(ngModel)]="fechaEntrega" name="fechaEntrega" type="date" disabled />
+      <app-fecha-calendario [(ngModel)]="fechaEntrega" name="fechaEntrega" disabled></app-fecha-calendario>
     </label>
     <label class="campo">
       <span>Usuario</span>
@@ -256,11 +256,11 @@
               </label>
               <label class="campo">
                 <span>Fecha desde</span>
-                <input [(ngModel)]="filtros.fechaDesde" (ngModelChange)="aplicarFiltros()" name="filtroFechaDesde" type="date" />
+                <app-fecha-calendario [(ngModel)]="filtros.fechaDesde" (ngModelChange)="aplicarFiltros()" name="filtroFechaDesde"></app-fecha-calendario>
               </label>
               <label class="campo">
                 <span>Fecha hasta</span>
-                <input [(ngModel)]="filtros.fechaHasta" (ngModelChange)="aplicarFiltros()" name="filtroFechaHasta" type="date" />
+                <app-fecha-calendario [(ngModel)]="filtros.fechaHasta" (ngModelChange)="aplicarFiltros()" name="filtroFechaHasta"></app-fecha-calendario>
               </label>
               <button class="boton boton--secundario boton--compacto" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
             </div>

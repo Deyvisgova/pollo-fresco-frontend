@@ -56,4 +56,17 @@ describe('SelectBonitoDirective', () => {
     const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
     expect(trigger.textContent?.trim()).toBe('Boleta');
   }));
+
+  it('permite desplazar el menu sin cerrarlo', fakeAsync(() => {
+    tick();
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
+    trigger.click();
+    const menu = document.querySelector('.select-bonito__menu') as HTMLDivElement;
+
+    menu.dispatchEvent(new Event('scroll'));
+
+    expect(menu.classList.contains('select-bonito__menu--abierto')).toBeTrue();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  }));
 });

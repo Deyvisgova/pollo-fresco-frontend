@@ -44,6 +44,7 @@ interface EstadoGoogleDrive {
 }
 
 type AccionCritica = 'restaurar' | 'fabrica';
+type VistaMantenimiento = 'resumen' | 'respaldos' | 'drive' | 'actividad' | 'avanzado';
 
 @Component({
   selector: 'app-privado-mantenimiento',
@@ -54,6 +55,7 @@ type AccionCritica = 'restaurar' | 'fabrica';
   styleUrl: './mantenimiento.css'
 })
 export class PrivadoMantenimiento implements OnInit {
+  vistaActiva: VistaMantenimiento = 'resumen';
   respaldos: RespaldoBaseDatos[] = [];
   auditoria: AuditoriaMantenimiento[] = [];
   programacion: Record<string, string> = {};
@@ -154,6 +156,7 @@ export class PrivadoMantenimiento implements OnInit {
       next: (respuesta) => {
         this.creando = false;
         this.mensaje = respuesta.message;
+        this.vistaActiva = 'respaldos';
         this.cargar();
       },
       error: (error) => {
@@ -174,8 +177,10 @@ export class PrivadoMantenimiento implements OnInit {
         const enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(archivo);
         enlace.download = respaldo.archivo;
+        document.body.appendChild(enlace);
         enlace.click();
-        URL.revokeObjectURL(enlace.href);
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
         this.descargando = '';
         this.mensaje = 'Respaldo descargado de forma segura.';
       },
@@ -263,7 +268,8 @@ export class PrivadoMantenimiento implements OnInit {
   formatearFecha(fecha: string): string {
     return new Intl.DateTimeFormat('es-PE', {
       dateStyle: 'medium',
-      timeStyle: 'short'
+      timeStyle: 'short',
+      timeZone: 'America/Lima'
     }).format(new Date(fecha));
   }
 
@@ -281,6 +287,19 @@ export class PrivadoMantenimiento implements OnInit {
 
   etiquetaAccion(accion: string): string {
     return accion.replaceAll('_', ' ');
+  }
+
+  cambiarVista(vista: VistaMantenimiento): void {
+    this.vistaActiva = vista;
+    this.limpiarMensajes();
+  }
+
+  get ultimoRespaldo(): RespaldoBaseDatos | null {
+    return this.respaldos[0] ?? null;
+  }
+
+  get respaldosVerificados(): number {
+    return this.respaldos.filter((respaldo) => Boolean(respaldo.checksum)).length;
   }
 
   private abrirModal(): void {

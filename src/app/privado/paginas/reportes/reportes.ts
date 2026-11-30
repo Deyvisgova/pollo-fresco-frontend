@@ -3,8 +3,17 @@ import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
 type VistaReporte = 'resumen' | 'ventas' | 'stock' | 'cobrar' | 'proveedores' | 'delivery' | 'gastos' | 'auditoria';
+
+interface OpcionReporte {
+  codigo: VistaReporte;
+  nombre: string;
+  descripcion: string;
+  icono: string;
+}
 
 interface ReporteApi {
   fecha_desde: string;
@@ -22,7 +31,7 @@ interface ReporteApi {
 @Component({
   selector: 'app-privado-reportes',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule],
+  imports: [CommonModule, FormsModule, HttpClientModule, FechaCalendarioComponent, IconoLucideComponent],
   templateUrl: './reportes.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reportes.css'
@@ -32,6 +41,7 @@ export class PrivadoReportes implements OnInit {
   fechaDesde = this.inicioMesActual();
   fechaHasta = this.finMesActual();
   cargando = false;
+  descargandoPdf = false;
   mensajeError = '';
 
   resumen: Record<string, number> = {};
@@ -43,15 +53,23 @@ export class PrivadoReportes implements OnInit {
   gastos: any[] = [];
   auditoria: any[] = [];
 
-  readonly vistas: Array<{ codigo: VistaReporte; nombre: string }> = [
-    { codigo: 'resumen', nombre: 'Resumen' },
-    { codigo: 'ventas', nombre: 'Ventas y ganancias' },
-    { codigo: 'stock', nombre: 'Stock y lotes' },
-    { codigo: 'cobrar', nombre: 'Cuentas por cobrar' },
-    { codigo: 'proveedores', nombre: 'Proveedores' },
-    { codigo: 'delivery', nombre: 'Delivery' },
-    { codigo: 'gastos', nombre: 'Gastos' },
-    { codigo: 'auditoria', nombre: 'Auditoria' }
+  readonly gruposVistas: Array<{ nombre: string; opciones: OpcionReporte[] }> = [
+    { nombre: 'General', opciones: [
+      { codigo: 'resumen', nombre: 'Resumen ejecutivo', descripcion: 'Situación general del negocio', icono: 'layout-dashboard' }
+    ]},
+    { nombre: 'Ventas y clientes', opciones: [
+      { codigo: 'ventas', nombre: 'Ventas y ganancias', descripcion: 'Ingresos, costos y rentabilidad', icono: 'chart-no-axes-combined' },
+      { codigo: 'cobrar', nombre: 'Cuentas por cobrar', descripcion: 'Saldos pendientes de clientes', icono: 'hand-coins' },
+      { codigo: 'delivery', nombre: 'Rendimiento delivery', descripcion: 'Entregas y efectividad', icono: 'truck' }
+    ]},
+    { nombre: 'Operaciones', opciones: [
+      { codigo: 'stock', nombre: 'Stock y lotes', descripcion: 'Existencias y valorización', icono: 'package-search' },
+      { codigo: 'proveedores', nombre: 'Proveedores', descripcion: 'Compras y obligaciones', icono: 'warehouse' },
+      { codigo: 'gastos', nombre: 'Gastos', descripcion: 'Salidas registradas', icono: 'receipt-text' }
+    ]},
+    { nombre: 'Control', opciones: [
+      { codigo: 'auditoria', nombre: 'Auditoría', descripcion: 'Historial de acciones sensibles', icono: 'history' }
+    ]}
   ];
 
   constructor(
@@ -64,6 +82,11 @@ export class PrivadoReportes implements OnInit {
   }
 
   cargarReporte(): void {
+    if (!this.fechaDesde || !this.fechaHasta || this.fechaDesde > this.fechaHasta) {
+      this.mensajeError = 'Revisa el periodo: la fecha inicial no puede ser posterior a la fecha final.';
+      return;
+    }
+
     this.cargando = true;
     this.mensajeError = '';
     const params = new HttpParams().set('fecha_desde', this.fechaDesde).set('fecha_hasta', this.fechaHasta);
@@ -102,6 +125,8 @@ export class PrivadoReportes implements OnInit {
   }
 
   descargarPdf(): void {
+    if (this.descargandoPdf) return;
+    this.descargandoPdf = true;
     this.mensajeError = '';
     const params = new HttpParams()
       .set('fecha_desde', this.fechaDesde)
@@ -113,15 +138,57 @@ export class PrivadoReportes implements OnInit {
         const enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(archivo);
         enlace.download = `reporte-${this.vistaActiva}-${this.fechaDesde}-${this.fechaHasta}.pdf`;
+        document.body.appendChild(enlace);
         enlace.click();
-        URL.revokeObjectURL(enlace.href);
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+        this.descargandoPdf = false;
       },
-      error: () => this.mensajeError = 'No se pudo generar el PDF.'
+      error: () => {
+        this.descargandoPdf = false;
+        this.mensajeError = 'No se pudo generar el PDF.';
+      }
     });
   }
 
   dinero(valor: unknown): number {
     return Number(valor ?? 0);
+  }
+
+  vistaActual(): OpcionReporte {
+    return this.gruposVistas.flatMap((grupo) => grupo.opciones)
+      .find((vista) => vista.codigo === this.vistaActiva) ?? this.gruposVistas[0].opciones[0];
+  }
+
+  cantidadVista(): number {
+    const datos: Record<VistaReporte, number> = {
+      resumen: 0,
+      ventas: this.ventas.length,
+      stock: this.stock.length,
+      cobrar: this.cuentasCobrar.length,
+      proveedores: this.proveedores.length,
+      delivery: this.delivery.length,
+      gastos: this.gastos.length,
+      auditoria: this.auditoria.length
+    };
+    return datos[this.vistaActiva];
+  }
+
+  porcentajeCobrado(): number {
+    const ventas = this.dinero(this.resumen['ventas_generadas']);
+    const cobrado = this.dinero(this.resumen['dinero_cobrado'] || this.resumen['cobrado_periodo']);
+    return ventas > 0 ? Math.max(0, Math.min(100, (cobrado / ventas) * 100)) : 0;
+  }
+
+  margenBruto(): number {
+    const ventas = this.dinero(this.resumen['ventas_generadas']);
+    const ganancia = this.dinero(this.resumen['ganancia_bruta']);
+    return ventas > 0 ? (ganancia / ventas) * 100 : 0;
+  }
+
+  porcentajeVentas(valor: unknown): number {
+    const total = this.dinero(this.resumen['ventas_generadas']);
+    return total > 0 ? Math.max(0, Math.min(100, (this.dinero(valor) / total) * 100)) : 0;
   }
 
   private obtenerHeaders(): HttpHeaders {
@@ -130,13 +197,20 @@ export class PrivadoReportes implements OnInit {
   }
 
   private inicioMesActual(): string {
-    const fecha = new Date();
-    return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-01`;
+    return `${this.fechaHoyLima().slice(0, 8)}01`;
   }
 
   private finMesActual(): string {
-    const fecha = new Date();
-    const ultimo = new Date(fecha.getFullYear(), fecha.getMonth() + 1, 0);
-    return `${ultimo.getFullYear()}-${String(ultimo.getMonth() + 1).padStart(2, '0')}-${String(ultimo.getDate()).padStart(2, '0')}`;
+    const [anio, mes] = this.fechaHoyLima().split('-').map(Number);
+    const ultimo = new Date(anio, mes, 0, 12);
+    return `${anio}-${String(mes).padStart(2, '0')}-${String(ultimo.getDate()).padStart(2, '0')}`;
+  }
+
+  private fechaHoyLima(): string {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((parte) => parte.type === tipo)?.value ?? '';
+    return `${valor('year')}-${valor('month')}-${valor('day')}`;
   }
 }

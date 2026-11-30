@@ -4,6 +4,8 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
+import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
 interface InicioApi {
   fecha_desde: string;
@@ -20,7 +22,7 @@ interface InicioApi {
 @Component({
   selector: 'app-privado-inicio',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, RouterLink],
+  imports: [CommonModule, FormsModule, HttpClientModule, RouterLink, FechaCalendarioComponent, IconoLucideComponent],
   templateUrl: './inicio.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inicio.css'
@@ -37,8 +39,11 @@ export class PrivadoInicio implements OnInit {
   distribucion: any[] = [];
   cargando = false;
   error = '';
+  readonly nombreUsuario: string;
 
-  constructor(private readonly http: HttpClient, private readonly sesion: SesionServicio) {}
+  constructor(private readonly http: HttpClient, private readonly sesion: SesionServicio) {
+    this.nombreUsuario = this.sesion.obtenerUsuario()?.name?.trim().split(/\s+/)[0] || 'equipo';
+  }
 
   ngOnInit(): void { this.cargar(); }
 
@@ -62,6 +67,31 @@ export class PrivadoInicio implements OnInit {
   }
 
   aplicarMes(): void { this.fechaDesde = this.inicioMes(); this.fechaHasta = this.finMes(); this.cargar(); }
+  saludo(): string {
+    const hora = new Date().getHours();
+    if (hora < 12) return 'Buenos días';
+    if (hora < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+  resultadoNeto(): number { return this.dinero(this.indicadores['resultado_neto']); }
+  resultadoPositivo(): boolean { return this.resultadoNeto() >= 0; }
+  ventasGeneradas(): number { return this.dinero(this.indicadores['ventas_generadas'] || this.indicadores['total_facturado']); }
+  dineroCobrado(): number { return this.dinero(this.indicadores['dinero_cobrado'] || this.indicadores['cobrado_periodo']); }
+  porcentajeCobrado(): number { return Math.max(0, Math.min(100, this.dinero(this.indicadores['porcentaje_cobrado']))); }
+  alertasTotales(): number { return this.stockBajo.length + this.deudores.length; }
+  promedioDiario(): number {
+    if (!this.ventasDiarias.length) return 0;
+    return this.ventasDiarias.reduce((total, dia) => total + this.dinero(dia.total), 0) / this.ventasDiarias.length;
+  }
+  mejorDia(): any | null {
+    return this.ventasDiarias.reduce((mejor, dia) => !mejor || this.dinero(dia.total) > this.dinero(mejor.total) ? dia : mejor, null as any | null);
+  }
+  estadoCobranza(): string {
+    const porcentaje = this.porcentajeCobrado();
+    if (porcentaje >= 85) return 'Cobranza saludable';
+    if (porcentaje >= 60) return 'Cobranza por mejorar';
+    return 'Cobranza requiere atención';
+  }
   maxVentas(): number { return Math.max(...this.ventasDiarias.map((x) => Number(x.total)), 1); }
   altura(valor: number): number { return Math.max(3, Math.round((Number(valor) / this.maxVentas()) * 100)); }
   maxProducto(): number { return Math.max(...this.productos.map((x) => Number(x.total)), 1); }

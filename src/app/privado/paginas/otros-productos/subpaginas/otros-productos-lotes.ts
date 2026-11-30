@@ -5,6 +5,7 @@ import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angul
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { FechaCalendarioComponent } from '../../../../compartido/fecha-calendario/fecha-calendario';
 
 interface LoteRegistro {
   compraLoteId: number;
@@ -91,7 +92,7 @@ interface ProveedorApi {
 @Component({
   selector: 'app-privado-otros-productos-lotes',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, FechaCalendarioComponent],
   templateUrl: './otros-productos-lotes.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-lotes.css'
