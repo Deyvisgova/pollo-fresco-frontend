@@ -5,7 +5,7 @@
       <p>Administra los productos disponibles para otros productos.</p>
     </div>
     <button class="boton boton--primario" (click)="abrirModalNuevo()">
-      Nuevo producto
+      <app-icon name="chevron-right"></app-icon>Nuevo producto
     </button>
   </header>
 
@@ -56,30 +56,20 @@
             </td>
             <td data-label="Acciones" class="tabla__acciones">
               <div class="tabla__acciones-contenido">
-                <button
-                  type="button"
-                  class="toggle"
-                  [class.toggle--activo]="producto.activo"
-                  (click)="toggleActivo(producto)"
-                  [attr.aria-label]="producto.activo ? 'Desactivar producto' : 'Activar producto'"
-                  [title]="producto.activo ? 'Desactivar producto' : 'Activar producto'"
-                  >
-                <span class="toggle__circulo"></span>
-                <span class="toggle__texto">{{ producto.activo ? 'Activo' : 'Inactivo' }}</span>
-              </button>
+                <button type="button" class="accion-producto accion-producto--estado" (click)="toggleActivo(producto)" [attr.aria-label]="producto.activo ? 'Inhabilitar producto' : 'Activar producto'" [title]="producto.activo ? 'Inhabilitar producto' : 'Activar producto'"><app-icon name="power"></app-icon></button>
               <button
-                class="boton boton--accion"
+                class="accion-producto accion-producto--editar"
                 (click)="seleccionarProducto(producto)"
                 title="Editar producto"
                 >
-                Editar
+                <app-icon name="pencil"></app-icon>
               </button>
               <button
-                class="boton boton--accion boton--peligro"
+                class="accion-producto accion-producto--eliminar"
                 (click)="eliminarProducto(producto)"
                 title="Eliminar producto"
                 >
-                Eliminar
+                <app-icon name="trash-2"></app-icon>
               </button>
             </div>
           </td>
@@ -103,7 +93,7 @@
           <h3>{{ modoEdicion ? 'Editar producto' : 'Nuevo producto' }}</h3>
           <p>Registra o actualiza el nombre del producto.</p>
         </div>
-        <button class="boton boton--texto" (click)="cerrarModal()">Cerrar</button>
+        <button class="boton boton--texto" (click)="cerrarModal()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
       </header>
       <div class="modal__grid">
         <label>
@@ -111,6 +101,7 @@
           <input
             type="text"
             [(ngModel)]="formulario.nombre"
+            maxlength="80"
             placeholder="Ej: Huevos de codorniz"
             />
           </label>
@@ -134,8 +125,8 @@
           <p class="modal__error">{{ mensajeError }}</p>
         }
         <div class="modal__acciones">
-          <button class="boton boton--primario" (click)="guardarProducto()">
-            {{ modoEdicion ? 'Actualizar producto' : 'Guardar producto' }}
+          <button class="boton boton--primario" (click)="guardarProducto()" [disabled]="cargando">
+            <app-icon name="save"></app-icon>{{ modoEdicion ? 'Actualizar producto' : 'Guardar producto' }}
           </button>
         </div>
       </div>

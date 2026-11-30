@@ -2,12 +2,13 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
+import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
 @Component({
   selector: 'app-privado-proveedores',
   // Componente informativo para la seccion de proveedores.
   standalone: true,
-  imports: [RouterModule],
+  imports: [RouterModule, IconoLucideComponent],
   templateUrl: './proveedores.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores.css'

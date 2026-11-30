@@ -1,7 +1,10 @@
 <section class="seccion">
-  <div class="seccion__encabezado">
-    <h2>Ventas registradas</h2>
-    <p>Historial de comprobantes emitidos en el sistema.</p>
+  <div class="seccion__encabezado modulo-cabecera">
+    <div class="modulo-cabecera__identidad">
+      <span class="modulo-cabecera__icono"><app-icon name="clipboard-list"></app-icon></span>
+      <div><span class="eyebrow">Control documental</span><h2>Ventas registradas</h2><p>Consulta, descarga y administra tus comprobantes.</p></div>
+    </div>
+    <span class="modulo-cabecera__contador"><strong>{{ ventasRegistradas.length }}</strong> comprobantes</span>
   </div>
 
   <article class="tarjeta">
@@ -9,19 +12,32 @@
       <div class="operacion-sunat__cabecera">
         <div>
           <h3>Resumen SUNAT de boletas</h3>
-          <p>Selecciona el dia de boletas pendientes y envia el resumen diario para recibir el CDR.</p>
+          <p>Envía las boletas pendientes de un día y recibe su CDR.</p>
         </div>
-        <span class="operacion-sunat__etiqueta">Solo boletas</span>
       </div>
-      <div class="operacion-sunat__acciones">
-        <label>
-          Fecha de boletas
-          <input type="date" [(ngModel)]="fechaResumen" />
-        </label>
-        <button type="button" class="boton boton--sunat" (click)="enviarResumen()" [disabled]="operandoSunat">
-          {{ operandoSunat ? 'Procesando...' : 'Enviar resumen' }}
+      @if (resumenesPendientes.length) {
+        <div class="pendientes-resumen-lista" aria-label="Días con boletas pendientes">
+          @for (pendiente of resumenesPendientes; track pendiente.fecha_documentos) {
+            <button
+              type="button"
+              class="pendiente-resumen"
+              [class.pendiente-resumen--activo]="fechaResumen === pendiente.fecha_documentos"
+              (click)="seleccionarResumenPendiente(pendiente)"
+              [attr.aria-pressed]="fechaResumen === pendiente.fecha_documentos">
+              <span class="pendiente-resumen__fecha">{{ (pendiente.fecha_documentos + 'T12:00:00') | date: 'dd/MM/yyyy' }}</span>
+              <span><strong>{{ pendiente.cantidad_boletas }}</strong> boletas</span>
+              <span class="pendiente-resumen__monto">S/ {{ pendiente.monto_total | number: '1.2-2' }}</span>
+              <span class="estado-sunat" data-estado="PENDIENTE">Pendiente</span>
+            </button>
+          }
+        </div>
+        <button type="button" class="boton boton--sunat" (click)="enviarResumen()" [disabled]="operandoSunat || !fechaResumen">
+          <app-icon name="cloud-upload"></app-icon>
+          {{ operandoSunat ? 'Procesando...' : 'Enviar resumen pendiente' }}
         </button>
-      </div>
+      } @else {
+        <div class="pendientes-vacio"><app-icon name="circle-check"></app-icon><span><strong>Todo está al día</strong>No hay boletas pendientes de envío.</span></div>
+      }
       @if (resumenes.length) {
         <div class="resumenes">
           @for (resumen of resumenes; track resumen) {
@@ -53,14 +69,35 @@
       }
     </section>
 
+    <div class="historial-contenido">
     <section class="historial-panel">
       <header class="historial-panel__cabecera">
         <div>
           <h3>Historial de comprobantes</h3>
-          <p>Filtra por tipo, cliente, documento, fecha y formato para imprimir o descargar.</p>
+          <p>Busca un comprobante y administra sus documentos desde las acciones.</p>
         </div>
-        <strong>{{ ventasRegistradas.length }} resultado(s)</strong>
+        <div class="historial-panel__meta">
+          <strong>{{ ventasRegistradas.length }} resultado(s)</strong>
+        </div>
       </header>
+
+      <div class="resumen-estados-sunat" aria-label="Resumen de estados SUNAT">
+        <button type="button" class="estado-resumen estado-resumen--pendiente" [class.estado-resumen--activo]="estadoSunatFiltro === 'PENDIENTE'" [attr.aria-pressed]="estadoSunatFiltro === 'PENDIENTE'" (click)="seleccionarEstadoSunat('PENDIENTE')">
+          <span class="estado-resumen__punto"></span><span><strong>{{ conteoEstadoSunat('PENDIENTE') }}</strong><small>Pendientes</small></span>
+        </button>
+        <button type="button" class="estado-resumen estado-resumen--aceptado" [class.estado-resumen--activo]="estadoSunatFiltro === 'ACEPTADO'" [attr.aria-pressed]="estadoSunatFiltro === 'ACEPTADO'" (click)="seleccionarEstadoSunat('ACEPTADO')">
+          <span class="estado-resumen__punto"></span><span><strong>{{ conteoEstadoSunat('ACEPTADO') }}</strong><small>Aceptados</small></span>
+        </button>
+        <button type="button" class="estado-resumen estado-resumen--observado" [class.estado-resumen--activo]="estadoSunatFiltro === 'OBSERVADO'" [attr.aria-pressed]="estadoSunatFiltro === 'OBSERVADO'" (click)="seleccionarEstadoSunat('OBSERVADO')">
+          <span class="estado-resumen__punto"></span><span><strong>{{ conteoEstadoSunat('OBSERVADO') }}</strong><small>Observados</small></span>
+        </button>
+        <button type="button" class="estado-resumen estado-resumen--error" [class.estado-resumen--activo]="estadoSunatFiltro === 'RECHAZADO'" [attr.aria-pressed]="estadoSunatFiltro === 'RECHAZADO'" (click)="seleccionarEstadoSunat('RECHAZADO')">
+          <span class="estado-resumen__punto"></span><span><strong>{{ conteoEstadoSunat('RECHAZADO') }}</strong><small>Con error</small></span>
+        </button>
+        <button type="button" class="estado-resumen estado-resumen--no-aplica" [class.estado-resumen--activo]="estadoSunatFiltro === 'NO_APLICA'" [attr.aria-pressed]="estadoSunatFiltro === 'NO_APLICA'" (click)="seleccionarEstadoSunat('NO_APLICA')">
+          <span class="estado-resumen__punto"></span><span><strong>{{ conteoEstadoSunat('NO_APLICA') }}</strong><small>No aplica</small></span>
+        </button>
+      </div>
 
       <div class="filtros">
         <label class="filtro-busqueda">
@@ -78,25 +115,23 @@
             <option value="nota-debito">Nota de debito</option>
           </select>
         </label>
-        <label>
-          Desde
-          <input type="date" [(ngModel)]="fechaDesde" />
-        </label>
-        <label>
-          Hasta
-          <input type="date" [(ngModel)]="fechaHasta" />
-        </label>
-        <label>
-          Formato
-          <select [(ngModel)]="formatoVoucher">
-            <option value="a4">A4</option>
-            <option value="ticket-80">Tiquetera laser 8 cm</option>
-            <option value="ticket-57">Tiquetera laser 5.7 cm</option>
-          </select>
-        </label>
+        <div class="filtro-periodo">
+          <span>Periodo del historial</span>
+          <div>
+            <label><small>Desde</small><div class="fecha-filtro-personalizada"><button type="button" class="fecha-filtro__trigger" (click)="abrirCalendarioFiltro('desde')"><span>{{ fechaDesde ? (fechaDesde | date:'dd/MM/yyyy') : 'Seleccionar' }}</span><app-icon name="calendar-days"></app-icon></button>@if (calendarioFiltroAbierto === 'desde') {<ng-container *ngTemplateOutlet="calendarioFiltro"></ng-container>}</div></label>
+            <label><small>Hasta</small><div class="fecha-filtro-personalizada"><button type="button" class="fecha-filtro__trigger" (click)="abrirCalendarioFiltro('hasta')"><span>{{ fechaHasta ? (fechaHasta | date:'dd/MM/yyyy') : 'Seleccionar' }}</span><app-icon name="calendar-days"></app-icon></button>@if (calendarioFiltroAbierto === 'hasta') {<ng-container *ngTemplateOutlet="calendarioFiltro"></ng-container>}</div></label>
+          </div>
+        </div>
         <button type="button" class="boton" (click)="cargarVentas()">Buscar</button>
         <button type="button" class="boton boton--suave" (click)="limpiarFiltros()">Limpiar</button>
       </div>
+      <ng-template #calendarioFiltro>
+        <div class="calendario-filtro-popover">
+          <div class="calendario-filtro-popover__cabecera"><button type="button" aria-label="Mes anterior" (click)="cambiarMesCalendarioFiltro(-1)">‹</button><strong>{{ calendarioFiltroTitulo }}</strong><button type="button" aria-label="Mes siguiente" (click)="cambiarMesCalendarioFiltro(1)">›</button></div>
+          <div class="calendario-filtro-popover__semana"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="calendario-filtro-popover__dias">@for (dia of diasCalendarioFiltro; track dia.fecha) {<button type="button" [class.otro-mes]="!dia.mesActual" [class.seleccionado]="dia.fecha === fechaDesde || dia.fecha === fechaHasta" (click)="seleccionarFechaFiltro(dia.fecha)">{{ dia.numero }}</button>}</div>
+        </div>
+      </ng-template>
     </section>
 
     @if (cargando) {
@@ -133,24 +168,20 @@
                 </td>
                 <td data-label="Acciones">
                   <div class="acciones-fila">
-                    <button type="button" class="icono" (click)="imprimir(venta)" title="Imprimir">Imprimir</button>
-                    <button type="button" class="icono" (click)="descargar(venta)" title="Descargar PDF">PDF</button>
-                    <button type="button" class="icono" (click)="compartir(venta)" title="Compartir">Enviar</button>
-                    <button type="button" class="icono" (click)="descargarXml(venta)" title="Descargar XML">XML</button>
-                    @if (tieneCdr(venta)) {
-                      <button type="button" class="icono" (click)="descargarCdr(venta)" title="Descargar CDR">CDR</button>
-                    }
+                      <button type="button" class="icono icono--documento" (click)="abrirDocumento(venta)" title="Acciones del comprobante" aria-label="Abrir acciones del comprobante"><app-icon name="ellipsis"></app-icon></button>
+                      <button type="button" class="icono icono--xml" (click)="descargarXml(venta)" title="Descargar XML" aria-label="Descargar XML"><app-icon name="file-code-2"></app-icon></button>
+                    <button type="button" class="icono icono--cdr" (click)="descargarCdr(venta)" [disabled]="!tieneCdr(venta)" [title]="tieneCdr(venta) ? 'Descargar CDR' : 'CDR aún no disponible'" aria-label="Descargar CDR"><app-icon name="file-check-2"></app-icon></button>
                     @if (puedeEnviarSunat(venta)) {
-                      <button type="button" class="icono icono--sunat" (click)="enviarSunat(venta)" title="Enviar o reintentar SUNAT">SUNAT</button>
+                      <button type="button" class="icono icono--sunat" (click)="enviarSunat(venta)" title="Enviar o reintentar SUNAT" aria-label="Enviar a SUNAT"><app-icon name="cloud-upload"></app-icon></button>
                     }
                     @if (puedeCrearNota(venta)) {
-                      <button type="button" class="icono icono--nota" (click)="abrirNota(venta)" title="Crear nota de credito">NC</button>
+                      <button type="button" class="icono icono--nota" (click)="abrirNota(venta)" title="Crear nota de crédito" aria-label="Crear nota de crédito"><app-icon name="file-minus-2"></app-icon></button>
                     }
                     @if (puedeCrearNotaDebito(venta)) {
-                      <button type="button" class="icono icono--debito" (click)="abrirNotaDebito(venta)" title="Crear nota de debito">ND</button>
+                      <button type="button" class="icono icono--debito" (click)="abrirNotaDebito(venta)" title="Crear nota de débito" aria-label="Crear nota de débito"><app-icon name="file-plus-2"></app-icon></button>
                     }
                     @if (puedeDarBaja(venta)) {
-                      <button type="button" class="icono icono--baja" (click)="abrirBaja(venta)" title="Comunicar baja a SUNAT">Baja</button>
+                      <button type="button" class="icono icono--baja" (click)="abrirBaja(venta)" title="Comunicar baja a SUNAT" aria-label="Comunicar baja a SUNAT"><app-icon name="ban"></app-icon></button>
                     }
                   </div>
                 </td>
@@ -165,8 +196,33 @@
         </table>
       </div>
     }
+    </div>
   </article>
 </section>
+
+  @if (ventaDocumento) {
+    <div class="modal-nota" (click)="cerrarDocumento()">
+      <div class="modal-nota__contenido modal-documento" (click)="$event.stopPropagation()">
+        <header class="modal-documento__cabecera">
+          <span class="modal-documento__icono"><app-icon name="printer"></app-icon></span>
+          <div><span class="eyebrow">Documento</span><h3>{{ ventaDocumento.serie }}-{{ ventaDocumento.numero }}</h3><p>Elige el tamaño para enviar, descargar o imprimir el PDF.</p></div>
+          <button type="button" class="icono" (click)="cerrarDocumento()" title="Cerrar" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
+        </header>
+
+        <div class="formatos-documento" role="radiogroup" aria-label="Formato del comprobante">
+          <button type="button" [class.activo]="formatoVoucher === 'a4'" (click)="formatoVoucher = 'a4'" role="radio" [attr.aria-checked]="formatoVoucher === 'a4'"><strong>A4</strong><small>Hoja completa</small></button>
+          <button type="button" [class.activo]="formatoVoucher === 'ticket-80'" (click)="formatoVoucher = 'ticket-80'" role="radio" [attr.aria-checked]="formatoVoucher === 'ticket-80'"><strong>80 mm</strong><small>Ticket estándar</small></button>
+          <button type="button" [class.activo]="formatoVoucher === 'ticket-57'" (click)="formatoVoucher = 'ticket-57'" role="radio" [attr.aria-checked]="formatoVoucher === 'ticket-57'"><strong>57 mm</strong><small>Ticket pequeño</small></button>
+        </div>
+
+        <div class="modal-documento__acciones">
+          <button type="button" class="boton boton--entregar" (click)="compartirDocumento()" [disabled]="!puedeEntregarDocumento()" [title]="puedeEntregarDocumento() ? (ventaDocumento.tipo_comprobante === 'factura' ? 'Enviar PDF y XML al cliente' : 'Enviar PDF al cliente') : 'Disponible cuando SUNAT acepte'"><app-icon name="send"></app-icon>Enviar</button>
+          <button type="button" class="boton boton--suave" (click)="descargarDocumento()"><app-icon name="file-down"></app-icon>Descargar PDF</button>
+          <button type="button" class="boton boton--sunat" (click)="imprimirDocumento()"><app-icon name="printer"></app-icon>Imprimir</button>
+        </div>
+      </div>
+    </div>
+  }
 
 @if (ventaNota) {
   <div class="modal-nota">

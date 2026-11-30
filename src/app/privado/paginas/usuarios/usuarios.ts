@@ -1,4 +1,5 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -6,7 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 import { UsuariosServicio, UsuarioApi } from '../../../servicios/usuarios.servicio';
-import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
 
 interface UsuarioFormulario {
   rol_id: number;
@@ -24,7 +24,7 @@ interface UsuarioFormulario {
 @Component({
   selector: 'app-privado-usuarios',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, SoloDigitosDirective],
   templateUrl: './usuarios.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './usuarios.css'
@@ -41,8 +41,19 @@ export class PrivadoUsuarios implements OnInit {
   mostrarErrorModal = false;
   consultaDni = '';
   consultaCargando = false;
+  mensajeConsultaDni = '';
+  dniVerificado = false;
+  registroManualDni = false;
   usuarioSeleccionado: UsuarioApi | null = null;
   formulario: UsuarioFormulario = this.crearFormularioVacio();
+
+  get usuariosActivos(): number {
+    return this.usuarios.filter((usuario) => usuario.activo).length;
+  }
+
+  get administradores(): number {
+    return this.usuarios.filter((usuario) => this.obtenerRolesPermitidos(usuario).includes(1)).length;
+  }
 
   roles = [
     { id: 1, nombre: 'Administrador' },
@@ -102,6 +113,10 @@ export class PrivadoUsuarios implements OnInit {
   }
 
   iniciarNuevo(): void {
+    this.dniVerificado = false;
+    this.registroManualDni = false;
+    this.mensajeError = '';
+    this.mensajeConsultaDni = '';
     this.modoEdicion = false;
     this.usuarioSeleccionado = null;
     this.formulario = this.crearFormularioVacio();
@@ -112,6 +127,8 @@ export class PrivadoUsuarios implements OnInit {
   }
 
   seleccionarUsuario(usuario: UsuarioApi): void {
+    this.mensajeError = '';
+    this.mensajeConsultaDni = '';
     this.modoEdicion = true;
     this.usuarioSeleccionado = usuario;
     this.formulario = {
@@ -138,17 +155,19 @@ export class PrivadoUsuarios implements OnInit {
     this.mostrarConfirmacion = false;
     this.consultaDni = '';
     this.consultaCargando = false;
+    this.mensajeConsultaDni = '';
+    this.mensajeError = '';
   }
 
   consultarDniReniec(): void {
     const dni = this.consultaDni.replace(/\D/g, '');
     if (dni.length !== 8) {
-      this.mensajeError = 'Ingresa un DNI valido de 8 digitos para consultar RENIEC.';
+      this.mensajeConsultaDni = 'Ingresa un DNI válido de 8 dígitos para consultar RENIEC.';
       return;
     }
 
     this.consultaCargando = true;
-    this.mensajeError = '';
+    this.mensajeConsultaDni = '';
 
     this.http
       .get<{ data?: Record<string, unknown>; success?: boolean; message?: string }>(
@@ -159,20 +178,30 @@ export class PrivadoUsuarios implements OnInit {
         next: (respuesta) => {
           const datos = respuesta?.data ?? {};
           if (!respuesta?.success || !Object.keys(datos).length) {
-            this.mensajeError = respuesta?.message || 'No se encontraron datos para ese DNI.';
+            this.mensajeConsultaDni = respuesta?.message || 'No se encontraron datos para ese DNI.';
             return;
           }
 
           this.autocompletarDesdeDni(datos, dni);
           this.consultaDni = '';
+          this.mensajeConsultaDni = '';
         },
         error: () => {
-          this.mensajeError = 'No pudimos conectar con RENIEC. Revisa el DNI e intenta nuevamente.';
+          if (this.mostrarModal) {
+            this.mensajeConsultaDni = 'No pudimos conectar con RENIEC. Revisa el DNI e intenta nuevamente.';
+          }
+          this.consultaCargando = false;
         },
         complete: () => {
           this.consultaCargando = false;
         }
       });
+  }
+
+  habilitarRegistroManualDni(): void {
+    this.registroManualDni = true;
+    this.dniVerificado = false;
+    this.mensajeConsultaDni = '';
   }
 
   guardarUsuario(): void {
@@ -232,8 +261,8 @@ export class PrivadoUsuarios implements OnInit {
   async eliminarUsuario(usuario: UsuarioApi): Promise<void> {
     const confirmacion = await this.confirmacionServicio.confirmar({
       titulo: 'Eliminar usuario',
-      mensaje: `Deseas eliminar a ${usuario.nombres} ${usuario.apellidos}?`,
-      detalle: 'Esta accion no se puede deshacer.',
+      mensaje: `¿Deseas eliminar a ${usuario.nombres} ${usuario.apellidos}?`,
+      detalle: 'Esta acción no se puede deshacer.',
       textoConfirmar: 'Eliminar',
       tipo: 'peligro'
     });
@@ -342,8 +371,14 @@ export class PrivadoUsuarios implements OnInit {
     const apellidos = this.formulario.apellidos.trim();
     const email = this.formulario.email.trim();
     const emailValido = /^[^@]+@[^@]+\.[^@]+$/.test(email);
+    const usuarioValido = /^[A-Za-z0-9._-]{3,30}$/.test(usuario);
+    const nombreValido = /^[\p{L}\s'.-]{2,80}$/u.test(nombres);
+    const apellidosValidos = /^[\p{L}\s'.-]{2,100}$/u.test(apellidos);
+    const telefonoValido = !this.formulario.telefono || /^\d{9}$/.test(this.formulario.telefono);
+    const rolesValidos = this.formulario.roles_permitidos.length > 0
+      && this.formulario.roles_permitidos.includes(this.formulario.rol_id);
 
-    if (!usuario || !nombres || !apellidos || !emailValido) {
+    if (!usuarioValido || !nombreValido || !apellidosValidos || !emailValido || !telefonoValido || !rolesValidos) {
       return false;
     }
 
@@ -370,6 +405,8 @@ export class PrivadoUsuarios implements OnInit {
   }
 
   private autocompletarDesdeDni(datos: Record<string, unknown>, dni: string): void {
+    this.dniVerificado = true;
+    this.registroManualDni = false;
     const apellidoPaterno = String(datos['apellido_paterno'] ?? '');
     const apellidoMaterno = String(datos['apellido_materno'] ?? '');
     const nombres = String(datos['nombres'] ?? datos['nombre'] ?? '');
@@ -425,7 +462,7 @@ export class PrivadoUsuarios implements OnInit {
 
   private obtenerMensajeError(error: any): string {
     if (error?.status === 401) {
-      return 'Tu sesion expiro. Inicia sesion nuevamente para continuar.';
+      return 'Tu sesión expiró. Inicia sesión nuevamente para continuar.';
     }
 
     if (error?.status === 422 && error?.error?.errors) {

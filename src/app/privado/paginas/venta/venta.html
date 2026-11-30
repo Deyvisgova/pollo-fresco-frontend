@@ -1,7 +1,12 @@
 <section class="seccion">
-  <div class="seccion__encabezado">
-    <h2>Facturacion electronica</h2>
-    <p>Emite comprobantes peruanos de forma rapida y sin pasos innecesarios.</p>
+  <div class="seccion__encabezado modulo-cabecera">
+    <div class="modulo-cabecera__identidad">
+      <span class="modulo-cabecera__icono"><app-icon name="shopping-cart"></app-icon></span>
+      <div><span class="eyebrow">Gestión de ventas</span><h2>Facturación electrónica</h2><p>Emite comprobantes peruanos de forma rápida y segura.</p></div>
+    </div>
+    <div class="modulo-cabecera__acciones">
+      <span class="estado-emision">{{ tipoComprobante === 'nota-venta' ? 'Documento interno' : 'SUNAT pendiente' }}</span>
+    </div>
   </div>
 
   <div class="seccion__contenido">
@@ -18,33 +23,20 @@
       <p class="pedido-origen pedido-origen--cargando">Cargando informacion del pedido...</p>
     }
 
+    <div class="facturacion-workspace">
     <article class="tarjeta tarjeta--principal">
-      <header class="tarjeta__encabezado">
-        <div>
-          <span class="eyebrow">Emision de venta</span>
-          <h3>Emitir comprobante</h3>
-          <p>La nota de venta es interna; la boleta y la factura corresponden al flujo electrónico.</p>
-        </div>
-        <span class="estado-emision">
-          {{ tipoComprobante === 'nota-venta' ? 'Documento interno: no se envía a SUNAT' : 'SUNAT: pendiente hasta enviar' }}
-        </span>
-      </header>
-
       <div class="bloque-dos-columnas">
         <div class="tarjeta__seccion tarjeta__seccion--sin-borde">
           <div class="tarjeta__titulo">
-            <h4>Cliente</h4>
+            <div><h4>Cliente</h4></div>
           </div>
 
           <div class="busqueda-documento">
-            <div class="campo">
-              <label>Tipo</label>
-              <select [(ngModel)]="tipoDocumentoCliente" (ngModelChange)="cambiarTipoDocumento()"
-                [disabled]="tipoComprobante === 'factura'">
-                <option value="ruc">RUC</option>
-                <option value="dni">DNI</option>
-              </select>
-            </div>
+            @if (tipoComprobante === 'nota-venta') {
+              <div class="campo"><label>Documento</label><select [(ngModel)]="tipoDocumentoCliente" (ngModelChange)="cambiarTipoDocumento()"><option value="ruc">RUC</option><option value="dni">DNI</option></select></div>
+            } @else {
+              <div class="campo"><label>Documento</label><div class="documento-requerido"><strong>{{ tipoComprobante === 'factura' ? 'RUC' : 'DNI' }}</strong></div></div>
+            }
             <div class="campo">
               <label>Numero</label>
               <input
@@ -55,7 +47,8 @@
                 placeholder="Ingresa DNI o RUC"
                 />
               </div>
-              <div class="campo">
+              <div class="campo campo--consulta-accion">
+                <label>Consulta</label>
                 <button
                   type="button"
                   class="boton boton--secundario"
@@ -65,13 +58,11 @@
                 <app-icon name="search"></app-icon>
                 {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
               </button>
-              @if (mensajeError) {
-                <small class="mensaje-error"
-                  >{{ mensajeError }}</small
-                  >
-                }
               </div>
             </div>
+            @if (mensajeError) {
+              <small class="mensaje-error">{{ mensajeError }} <button type="button" class="boton" (click)="habilitarRegistroManualCliente()">Registrar manualmente</button></small>
+            }
 
             @if (cliente.documento || cliente.nombre) {
               <div class="cliente-identificado">
@@ -85,6 +76,7 @@
                 <label>{{ tipoDocumentoCliente === 'ruc' ? 'Razon social' : 'Nombre completo' }}</label>
                 <input
                   [(ngModel)]="cliente.nombre"
+                  [readOnly]="!registroManualCliente"
                   type="text"
                   placeholder="Cliente"
                   />
@@ -93,6 +85,7 @@
                   <label>Direccion</label>
                   <input
                     [(ngModel)]="cliente.direccion"
+                    [readOnly]="documentoClienteVerificado === 'RUC'"
                     type="text"
                     placeholder="Direccion completa"
                     />
@@ -102,13 +95,13 @@
 
               <div class="tarjeta__seccion tarjeta__seccion--sin-borde">
                 <div class="tarjeta__titulo">
-                  <h4>Comprobante</h4>
-                  <span class="nota">Datos principales de emision.</span>
+                  <div><h4>Comprobante</h4></div>
+                  <span class="nota">Define el documento requerido.</span>
                 </div>
 
-                <div class="formulario-grid formulario-grid--comprobante">
+                <div class="formulario-grid formulario-grid--comprobante comprobante-eleccion">
                   <div class="campo">
-                    <label>Tipo</label>
+                    <label>Tipo de comprobante</label>
                     <select
                       [(ngModel)]="tipoComprobante"
                       (ngModelChange)="actualizarSerieNumero()"
@@ -119,29 +112,33 @@
                     </select>
                   </div>
                   <div class="campo">
-                    <label>Serie</label>
-                    <input [(ngModel)]="serie" type="text" placeholder="Automática" readonly />
-                  </div>
-                  <div class="campo">
-                    <label>Numero</label>
-                    <input [(ngModel)]="numero" type="text" placeholder="Automático" readonly />
-                  </div>
-                  <div class="campo">
                     <label>Fecha</label>
-                    <input [(ngModel)]="fechaEmision" type="date" />
+                    <div class="fecha-personalizada">
+                      <button type="button" class="fecha-personalizada__trigger" (click)="calendarioAbierto = !calendarioAbierto">
+                        <span>{{ fechaEmision | date:'dd/MM/yyyy' }}</span>
+                        <app-icon name="calendar-days"></app-icon>
+                      </button>
+                      @if (calendarioAbierto) {
+                        <div class="calendario-popover">
+                          <div class="calendario-popover__cabecera">
+                            <button type="button" aria-label="Mes anterior" (click)="cambiarMesCalendario(-1)">‹</button>
+                            <strong>{{ calendarioTitulo }}</strong>
+                            <button type="button" aria-label="Mes siguiente" (click)="cambiarMesCalendario(1)">›</button>
+                          </div>
+                          <div class="calendario-popover__semana"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                          <div class="calendario-popover__dias">
+                            @for (dia of diasCalendario; track dia.fecha) {
+                              <button type="button" [class.otro-mes]="!dia.mesActual" [class.seleccionado]="dia.fecha === fechaEmision" (click)="seleccionarFechaEmision(dia.fecha)">{{ dia.numero }}</button>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
                   </div>
-                  <div class="campo">
-                    <label>Moneda</label>
-                    <select [(ngModel)]="moneda">
-                      <option value="PEN">Soles</option>
-                    </select>
-                  </div>
-                  <div class="campo">
-                    <label>Pago</label>
-                    <select [(ngModel)]="formaPago">
-                      <option>Contado</option>
-                    </select>
-                  </div>
+                </div>
+                <div class="comprobante-automatico" aria-label="Datos automáticos del comprobante">
+                  <div><span>Serie y número</span><strong>{{ serie }}-{{ numero }}</strong></div>
+                  <div><span>Moneda</span><strong>Soles</strong></div>
                 </div>
               </div>
             </div>
@@ -248,6 +245,7 @@
                     }
                   </div>
 
+                  <aside class="venta-cobro" aria-label="Cobro y resumen de la venta">
                   <div class="detalle-resumen">
                     <div class="metodos-pago">
                       <h5>Metodo de pago:</h5>
@@ -304,6 +302,25 @@
                             <input [value]="vuelto | number: '1.2-2'" type="text" disabled />
                           </div>
                         </div>
+                      } @else {
+                        <div class="metodos-pago__digital">
+                          <div class="pago-seleccionado">
+                            <app-icon name="circle-check"></app-icon>
+                            <span>Pago con <strong>{{ metodoPagoSeleccionado | titlecase }}</strong></span>
+                          </div>
+                          <div class="campo campo--referencia-pago">
+                            <label for="referencia-pago">Numero de operacion o referencia</label>
+                            <input
+                              id="referencia-pago"
+                              [(ngModel)]="referenciaPago"
+                              type="text"
+                              maxlength="80"
+                              autocomplete="off"
+                              placeholder="Ej: 78451236"
+                            />
+                            <small>Servira para comprobar la operacion despues.</small>
+                          </div>
+                        </div>
                       }
                     </div>
 
@@ -338,8 +355,10 @@
                       {{ guardandoVenta ? 'Guardando...' : 'Emitir comprobante' }}
                     </button>
                   </footer>
+                  </aside>
 
                 </article>
+    </div>
 
               </div>
             </section>
@@ -379,46 +398,34 @@
               @if (mostrarModalVoucher && ultimaVentaEmitida) {
                 <div class="modal">
                   <div class="modal__contenido modal__contenido--voucher">
-                    <h4>Comprobante emitido</h4>
-                    <p class="nota">Selecciona el formato y la accion que deseas realizar.</p>
-                    <div class="campo">
-                      <label>Formato de comprobante</label>
-                      <select [(ngModel)]="formatoVoucher">
-                        <option value="a4">A4</option>
-                        <option value="ticket-80">Tiquetera laser 8 cm</option>
-                        <option value="ticket-57">Tiquetera laser 5.7 cm</option>
-                      </select>
+                    <header class="voucher-cabecera">
+                      <span class="voucher-cabecera__icono"><app-icon name="circle-check"></app-icon></span>
+                      <div><span class="eyebrow">Venta registrada</span><h4>Comprobante emitido</h4><p>{{ ultimaVentaEmitida.serie }}-{{ ultimaVentaEmitida.numero }}</p></div>
+                      <button type="button" class="voucher-cabecera__cerrar" (click)="cerrarModalVoucher()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
+                    </header>
+                    <div class="voucher-envio-automatico" [class.voucher-envio-automatico--listo]="comprobanteAceptadoSunat || ultimaVentaEmitida.serie.startsWith('B') || ultimaVentaEmitida.serie.startsWith('NV')">
+                      <app-icon [name]="guardandoVenta ? 'clock' : 'circle-check'"></app-icon>
+                      <span>{{ estadoEnvioAutomatico }}</span>
                     </div>
-                    <div class="acciones-voucher__botones">
-                      <button class="boton-icono-accion" type="button" (click)="imprimirVoucher()" title="Imprimir">
-                        Imp.
-                      </button>
-                      <button class="boton-icono-accion" type="button" (click)="descargarVoucher()" title="Descargar PDF">
-                        PDF
-                      </button>
-                      <button class="boton-icono-accion" type="button" (click)="enviarVoucher()" title="Enviar">
-                        Env.
-                      </button>
-                      <button class="boton-icono-accion" type="button" (click)="descargarXmlVoucher()" title="Descargar XML">
-                        XML
-                      </button>
-                      <button
-                        class="boton-icono-accion"
-                        type="button"
-                        (click)="enviarSunat()"
-                        [disabled]="guardandoVenta || ultimaVentaEmitida.serie.startsWith('NV')"
-                        title="Enviar factura a SUNAT"
-                        >
-                      SUNAT
-                    </button>
-                  </div>
-                  <div class="modal__acciones">
+                    <div class="voucher-acciones-rapidas">
+                      <div class="voucher-accion-imprimir">
+                        <div class="voucher-accion-imprimir__titulo"><app-icon name="printer"></app-icon><span><strong>Imprimir</strong><small>Elige un tamaño</small></span></div>
+                        <div class="voucher-tamanos-mini" role="radiogroup" aria-label="Tamaño de impresión">
+                          <button type="button" (click)="imprimirEnFormato('a4')" title="Imprimir en A4">A4</button>
+                          <button type="button" (click)="imprimirEnFormato('ticket-80')" title="Imprimir en ticket de 80 mm">80 mm</button>
+                          <button type="button" (click)="imprimirEnFormato('ticket-57')" title="Imprimir en ticket de 57 mm">57 mm</button>
+                        </div>
+                      </div>
+                      <button class="boton-icono-accion boton-icono-accion--principal" type="button" (click)="enviarVoucher()" [disabled]="!comprobantePuedeEntregarse"><app-icon name="send"></app-icon><span><strong>Enviar al cliente</strong><small>{{ archivosEntregaCliente }}</small></span></button>
+                    </div>
+                  <div class="modal__acciones voucher-finalizar">
                     <button
                       type="button"
                       class="boton boton--secundario"
                       (click)="cerrarModalVoucher()"
                       >
-                      Cerrar
+                      <app-icon name="circle-check"></app-icon>
+                      Finalizar venta
                     </button>
                   </div>
                 </div>

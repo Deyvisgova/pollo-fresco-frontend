@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, finalize, map, tap } from 'rxjs';
 import { SesionServicio } from './sesion.servicio';
 
 export interface ConfiguracionEmpresa {
@@ -18,21 +18,24 @@ interface RespuestaConfiguracionEmpresa {
 }
 
 const CONFIGURACION_POR_DEFECTO: ConfiguracionEmpresa = {
-  nombreEmpresa: 'Nombre de la empresa',
+  nombreEmpresa: 'EL POLLO FRESCO',
   logoUrl: ''
 };
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracionEmpresaServicio {
   private readonly apiBase = '/api';
-  readonly configuracion = signal<ConfiguracionEmpresa>(CONFIGURACION_POR_DEFECTO);
+  private readonly claveCache = 'configuracion_empresa';
+  readonly configuracion = signal<ConfiguracionEmpresa>(this.cargarCache());
+  readonly cargada = signal(false);
 
   constructor(
     private readonly http: HttpClient,
     private readonly sesionServicio: SesionServicio
   ) {
-    localStorage.removeItem('configuracion_empresa');
-    this.sincronizarConServidor().subscribe({ error: () => undefined });
+    this.sincronizarConServidor()
+      .pipe(finalize(() => this.cargada.set(true)))
+      .subscribe({ error: () => undefined });
   }
 
   guardarConfiguracion(configuracion: ConfiguracionEmpresa): void {
@@ -42,6 +45,7 @@ export class ConfiguracionEmpresaServicio {
     };
 
     this.configuracion.set(configuracionLimpia);
+    localStorage.setItem(this.claveCache, JSON.stringify(configuracionLimpia));
   }
 
   guardarConfiguracionServidor(configuracion: ConfiguracionEmpresa): Observable<ConfiguracionEmpresa> {
@@ -113,5 +117,21 @@ export class ConfiguracionEmpresaServicio {
       nombreEmpresa: respuesta.nombre_empresa?.trim() || CONFIGURACION_POR_DEFECTO.nombreEmpresa,
       logoUrl: respuesta.logo_url?.trim() || ''
     };
+  }
+
+  private cargarCache(): ConfiguracionEmpresa {
+    try {
+      const guardada = localStorage.getItem(this.claveCache);
+      if (!guardada) {
+        return CONFIGURACION_POR_DEFECTO;
+      }
+      const datos = JSON.parse(guardada) as Partial<ConfiguracionEmpresa>;
+      return {
+        nombreEmpresa: datos.nombreEmpresa?.trim() || CONFIGURACION_POR_DEFECTO.nombreEmpresa,
+        logoUrl: datos.logoUrl?.trim() || ''
+      };
+    } catch {
+      return CONFIGURACION_POR_DEFECTO;
+    }
   }
 }

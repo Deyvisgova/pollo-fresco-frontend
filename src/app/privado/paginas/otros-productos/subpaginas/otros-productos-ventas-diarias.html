@@ -118,9 +118,11 @@
                       <small class="stock-advertencia">Precio total libre</small>
                     }
                   </td>
-                  <td data-label="Acciones" class="seccion__acciones-fila">
-                    <button type="button" class="boton boton--texto boton--peligro" (click)="quitarFila(i)" [disabled]="cerrado">Quitar fila</button>
-                    <button type="button" class="boton boton--texto" (click)="limpiarFila(i)" [disabled]="cerrado">Limpiar fila</button>
+                  <td data-label="Acciones" class="col-acciones">
+                    <div class="seccion__acciones-fila">
+                      <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(i)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
+                      <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(i)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
+                    </div>
                   </td>
                 </tr>
               }

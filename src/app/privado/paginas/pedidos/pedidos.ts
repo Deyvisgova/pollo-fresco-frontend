@@ -1,4 +1,5 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { CommonModule } from '@angular/common';
 import {
   HttpClient,
@@ -17,6 +18,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import type * as Leaflet from 'leaflet';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
@@ -172,10 +174,10 @@ interface EstadoVentaDiariaPedidoApi {
 @Component({
   selector: 'app-privado-pedidos',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective],
   templateUrl: './pedidos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './pedidos.css',
+  styleUrls: ['./pedidos.css', './pedidos-cliente-modal.css'],
 })
 export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
@@ -199,6 +201,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   terminoCliente = '';
   clientesSugeridos: PedidoCliente[] = [];
   clienteSeleccionado: PedidoCliente | null = null;
+  buscandoClientes = false;
+  private busquedaClienteTimer: ReturnType<typeof setTimeout> | null = null;
+  private busquedaClienteSuscripcion: Subscription | null = null;
+  private busquedaClienteId = 0;
 
   fechaHoraCreacion = '';
   fechaHoraPagoActual = '';
@@ -216,6 +222,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   consultaCargando = false;
   guardandoCliente = false;
   formularioCliente: ClienteFormulario = this.crearFormularioCliente();
+  erroresFormularioCliente: Partial<Record<keyof ClienteFormulario, string>> = {};
+  mensajeCliente = '';
+  documentoClienteVerificado: 'DNI' | 'RUC' | null = null;
+  registroManualCliente = false;
 
   estadoDestino: 2 | 3 | 5 = 2;
   motivoCancelacion = '';
@@ -311,6 +321,12 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
   ngOnDestroy(): void {
     this.detenerActualizacionCuenta();
+
+    if (this.busquedaClienteTimer !== null) {
+      clearTimeout(this.busquedaClienteTimer);
+      this.busquedaClienteTimer = null;
+    }
+    this.busquedaClienteSuscripcion?.unsubscribe();
 
     if (this.relojPedidoTimer !== null) {
       clearInterval(this.relojPedidoTimer);
@@ -609,26 +625,54 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
   buscarClientes(): void {
     const termino = this.terminoCliente.trim();
-    if (!termino) {
+
+    if (this.busquedaClienteTimer !== null) {
+      clearTimeout(this.busquedaClienteTimer);
+      this.busquedaClienteTimer = null;
+    }
+    this.busquedaClienteSuscripcion?.unsubscribe();
+    this.busquedaClienteSuscripcion = null;
+    this.buscandoClientes = false;
+
+    if (termino.length < 2) {
       this.clientesSugeridos = [];
       return;
     }
 
-    this.http
-      .get<
-        PedidoCliente[]
-      >(`/api/clientes?search=${encodeURIComponent(termino)}`, { headers: this.obtenerHeaders() })
-      .subscribe({
-        next: (clientes) => {
-          this.clientesSugeridos = clientes.slice(0, 6);
-        },
-        error: () => {
-          this.clientesSugeridos = [];
-        },
-      });
+    const busquedaId = ++this.busquedaClienteId;
+    this.busquedaClienteTimer = setTimeout(() => {
+      this.busquedaClienteTimer = null;
+      this.buscandoClientes = true;
+      const params = new HttpParams().set('search', termino).set('limit', '8');
+
+      this.busquedaClienteSuscripcion = this.http
+        .get<PedidoCliente[]>('/api/clientes', {
+          headers: this.obtenerHeaders(),
+          params,
+        })
+        .subscribe({
+          next: (clientes) => {
+            if (busquedaId !== this.busquedaClienteId || this.terminoCliente.trim() !== termino) {
+              return;
+            }
+            this.clientesSugeridos = clientes;
+            this.buscandoClientes = false;
+          },
+          error: () => {
+            if (busquedaId === this.busquedaClienteId) {
+              this.clientesSugeridos = [];
+              this.buscandoClientes = false;
+            }
+          },
+        });
+    }, 300);
   }
 
   seleccionarCliente(cliente: PedidoCliente): void {
+    this.busquedaClienteId++;
+    this.busquedaClienteSuscripcion?.unsubscribe();
+    this.busquedaClienteSuscripcion = null;
+    this.buscandoClientes = false;
     this.clienteSeleccionado = cliente;
     this.terminoCliente =
       `${cliente.nombres} ${cliente.apellidos ?? ''}`.trim();
@@ -636,8 +680,12 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   abrirModalCliente(): void {
+    this.documentoClienteVerificado = null;
+    this.registroManualCliente = false;
     this.formularioCliente = this.crearFormularioCliente();
     this.consultaDocumento = '';
+    this.erroresFormularioCliente = {};
+    this.mensajeCliente = '';
     this.mostrarModalCliente = true;
   }
 
@@ -645,14 +693,16 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.mostrarModalCliente = false;
     this.consultaCargando = false;
     this.guardandoCliente = false;
+    this.erroresFormularioCliente = {};
+    this.mensajeCliente = '';
   }
 
   consultarDocumentoApi(): void {
-    this.mensajeError = '';
+    this.mensajeCliente = '';
     const documento = this.consultaDocumento.trim();
 
     if (!/^\d+$/.test(documento)) {
-      this.mensajeError = 'El documento solo debe contener digitos.';
+      this.mensajeCliente = 'El documento solo debe contener dígitos.';
       return;
     }
 
@@ -672,22 +722,27 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return;
     }
 
-    this.mensajeError = 'El documento debe tener 8 (DNI) u 11 (RUC) digitos.';
+    this.mensajeCliente = 'El documento debe tener 8 dígitos (DNI) u 11 dígitos (RUC).';
   }
 
   guardarClienteDesdeModal(): void {
+    if (!this.validarFormularioCliente()) {
+      this.mensajeCliente = 'Revisa los campos señalados antes de guardar.';
+      return;
+    }
     this.guardandoCliente = true;
+    this.mensajeCliente = '';
 
     const payload = {
-      dni: this.formularioCliente.dni || null,
-      ruc: this.formularioCliente.ruc || null,
-      nombres: this.formularioCliente.nombres || '',
-      apellidos: this.formularioCliente.apellidos || '',
-      nombre_empresa: this.formularioCliente.nombreEmpresa || '',
-      celular: this.formularioCliente.celular || '',
-      direccion: this.formularioCliente.direccion || '',
-      direccion_fiscal: this.formularioCliente.direccionFiscal || '',
-      referencias: this.formularioCliente.referencias || '',
+      dni: this.formularioCliente.dni.trim() || null,
+      ruc: this.formularioCliente.ruc.trim() || null,
+      nombres: this.formularioCliente.nombres.trim(),
+      apellidos: this.formularioCliente.apellidos.trim(),
+      nombre_empresa: this.formularioCliente.nombreEmpresa.trim() || null,
+      celular: this.formularioCliente.celular.trim() || null,
+      direccion: this.formularioCliente.direccion.trim() || null,
+      direccion_fiscal: this.formularioCliente.direccionFiscal.trim() || null,
+      referencias: this.formularioCliente.referencias.trim() || null,
     };
 
     this.http
@@ -702,7 +757,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         },
         error: (error) => {
           this.guardandoCliente = false;
-          this.mensajeError = this.extraerError(
+          this.mensajeCliente = this.extraerError(
             error,
             'No se pudo guardar el cliente.',
           );
@@ -711,8 +766,38 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   limpiarFormularioCliente(): void {
+    this.documentoClienteVerificado = null;
+    this.registroManualCliente = false;
     this.consultaDocumento = '';
     this.formularioCliente = this.crearFormularioCliente();
+    this.erroresFormularioCliente = {};
+    this.mensajeCliente = '';
+  }
+
+  habilitarRegistroManualCliente(): void {
+    this.registroManualCliente = true;
+    this.documentoClienteVerificado = null;
+    this.mensajeCliente = '';
+  }
+
+  private validarFormularioCliente(): boolean {
+    const errores: Partial<Record<keyof ClienteFormulario, string>> = {};
+    const dni = this.formularioCliente.dni.trim();
+    const ruc = this.formularioCliente.ruc.trim();
+    const nombres = this.formularioCliente.nombres.trim();
+    const empresa = this.formularioCliente.nombreEmpresa.trim();
+    const celular = this.formularioCliente.celular.trim();
+    if (!dni && !ruc) { errores.dni = 'Ingresa un DNI o un RUC.'; errores.ruc = 'Ingresa un DNI o un RUC.'; }
+    if (dni && !/^\d{8}$/.test(dni)) errores.dni = 'El DNI debe tener exactamente 8 dígitos.';
+    if (ruc && !/^\d{11}$/.test(ruc)) errores.ruc = 'El RUC debe tener exactamente 11 dígitos.';
+    if (dni && !nombres) errores.nombres = 'Ingresa el nombre de la persona asociada al DNI.';
+    if (ruc && !empresa) errores.nombreEmpresa = 'Ingresa la razón social asociada al RUC.';
+    if (celular && !/^\d{9}$/.test(celular)) errores.celular = 'El celular debe tener 9 dígitos.';
+    if (this.formularioCliente.apellidos.trim().length > 80) errores.apellidos = 'Máximo 80 caracteres.';
+    if (nombres.length > 80) errores.nombres = 'Máximo 80 caracteres.';
+    if (empresa.length > 100) errores.nombreEmpresa = 'Máximo 100 caracteres.';
+    this.erroresFormularioCliente = errores;
+    return Object.keys(errores).length === 0;
   }
 
   actualizarBusquedaProductos(): void {
@@ -2539,7 +2624,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       .subscribe({
         next: (response) => {
           if (!response?.success || !response?.data) {
-            this.mensajeError =
+            this.mensajeCliente =
               response?.message || 'No se encontraron datos del documento.';
             return;
           }
@@ -2547,7 +2632,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           this.consultaDocumento = '';
         },
         error: () => {
-          this.mensajeError =
+          this.mensajeCliente =
             'No se pudo consultar el documento en API externa.';
         },
         complete: () => {
@@ -2557,6 +2642,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private autocompletarDesdeDni(data: Record<string, unknown>): void {
+    this.documentoClienteVerificado = 'DNI';
+    this.registroManualCliente = false;
     this.formularioCliente.dni = String(
       data['numero'] ?? this.consultaDocumento,
     );
@@ -2566,6 +2653,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private autocompletarDesdeRuc(data: Record<string, unknown>): void {
+    this.documentoClienteVerificado = 'RUC';
+    this.registroManualCliente = false;
     this.formularioCliente.ruc = String(data['ruc'] ?? this.consultaDocumento);
     this.formularioCliente.nombreEmpresa = String(
       data['nombre_o_razon_social'] ?? '',

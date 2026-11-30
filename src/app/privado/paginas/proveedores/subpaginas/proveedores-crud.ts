@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { SoloDigitosDirective } from '../../../../compartido/directivas/solo-digitos.directive';
 
 interface ProveedorApi {
   proveedor_id: number;
@@ -14,9 +16,11 @@ interface ProveedorApi {
   apellidos: string | null;
   nombre_empresa: string | null;
   direccion: string | null;
+  direccion_fiscal: string | null;
   telefono: string | null;
   creado_en: string;
   actualizado_en: string;
+  activo: boolean;
 }
 
 interface ProveedorFormulario {
@@ -27,13 +31,14 @@ interface ProveedorFormulario {
   apellidos: string;
   nombreEmpresa: string;
   direccion: string;
+  direccionFiscal: string;
   telefono: string;
 }
 
 @Component({
   selector: 'app-privado-proveedores-crud',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule],
+  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, SoloDigitosDirective],
   templateUrl: './proveedores-crud.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-crud.css'
@@ -45,9 +50,13 @@ export class PrivadoProveedoresCrud implements OnInit {
   consultaResultado: Record<string, unknown> | null = null;
   consultaError = '';
   consultaCargando = false;
+  documentoVerificado: 'DNI' | 'RUC' | null = null;
+  registroManualDocumento = false;
   cargando = false;
   guardando = false;
   mostrarModalRegistro = false;
+  proveedorSeleccionado: ProveedorApi | null = null;
+  erroresFormulario: Partial<Record<keyof ProveedorFormulario, string>> = {};
   filtro = '';
 
   proveedores: ProveedorApi[] = [];
@@ -60,6 +69,7 @@ export class PrivadoProveedoresCrud implements OnInit {
     apellidos: '',
     nombreEmpresa: '',
     direccion: '',
+    direccionFiscal: '',
     telefono: ''
   };
 
@@ -81,6 +91,29 @@ export class PrivadoProveedoresCrud implements OnInit {
 
   get esVendedor(): boolean {
     return this.sesionServicio.usuarioEsRol('vendedor');
+  }
+
+  get proveedoresEmpresa(): number {
+    return this.proveedores.filter((proveedor) => Boolean(proveedor.ruc?.trim())).length;
+  }
+
+  get proveedoresPersona(): number {
+    return this.proveedores.filter((proveedor) => !proveedor.ruc?.trim()).length;
+  }
+
+  nombreProveedor(proveedor: ProveedorApi): string {
+    return proveedor.nombre_empresa?.trim()
+      || `${proveedor.nombres ?? ''} ${proveedor.apellidos ?? ''}`.trim()
+      || 'Proveedor sin nombre';
+  }
+
+  descripcionProveedor(proveedor: ProveedorApi): string {
+    const persona = `${proveedor.nombres ?? ''} ${proveedor.apellidos ?? ''}`.trim();
+    return proveedor.ruc?.trim() ? (persona ? `Contacto: ${persona}` : 'Empresa') : 'Persona natural';
+  }
+
+  inicialesProveedor(proveedor: ProveedorApi): string {
+    return this.nombreProveedor(proveedor).split(/\s+/).slice(0, 2).map((parte) => parte.charAt(0)).join('').toUpperCase();
   }
 
   abrirModalRegistro(): void {
@@ -146,8 +179,26 @@ export class PrivadoProveedoresCrud implements OnInit {
     this.consultaError = '';
   }
 
+  limpiarErrorCampo(campo: keyof ProveedorFormulario): void {
+    const errores = { ...this.erroresFormulario };
+    delete errores[campo];
+    if (campo === 'dni' || campo === 'ruc') {
+      delete errores.dni;
+      delete errores.ruc;
+    }
+    if (campo === 'nombres' || campo === 'nombreEmpresa') {
+      delete errores.nombres;
+      delete errores.nombreEmpresa;
+    }
+    this.erroresFormulario = errores;
+  }
+
   guardarProveedor(): void {
     if (this.esVendedor) {
+      return;
+    }
+
+    if (!this.validarFormulario()) {
       return;
     }
 
@@ -161,6 +212,7 @@ export class PrivadoProveedoresCrud implements OnInit {
       apellidos: this.formulario.apellidos || '',
       nombre_empresa: this.formulario.nombreEmpresa || '',
       direccion: this.formulario.direccion || '',
+      direccion_fiscal: this.formulario.direccionFiscal || null,
       telefono: this.formulario.telefono || ''
     };
 
@@ -176,6 +228,7 @@ export class PrivadoProveedoresCrud implements OnInit {
         this.limpiarFormulario();
       },
       error: (error) => {
+        this.guardando = false;
         if (error?.status === 401) {
           this.consultaError = 'Tu sesion expiro. Inicia sesion nuevamente para guardar el proveedor.';
           return;
@@ -203,6 +256,7 @@ export class PrivadoProveedoresCrud implements OnInit {
       return;
     }
 
+    this.erroresFormulario = {};
     this.formulario = {
       proveedor_id: proveedor.proveedor_id,
       dni: proveedor.dni ?? '',
@@ -211,10 +265,39 @@ export class PrivadoProveedoresCrud implements OnInit {
       apellidos: proveedor.apellidos ?? '',
       nombreEmpresa: proveedor.nombre_empresa ?? '',
       direccion: proveedor.direccion ?? '',
+      direccionFiscal: proveedor.direccion_fiscal ?? '',
       telefono: proveedor.telefono ?? ''
     };
     this.consultaDocumento = proveedor.ruc ?? proveedor.dni ?? '';
     this.mostrarModalRegistro = true;
+  }
+
+  verProveedor(proveedor: ProveedorApi): void {
+    this.proveedorSeleccionado = proveedor;
+  }
+
+  cerrarDetalleProveedor(): void {
+    this.proveedorSeleccionado = null;
+  }
+
+  cambiarEstadoProveedor(proveedor: ProveedorApi): void {
+    if (this.esVendedor) {
+      return;
+    }
+
+    const activo = !proveedor.activo;
+    this.http.patch<ProveedorApi>(
+      `/api/proveedores/${proveedor.proveedor_id}/estado`,
+      { activo },
+      { headers: this.obtenerHeaders() }
+    ).subscribe({
+      next: (actualizado) => {
+        proveedor.activo = actualizado.activo;
+      },
+      error: (error) => {
+        this.consultaError = error?.error?.message || 'No se pudo actualizar el estado del proveedor.';
+      }
+    });
   }
 
   async eliminarProveedor(proveedor: ProveedorApi): Promise<void> {
@@ -251,9 +334,12 @@ export class PrivadoProveedoresCrud implements OnInit {
   }
 
   limpiarFormulario(): void {
+    this.documentoVerificado = null;
+    this.registroManualDocumento = false;
     this.consultaDocumento = '';
     this.consultaResultado = null;
     this.consultaError = '';
+    this.erroresFormulario = {};
 
     this.formulario = {
       proveedor_id: null,
@@ -263,8 +349,39 @@ export class PrivadoProveedoresCrud implements OnInit {
       apellidos: '',
       nombreEmpresa: '',
       direccion: '',
+      direccionFiscal: '',
       telefono: ''
     };
+  }
+
+  private validarFormulario(): boolean {
+    const errores: Partial<Record<keyof ProveedorFormulario, string>> = {};
+    const dni = this.formulario.dni.trim();
+    const ruc = this.formulario.ruc.trim();
+    const nombres = this.formulario.nombres.trim();
+    const empresa = this.formulario.nombreEmpresa.trim();
+    const telefono = this.formulario.telefono.trim();
+
+    if (!dni && !ruc) {
+      errores.dni = 'Ingresa un DNI o RUC.';
+      errores.ruc = 'Ingresa un DNI o RUC.';
+    }
+    if (dni && !/^\d{8}$/.test(dni)) {
+      errores.dni = 'El DNI debe tener 8 dígitos.';
+    }
+    if (ruc && !/^\d{11}$/.test(ruc)) {
+      errores.ruc = 'El RUC debe tener 11 dígitos.';
+    }
+    if (!nombres && !empresa) {
+      errores.nombres = 'Ingresa el nombre de la persona o empresa.';
+      errores.nombreEmpresa = 'Ingresa el nombre de la persona o empresa.';
+    }
+    if (telefono && !/^\d{9}$/.test(telefono)) {
+      errores.telefono = 'El teléfono debe tener 9 dígitos.';
+    }
+
+    this.erroresFormulario = errores;
+    return Object.keys(errores).length === 0;
   }
 
   private consultarApi(
@@ -281,8 +398,9 @@ export class PrivadoProveedoresCrud implements OnInit {
         autocompletar(datos);
         this.consultaDocumento = '';
       },
-      error: () => {
-        this.consultaError = 'No pudimos conectar con la SUNAT/RENIEC. Revisa el numero e intenta nuevamente.';
+      error: (error) => {
+        this.consultaError = error?.error?.message
+          || 'No pudimos conectar con el servicio de consulta. Revisa el número e intenta nuevamente.';
         this.consultaCargando = false;
       },
       complete: () => {
@@ -315,7 +433,15 @@ export class PrivadoProveedoresCrud implements OnInit {
     });
   }
 
+  habilitarRegistroManual(): void {
+    this.registroManualDocumento = true;
+    this.documentoVerificado = null;
+    this.consultaError = '';
+  }
+
   private autocompletarDesdeDni(datos: Record<string, unknown>): void {
+    this.documentoVerificado = 'DNI';
+    this.registroManualDocumento = false;
     const apellidoPaterno = (datos['apellido_paterno'] as string) ?? '';
     const apellidoMaterno = (datos['apellido_materno'] as string) ?? '';
     const nombres = (datos['nombres'] as string) ?? (datos['nombre'] as string) ?? '';
@@ -333,6 +459,8 @@ export class PrivadoProveedoresCrud implements OnInit {
   }
 
   private autocompletarDesdeRuc(datos: Record<string, unknown>): void {
+    this.documentoVerificado = 'RUC';
+    this.registroManualDocumento = false;
     const nombreEmpresa =
       (datos['nombre_o_razon_social'] as string) ??
       (datos['razon_social'] as string) ??
@@ -345,7 +473,7 @@ export class PrivadoProveedoresCrud implements OnInit {
       nombres: this.formulario.nombres,
       apellidos: this.formulario.apellidos,
       nombreEmpresa: nombreEmpresa || this.formulario.nombreEmpresa,
-      direccion: (datos['direccion'] as string) ?? this.formulario.direccion
+      direccionFiscal: (datos['direccion'] as string) ?? this.formulario.direccionFiscal
     };
   }
 

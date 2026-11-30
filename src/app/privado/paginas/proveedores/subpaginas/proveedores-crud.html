@@ -1,18 +1,12 @@
 @if (!esVendedor) {
   <section class="tarjeta">
-    <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-      <div>
-        <h3>Proveedores</h3>
-        <p>Administra tu cartera de proveedores con acciones rapidas.</p>
-      </div>
-      <button class="boton boton--primario" type="button" (click)="abrirModalRegistro()">+ Nuevo proveedor</button>
-    </header>
+    <div class="resumen-proveedores"><span><app-icon name="warehouse"></app-icon><span><strong>{{ proveedores.length }}</strong><small>Total</small></span></span><span><app-icon name="user"></app-icon><span><strong>{{ proveedoresPersona }}</strong><small>Personas</small></span></span><span><app-icon name="store"></app-icon><span><strong>{{ proveedoresEmpresa }}</strong><small>Empresas</small></span></span></div>
     @if (consultaError) {
       <p class="mensaje mensaje--error">{{ consultaError }}</p>
     }
-    <div class="busqueda">
-      <label class="campo">
-        <span>Buscar</span>
+    <div class="busqueda directorio-herramientas">
+      <label class="campo buscador-proveedor">
+        <app-icon name="search"></app-icon>
         <input
           [(ngModel)]="filtro"
           (ngModelChange)="onFiltroChange()"
@@ -21,12 +15,13 @@
           placeholder="Nombre, empresa, DNI, telefono o RUC"
           />
         </label>
+        <button class="boton boton--primario" type="button" (click)="abrirModalRegistro()"><app-icon name="user-plus"></app-icon>Nuevo proveedor</button>
       </div>
       <div class="tabla-contenedor">
         <table class="tabla">
           <thead>
             <tr>
-              <th>N°</th>
+              <th aria-label="Identificador"></th>
               <th>Proveedor / Empresa</th>
               <th>Documento</th>
               <th>Contacto</th>
@@ -38,10 +33,11 @@
           <tbody>
             @for (proveedor of proveedores; track proveedor; let i = $index) {
               <tr>
-                <td data-label="N°">{{ i + 1 }}</td>
+                <td data-label="N°"><span class="avatar-proveedor">{{ inicialesProveedor(proveedor) }}</span></td>
                 <td data-label="Proveedor / Empresa">
-                  <strong>{{ ((proveedor.nombres || '') + ' ' + (proveedor.apellidos || '')).trim() || '-' }}</strong>
-                  <div class="nota">{{ proveedor.nombre_empresa || 'Sin empresa' }}</div>
+                  <strong>{{ nombreProveedor(proveedor) }}</strong>
+                  <div class="nota">{{ descripcionProveedor(proveedor) }}</div>
+                  <span class="estado-proveedor" [class.estado-proveedor--inactivo]="!proveedor.activo"><span></span>{{ proveedor.activo ? 'Activo' : 'Inactivo' }}</span>
                 </td>
                 <td data-label="Documento">
                   <div>DNI: {{ proveedor.dni || '-' }}</div>
@@ -53,11 +49,12 @@
                   <div>Creado: {{ proveedor.creado_en | date: 'short' }}</div>
                   <div class="nota">Actualizado: {{ proveedor.actualizado_en | date: 'short' }}</div>
                 </td>
-                <td data-label="Acciones" class="acciones-tabla">
-                  <button class="boton boton--secundario" type="button" (click)="editarProveedor(proveedor)">Editar</button>
-                  <button class="boton boton--peligro-solido" type="button" (click)="eliminarProveedor(proveedor)">
-                    Eliminar
-                  </button>
+                <td data-label="Acciones" class="columna-acciones">
+                  <div class="proveedores-acciones">
+                    <button class="accion accion--ver" type="button" (click)="verProveedor(proveedor)" title="Ver proveedor" aria-label="Ver proveedor"><app-icon name="eye"></app-icon></button>
+                    <button class="accion accion--editar" type="button" (click)="editarProveedor(proveedor)" title="Editar proveedor" aria-label="Editar proveedor"><app-icon name="pencil"></app-icon></button>
+                    <button type="button" class="proveedor-toggle" [class.proveedor-toggle--activo]="proveedor.activo" role="switch" [attr.aria-checked]="proveedor.activo" (click)="cambiarEstadoProveedor(proveedor)" [attr.aria-label]="proveedor.activo ? 'Inactivar proveedor' : 'Reactivar proveedor'" [title]="proveedor.activo ? 'Inactivar proveedor' : 'Reactivar proveedor'"><span class="proveedor-toggle__pista" aria-hidden="true"><span class="proveedor-toggle__control"></span></span><span class="proveedor-toggle__texto">{{ proveedor.activo ? 'Activo' : 'Inactivo' }}</span></button>
+                  </div>
                 </td>
               </tr>
             }
@@ -72,76 +69,45 @@
     </section>
   }
 
-  @if (mostrarModalRegistro) {
-    <div class="modal-fondo">
-      <section class="modal-contenido">
-        <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-          <div>
-            <h3>{{ formulario.proveedor_id === null ? 'Registro de proveedor' : 'Edicion de proveedor' }}</h3>
-            <p>
-              Ingresa DNI o RUC para autocompletar datos. Luego completa lo necesario y guarda el proveedor.
-            </p>
-          </div>
-          <button class="boton boton--secundario" type="button" (click)="cerrarModalRegistro()">Cerrar</button>
+  @if (proveedorSeleccionado; as proveedor) {
+    <div class="detalle-fondo" role="presentation" (click)="cerrarDetalleProveedor()">
+      <section class="detalle-proveedor" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle-proveedor" (click)="$event.stopPropagation()">
+        <header class="detalle-proveedor__cabecera">
+          <div class="detalle-proveedor__identidad"><span class="avatar-proveedor">{{ inicialesProveedor(proveedor) }}</span><div><small>Ficha del proveedor</small><h3 id="titulo-detalle-proveedor">{{ nombreProveedor(proveedor) }}</h3><p>{{ descripcionProveedor(proveedor) }}</p></div></div>
+          <button type="button" class="detalle-proveedor__cerrar" (click)="cerrarDetalleProveedor()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
         </header>
-        <div class="consulta">
-          <label class="campo">
-            <span>DNI o RUC</span>
-            <div class="campo__acciones">
-              <input
-                [(ngModel)]="consultaDocumento"
-                (ngModelChange)="limpiarMensajeConsulta()"
-                name="consultaDocumento"
-                type="text"
-                placeholder="8 digitos (DNI) o 11 digitos (RUC)"
-                [class.campo--invalido]="consultaError"
-                [attr.aria-invalid]="!!consultaError"
-                />
-              <button class="boton boton--primario" type="button" (click)="consultarDocumentoApi()" [disabled]="consultaCargando">
-                {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
-              </button>
-            </div>
-            @if (consultaError) {
-              <small class="mensaje mensaje--error">{{ consultaError }}</small>
-            }
-          </label>
+        <div class="detalle-proveedor__datos">
+          <div><app-icon name="id-card"></app-icon><span><small>Documento</small><strong>{{ proveedor.ruc || proveedor.dni || 'Sin documento' }}</strong></span></div>
+          <div><app-icon name="phone"></app-icon><span><small>Contacto</small><strong>{{ proveedor.telefono || 'Sin teléfono' }}</strong></span></div>
+          <div class="detalle-proveedor__ancho"><app-icon name="map-pin"></app-icon><span><small>Dirección comercial o domicilio</small><strong>{{ proveedor.direccion || 'Sin dirección registrada' }}</strong></span></div>
+          <div class="detalle-proveedor__ancho"><app-icon name="home"></app-icon><span><small>Dirección fiscal</small><strong>{{ proveedor.direccion_fiscal || 'Sin dirección fiscal' }}</strong></span></div>
         </div>
-        <form class="formulario" (ngSubmit)="guardarProveedor()">
-          <label class="campo">
-            <span>DNI</span>
-            <input [(ngModel)]="formulario.dni" name="dni" type="text" placeholder="8 digitos" />
-          </label>
-          <label class="campo">
-            <span>RUC</span>
-            <input [(ngModel)]="formulario.ruc" name="ruc" type="text" placeholder="11 digitos" />
-          </label>
-          <label class="campo">
-            <span>Nombres</span>
-            <input [(ngModel)]="formulario.nombres" name="nombres" type="text" />
-          </label>
-          <label class="campo">
-            <span>Nombre de la empresa</span>
-            <input [(ngModel)]="formulario.nombreEmpresa" name="nombreEmpresa" type="text" />
-          </label>
-          <label class="campo">
-            <span>Apellidos</span>
-            <input [(ngModel)]="formulario.apellidos" name="apellidos" type="text" />
-          </label>
-          <label class="campo">
-            <span>Direccion</span>
-            <input [(ngModel)]="formulario.direccion" name="direccion" type="text" />
-          </label>
-          <label class="campo">
-            <span>Telefono</span>
-            <input [(ngModel)]="formulario.telefono" name="telefono" type="text" />
-          </label>
-          <div class="acciones">
-            <button class="boton boton--primario" type="submit" [disabled]="guardando">
-              {{ formulario.proveedor_id === null ? 'Guardar proveedor' : 'Actualizar proveedor' }}
-            </button>
-            <button class="boton boton--secundario" type="button" (click)="limpiarFormulario()">Limpiar</button>
-          </div>
-        </form>
+        <footer class="detalle-proveedor__pie"><button type="button" class="boton boton--secundario" (click)="cerrarDetalleProveedor()">Cerrar</button><button type="button" class="boton boton--primario" (click)="cerrarDetalleProveedor(); editarProveedor(proveedor)"><app-icon name="pencil"></app-icon>Editar proveedor</button></footer>
+      </section>
+    </div>
+  }
+
+  @if (mostrarModalRegistro) {
+    <div class="modal-fondo" role="presentation">
+      <section class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-proveedor">
+        <header class="proveedor-modal__cabecera"><div class="dialogo-titulo"><span><app-icon [name]="formulario.proveedor_id === null ? 'user-plus' : 'pencil'"></app-icon></span><div><h3 id="titulo-modal-proveedor">{{ formulario.proveedor_id === null ? 'Nuevo proveedor' : 'Editar proveedor' }}</h3><p>Completa la información comercial y de contacto.</p></div></div><button class="modal-cerrar" type="button" (click)="cerrarModalRegistro()" aria-label="Cerrar"><app-icon name="x"></app-icon></button></header>
+        <div class="proveedor-modal__cuerpo">
+          <div class="consulta-documento"><div class="consulta-documento__titulo"><span><app-icon name="scan-search"></app-icon></span><div><strong>Consulta rápida</strong><small>Ingresa un DNI o RUC para completar los datos disponibles.</small></div></div><div class="campo__acciones"><label><span class="sr-only">DNI o RUC</span><input [(ngModel)]="consultaDocumento" (ngModelChange)="limpiarMensajeConsulta()" name="consultaDocumento" inputmode="numeric" maxlength="11" placeholder="DNI o RUC" [class.campo--invalido]="consultaError"></label><button class="boton boton--consulta" type="button" (click)="consultarDocumentoApi()" [disabled]="consultaCargando"><app-icon name="search"></app-icon>{{ consultaCargando ? 'Consultando…' : 'Consultar' }}</button></div></div>
+          @if (consultaError) { <div class="alerta-error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ consultaError }}</span><button type="button" class="boton" (click)="habilitarRegistroManual()">Registrar manualmente</button></div> }
+          <form id="formulario-proveedor" class="formulario proveedor-formulario" (ngSubmit)="guardarProveedor()" novalidate>
+            <div class="formulario-seccion"><span><app-icon name="id-card"></app-icon></span><div><strong>Identificación</strong><small>Datos personales o de empresa</small></div></div>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="id-card"></app-icon>DNI</span><input [(ngModel)]="formulario.dni" name="dni" [readOnly]="!registroManualDocumento" inputmode="numeric" maxlength="8" placeholder="8 dígitos" [class.campo--invalido]="erroresFormulario.dni">@if (erroresFormulario.dni) { <small class="campo-error">{{ erroresFormulario.dni }}</small> }</label>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="store"></app-icon>RUC</span><input [(ngModel)]="formulario.ruc" name="ruc" [readOnly]="!registroManualDocumento" inputmode="numeric" maxlength="11" placeholder="11 dígitos" [class.campo--invalido]="erroresFormulario.ruc">@if (erroresFormulario.ruc) { <small class="campo-error">{{ erroresFormulario.ruc }}</small> }</label>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="user"></app-icon>Nombres</span><input [(ngModel)]="formulario.nombres" name="nombres" [readOnly]="!registroManualDocumento" maxlength="80" [class.campo--invalido]="erroresFormulario.nombres">@if (erroresFormulario.nombres) { <small class="campo-error">{{ erroresFormulario.nombres }}</small> }</label>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="users"></app-icon>Apellidos</span><input [(ngModel)]="formulario.apellidos" name="apellidos" [readOnly]="!registroManualDocumento" maxlength="80"></label>
+            <label class="campo campo-ancho"><span class="campo-etiqueta"><app-icon name="store"></app-icon>Empresa o razón social</span><input [(ngModel)]="formulario.nombreEmpresa" name="nombreEmpresa" [readOnly]="!registroManualDocumento" maxlength="100" [class.campo--invalido]="erroresFormulario.nombreEmpresa">@if (erroresFormulario.nombreEmpresa) { <small class="campo-error">{{ erroresFormulario.nombreEmpresa }}</small> }</label>
+            <div class="formulario-seccion"><span><app-icon name="map-pin"></app-icon></span><div><strong>Contacto y ubicación</strong><small>Información para pedidos, pagos y entregas</small></div></div>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="phone"></app-icon>Teléfono</span><input [(ngModel)]="formulario.telefono" (ngModelChange)="limpiarErrorCampo('telefono')" name="telefono" inputmode="numeric" maxlength="9" placeholder="9 dígitos" [class.campo--invalido]="erroresFormulario.telefono">@if (erroresFormulario.telefono) { <small class="campo-error">{{ erroresFormulario.telefono }}</small> }</label>
+            <label class="campo"><span class="campo-etiqueta"><app-icon name="map-pin"></app-icon>Dirección comercial o domicilio</span><input [(ngModel)]="formulario.direccion" name="direccion" maxlength="200" placeholder="Lugar de atención, recojo o domicilio"></label>
+            <label class="campo campo-ancho"><span class="campo-etiqueta"><app-icon name="home"></app-icon>Dirección fiscal</span><input [(ngModel)]="formulario.direccionFiscal" name="direccionFiscal" [readOnly]="!registroManualDocumento" maxlength="200" placeholder="Se completa al consultar el RUC"></label>
+          </form>
+        </div>
+        <footer class="proveedor-modal__pie"><button class="boton boton--secundario" type="button" (click)="cerrarModalRegistro()">Cancelar</button><button class="boton boton--primario" type="submit" form="formulario-proveedor" [disabled]="guardando"><app-icon name="save"></app-icon>{{ guardando ? 'Guardando…' : formulario.proveedor_id === null ? 'Guardar proveedor' : 'Guardar cambios' }}</button></footer>
       </section>
     </div>
   }

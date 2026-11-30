@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 
 interface Producto {
   id: number;
@@ -104,10 +105,10 @@ interface DropdownPosicion {
 @Component({
   selector: 'app-privado-otros-productos-ventas-diarias',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
   templateUrl: './otros-productos-ventas-diarias.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './otros-productos-ventas-diarias.css'
+  styleUrls: ['./otros-productos-ventas-diarias.css', './otros-productos-ventas-diarias-ajustes.css']
 })
 export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   @ViewChild('buscadorDropdown') buscadorDropdown?: ElementRef<HTMLInputElement>;

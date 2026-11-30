@@ -14,6 +14,7 @@ const names = [
   'users', 'wallet', 'warehouse', 'x', 'sun', 'moon', 'trash-2',
   'house', 'shopping-basket', 'tags', 'message-square-quote', 'images',
   'save', 'send', 'upload', 'history',
+  'user-plus', 'id-card', 'scan-search', 'pencil', 'rotate-ccw',
 ];
 
 const iconDir = path.resolve('node_modules/lucide-static/icons');

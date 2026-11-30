@@ -1,6 +1,6 @@
 import { IconoLucideComponent } from '../../compartido/icono-lucide/icono-lucide';
 
-import { AfterViewInit, Component, HostListener, OnDestroy, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -9,7 +9,6 @@ import { AutenticacionServicio } from '../../servicios/autenticacion.servicio';
 import { ConfirmacionServicio } from '../../servicios/confirmacion.servicio';
 import { ConfiguracionEmpresaServicio } from '../../servicios/configuracion-empresa.servicio';
 import { SesionServicio } from '../../servicios/sesion.servicio';
-import { TemaServicio } from '../../servicios/tema.servicio';
 
 interface ItemMenu {
   etiqueta: string;
@@ -32,7 +31,7 @@ interface AccesoVendedor {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './privado-layout.css'
 })
-export class PrivadoLayout implements AfterViewInit, OnDestroy {
+export class PrivadoLayout {
   menuPrincipal: ItemMenu[] = [
     { etiqueta: 'Inicio', ruta: 'inicio', icono: 'inicio' },
     { etiqueta: 'Proveedores', ruta: 'proveedores', icono: 'proveedores' },
@@ -87,13 +86,9 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
       icono: 'productos'
     }
   ];
-  private observadorTablas: MutationObserver | null = null;
-  private actualizacionTablasTimer: ReturnType<typeof setTimeout> | null = null;
-
   readonly configuracionEmpresa;
   readonly mostrarLogo;
   readonly nombreUsuario;
-  readonly temaActual;
   readonly confirmacionActiva;
 
   constructor(
@@ -101,7 +96,6 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     private readonly configuracionEmpresaServicio: ConfiguracionEmpresaServicio,
     private readonly confirmacionServicio: ConfirmacionServicio,
     private readonly sesionServicio: SesionServicio,
-    private readonly temaServicio: TemaServicio,
     private readonly http: HttpClient,
     private readonly router: Router
   ) {
@@ -128,7 +122,6 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
       const usuario = this.sesionServicio.obtenerUsuario();
       return usuario?.name || usuario?.usuario || 'Usuario';
     });
-    this.temaActual = this.temaServicio.temaActual();
     this.confirmacionActiva = this.confirmacionServicio.dialogo;
 
     this.sincronizarMenuVenta(this.router.url);
@@ -141,7 +134,6 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
         this.sincronizarMenuVenta(url);
         this.redirigirDeliverySiCorresponde(url);
         this.redirigirVendedorSiCorresponde(url);
-        this.actualizarDataLabelsTablas();
         this.menuUsuarioAbierto = false;
       });
   }
@@ -162,19 +154,6 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     const target = evento.target as HTMLElement;
     if (!target.closest('.panel__usuario')) {
       this.menuUsuarioAbierto = false;
-    }
-  }
-
-  ngAfterViewInit(): void {
-    this.actualizarDataLabelsTablas();
-    this.iniciarObservadorTablas();
-  }
-
-  ngOnDestroy(): void {
-    this.observadorTablas?.disconnect();
-
-    if (this.actualizacionTablasTimer) {
-      clearTimeout(this.actualizacionTablasTimer);
     }
   }
 
@@ -210,10 +189,6 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
   toggleMenuUsuario(evento: MouseEvent): void {
     evento.stopPropagation();
     this.menuUsuarioAbierto = !this.menuUsuarioAbierto;
-  }
-
-  toggleTema(): void {
-    this.temaServicio.alternarTema();
   }
 
   cerrarSidebarEnMovil(): void {
@@ -333,168 +308,4 @@ export class PrivadoLayout implements AfterViewInit, OnDestroy {
     }
   }
 
-  private actualizarDataLabelsTablas(): void {
-    if (this.actualizacionTablasTimer) {
-      clearTimeout(this.actualizacionTablasTimer);
-    }
-
-    this.actualizacionTablasTimer = setTimeout(() => {
-      const contenedor = document.querySelector('.panel__rutas');
-      if (!contenedor) {
-        return;
-      }
-
-      const tablas = Array.from(contenedor.querySelectorAll('table'));
-
-      tablas.forEach((tabla) => {
-        if (tabla.closest('.tabla-sin-estilo')) {
-          return;
-        }
-
-        tabla.classList.add('tabla-sistema');
-
-        let encabezados = Array.from(tabla.querySelectorAll('thead th')).map((th) =>
-          (th.textContent || '').trim()
-        );
-
-        if (!encabezados.length) {
-          const primeraFilaConTh = tabla.querySelector('tr');
-          encabezados = Array.from(primeraFilaConTh?.querySelectorAll('th') || []).map((th) =>
-            (th.textContent || '').trim()
-          );
-        }
-
-        if (!encabezados.length) {
-          return;
-        }
-
-        const filas = Array.from(tabla.querySelectorAll('tbody tr'));
-        filas.forEach((fila) => {
-          Array.from(fila.children).forEach((celda, indice) => {
-            if (!(celda instanceof HTMLElement)) {
-              return;
-            }
-
-            const labelExistente = (celda.getAttribute('data-label') || '').trim();
-            if (labelExistente) {
-              return;
-            }
-
-            const nuevoLabel = encabezados[indice] || `Columna ${indice + 1}`;
-            celda.setAttribute('data-label', nuevoLabel);
-          });
-        });
-      });
-
-      this.actualizarBotonesSistema();
-    }, 60);
-  }
-
-  private actualizarBotonesSistema(): void {
-    const contenedor = document.querySelector('.panel__rutas');
-    if (!contenedor) {
-      return;
-    }
-
-    const controles = Array.from(
-      contenedor.querySelectorAll('button, a')
-    );
-
-    controles.forEach((control) => {
-      if (!(control instanceof HTMLElement) || control.closest('.tabla-sin-estilo')) {
-        return;
-      }
-
-      const texto = this.normalizarTextoAccion(
-        [
-          control.textContent || '',
-          control.getAttribute('title') || '',
-          control.getAttribute('aria-label') || ''
-        ].join(' ')
-      );
-
-      const clases = control.className.toString().toLowerCase();
-      const esBotonComun =
-        clases.includes('boton') ||
-        clases.includes('btn') ||
-        clases.includes('formulario__boton');
-      const esIcono =
-        texto.length <= 2 ||
-        clases.includes('boton-icono') ||
-        clases.includes('icono-accion');
-
-      let tipo: string | null = null;
-
-      if (/\b(editar|edicion)\b/.test(texto)) {
-        tipo = 'accion-editar';
-      } else if (/\b(eliminar|quitar|borrar|remover)\b/.test(texto) || texto === 'x') {
-        tipo = 'accion-eliminar';
-      } else if (/\b(guardar|crear|registrar|agregar|actualizar|emitir|cerrar dia|cerrar mes)\b/.test(texto)) {
-        tipo = 'accion-primaria';
-      } else if (/\b(buscar|consultar)\b/.test(texto)) {
-        tipo = 'accion-buscar';
-      } else if (/\b(limpiar|cancelar|cerrar|volver)\b/.test(texto)) {
-        tipo = 'accion-secundaria';
-      }
-
-      if (!tipo && !esBotonComun) {
-        return;
-      }
-
-      const clasesEsperadas = new Set<string>(['accion-sistema']);
-      if (tipo) {
-        clasesEsperadas.add(tipo);
-      }
-      if (esIcono && (tipo === 'accion-eliminar' || tipo === 'accion-editar')) {
-        clasesEsperadas.add('accion-icono');
-      }
-
-      this.sincronizarClasesAccion(control, clasesEsperadas);
-    });
-  }
-
-  private sincronizarClasesAccion(control: HTMLElement, clasesEsperadas: Set<string>): void {
-    const clasesAccion = [
-      'accion-sistema',
-      'accion-editar',
-      'accion-eliminar',
-      'accion-primaria',
-      'accion-secundaria',
-      'accion-buscar',
-      'accion-icono'
-    ];
-
-    const estaSincronizado = clasesAccion.every((clase) =>
-      control.classList.contains(clase) === clasesEsperadas.has(clase)
-    );
-
-    if (estaSincronizado) {
-      return;
-    }
-
-    control.classList.remove(...clasesAccion);
-    control.classList.add(...Array.from(clasesEsperadas));
-  }
-
-  private normalizarTextoAccion(valor: string): string {
-    return valor
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
-  }
-
-  private iniciarObservadorTablas(): void {
-    const contenedor = document.querySelector('.panel__rutas');
-    if (!contenedor) {
-      return;
-    }
-
-    this.observadorTablas = new MutationObserver(() => this.actualizarDataLabelsTablas());
-    this.observadorTablas.observe(contenedor, {
-      childList: true,
-      subtree: true
-    });
-  }
 }

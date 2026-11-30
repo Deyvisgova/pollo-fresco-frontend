@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 
 interface RegistroEntrega {
   entrega_id: number;
@@ -94,7 +95,7 @@ interface PagoProveedor {
 @Component({
   selector: 'app-privado-proveedores-registros',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
   templateUrl: './proveedores-registros.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-registros.css'

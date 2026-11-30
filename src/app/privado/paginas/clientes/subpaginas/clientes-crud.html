@@ -1,163 +1,98 @@
-<section class="tarjeta">
-  <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-    <div>
-      <h3>Clientes</h3>
-      <p>Registra y administra clientes guardados en el sistema.</p>
+<section class="clientes-admin">
+  <header class="pagina-cabecera">
+    <div class="pagina-cabecera__presentacion">
+      <span class="pagina-cabecera__icono"><app-icon name="users"></app-icon></span>
+      <div><span class="pagina-cabecera__sobrelinea">Gestión comercial</span><h2>Clientes</h2><p>Administra personas, empresas y sus datos de contacto.</p></div>
     </div>
-    <button class="boton boton--primario" type="button" (click)="abrirModalRegistro()">+ Nuevo cliente</button>
+    <button type="button" class="boton boton--principal" (click)="abrirModalRegistro()"><app-icon name="user-plus"></app-icon><span>Nuevo cliente</span></button>
   </header>
 
-  @if (mensajeError) {
-    <p class="mensaje mensaje--error">{{ mensajeError }}</p>
-  }
+  <div class="resumen" aria-label="Resumen de clientes">
+    <span><app-icon name="users"></app-icon><span><strong>{{ clientes.length }}</strong><small>Total</small></span></span>
+    <span><app-icon name="user"></app-icon><span><strong>{{ clientesPersonas }}</strong><small>Personas</small></span></span>
+    <span><app-icon name="store"></app-icon><span><strong>{{ clientesConEmpresa }}</strong><small>Empresas</small></span></span>
+    <span class="resumen--activo"><app-icon name="circle-check"></app-icon><span><strong>{{ clientesActivos }}</strong><small>Activos</small></span></span>
+    <span class="resumen--inactivo"><app-icon name="circle-pause"></app-icon><span><strong>{{ clientesInactivos }}</strong><small>Inactivos</small></span></span>
+  </div>
 
-  <div class="busqueda">
-    <label class="campo">
-      <span>Buscar</span>
-      <input
-        [(ngModel)]="filtro"
-        (ngModelChange)="onFiltroChange()"
-        name="filtro"
-        type="text"
-        placeholder="Nombre, empresa, DNI, celular o RUC"
-        />
-      </label>
+  @if (mensajeError && !mostrarModalRegistro) { <div class="alerta-error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ mensajeError }}</span></div> }
+
+  <section class="clientes-listado">
+    <div class="clientes-listado__herramientas">
+      <label class="clientes-buscador"><app-icon name="search"></app-icon><input [(ngModel)]="filtro" (ngModelChange)="onFiltroChange()" name="filtro" type="search" placeholder="Buscar cliente" aria-label="Buscar clientes">@if (filtro) { <button type="button" (click)="filtro=''; onFiltroChange()" aria-label="Limpiar búsqueda"><app-icon name="x"></app-icon></button> }</label>
+      <div class="clientes-filtros" aria-label="Filtrar por tipo de cliente"><button type="button" [class.activo]="tipoCliente==='todos'" (click)="tipoCliente='todos'">Todos</button><button type="button" [class.activo]="tipoCliente==='personas'" (click)="tipoCliente='personas'">Personas</button><button type="button" [class.activo]="tipoCliente==='empresas'" (click)="tipoCliente='empresas'">Empresas</button></div>
+      <div class="clientes-filtros clientes-filtros--estado" aria-label="Filtrar por estado"><button type="button" [class.activo]="estadoCliente==='activos'" (click)="estadoCliente='activos'">Activos</button><button type="button" [class.activo]="estadoCliente==='inactivos'" (click)="estadoCliente='inactivos'">Inactivos</button><button type="button" [class.activo]="estadoCliente==='todos'" (click)="estadoCliente='todos'">Todos</button></div>
+      @if (filtro || tipoCliente !== 'todos' || estadoCliente !== 'activos') { <button type="button" class="reiniciar" (click)="restablecerFiltros()"><app-icon name="rotate-ccw"></app-icon> Restablecer</button> }
     </div>
 
-    <div class="tabla-contenedor">
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th>N°</th>
-            <th>Cliente / Empresa</th>
-            <th>Documento</th>
-            <th>Contacto</th>
-            <th>Direccion</th>
-            <th>Referencia</th>
-            <th>Registro</th>
-            @if (!esVendedor) {
-              <th>Acciones</th>
-            }
-          </tr>
-        </thead>
+    <div class="clientes-tabla-viewport">
+      <table class="clientes-tabla">
+        <colgroup><col class="col-avatar"><col class="col-cliente"><col class="col-documento"><col class="col-contacto"><col class="col-direccion"><col class="col-registro">@if (!esVendedor) { <col class="col-acciones"> }</colgroup>
+        <thead><tr><th aria-label="Identificador"></th><th>Cliente</th><th>Documento</th><th>Contacto</th><th>Dirección</th><th>Registro</th>@if (!esVendedor) { <th class="columna-acciones">Acciones</th> }</tr></thead>
         <tbody>
-          @for (cliente of clientes; track cliente; let i = $index) {
+          @for (cliente of clientesVisibles; track cliente.cliente_id) {
             <tr>
-              <td data-label="N°">{{ i + 1 }}</td>
-              <td data-label="Cliente / Empresa">
-                <strong>{{ ((cliente.nombres || '') + ' ' + (cliente.apellidos || '')).trim() || '-' }}</strong>
-                <div class="nota">{{ cliente.nombre_empresa || 'Sin empresa' }}</div>
-              </td>
-              <td data-label="Documento">
-                <div>DNI: {{ cliente.dni || '-' }}</div>
-                <div class="nota">RUC: {{ cliente.ruc || '-' }}</div>
-              </td>
-              <td data-label="Contacto">{{ cliente.celular || '-' }}</td>
-              <td data-label="Direccion">
-                <div>{{ cliente.direccion || '-' }}</div>
-                <div class="nota">Fiscal: {{ cliente.direccion_fiscal || '-' }}</div>
-              </td>
-              <td data-label="Referencia">{{ cliente.referencias || '-' }}</td>
-              <td data-label="Registro">
-                <div>Creado: {{ cliente.creado_en | date: 'short' }}</div>
-                <div class="nota">Actualizado: {{ cliente.actualizado_en | date: 'short' }}</div>
-              </td>
-              @if (!esVendedor) {
-                <td data-label="Acciones" class="acciones-tabla">
-                  <button class="boton boton--secundario" type="button" (click)="editarCliente(cliente)">Editar</button>
-                  <button class="boton boton--peligro-solido" type="button" (click)="eliminarCliente(cliente)">
-                    Eliminar
-                  </button>
-                </td>
-              }
+              <td class="celda-avatar" data-label="ID"><span class="cliente-avatar">{{ inicialesCliente(cliente) }}</span></td>
+              <td data-label="Cliente"><div class="cliente-identidad"><strong>{{ nombreCliente(cliente) }}</strong><small>{{ descripcionCliente(cliente) }}</small><span class="estado-cliente" [class.estado-cliente--inactivo]="!cliente.activo"><span></span>{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></div></td>
+              <td data-label="Documento"><div class="dato"><app-icon name="id-card"></app-icon><span class="documentos-cliente">@if (cliente.ruc) { <span><strong>RUC</strong>{{ cliente.ruc }}</span> } @if (cliente.dni) { <span><strong>DNI</strong>{{ cliente.dni }}</span> } @if (!cliente.ruc && !cliente.dni) { <span>Sin documento</span> }</span></div></td>
+              <td data-label="Contacto"><div class="dato"><app-icon name="phone"></app-icon><span>{{ cliente.celular || 'Sin celular' }}</span></div></td>
+              <td data-label="Dirección"><div class="dato dato--direccion"><app-icon name="map-pin"></app-icon><span>{{ cliente.direccion || cliente.direccion_fiscal || 'Sin dirección' }}<small *ngIf="cliente.referencias">{{ cliente.referencias }}</small></span></div></td>
+              <td data-label="Registro"><time [attr.datetime]="cliente.creado_en">{{ cliente.creado_en | date:'dd/MM/yyyy' }}</time><small class="actualizado">Actualizado {{ cliente.actualizado_en | date:'dd/MM/yyyy' }}</small></td>
+              @if (!esVendedor) { <td data-label="Acciones" class="columna-acciones"><div class="clientes-acciones"><button type="button" class="accion accion--ver" (click)="verCliente(cliente)" aria-label="Ver cliente" title="Ver cliente"><app-icon name="eye"></app-icon></button><button type="button" class="accion accion--editar" (click)="editarCliente(cliente)" aria-label="Editar cliente" title="Editar cliente"><app-icon name="pencil"></app-icon></button><button type="button" class="cliente-toggle" [class.cliente-toggle--activo]="cliente.activo" role="switch" [attr.aria-checked]="cliente.activo" (click)="cambiarEstadoCliente(cliente)" [attr.aria-label]="cliente.activo ? 'Inactivar cliente' : 'Reactivar cliente'" [title]="cliente.activo ? 'Inactivar cliente' : 'Reactivar cliente'"><span class="cliente-toggle__pista" aria-hidden="true"><span class="cliente-toggle__control"></span></span><span class="cliente-toggle__texto">{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></button></div></td> }
             </tr>
-          }
-          @if (clientes.length === 0) {
-            <tr>
-              <td [attr.colspan]="esVendedor ? 7 : 8">Todavia no hay clientes registrados.</td>
-            </tr>
+          } @empty {
+            <tr class="fila-vacia"><td [attr.colspan]="esVendedor ? 6 : 7"><div class="estado-vacio"><app-icon name="users"></app-icon><strong>No encontramos clientes</strong><span>{{ filtro || tipoCliente !== 'todos' ? 'Prueba con otros filtros.' : 'Registra el primer cliente para comenzar.' }}</span></div></td></tr>
           }
         </tbody>
       </table>
     </div>
   </section>
+</section>
 
-  @if (mostrarModalRegistro) {
-    <div class="modal-fondo">
-      <section class="modal-contenido">
-        <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-          <div>
-            <h3>{{ formulario.cliente_id === null ? 'Registro de cliente' : 'Edicion de cliente' }}</h3>
-            <p>Ingresa DNI o RUC para autocompletar datos y guardar.</p>
-          </div>
-          <button class="boton boton--secundario" type="button" (click)="cerrarModalRegistro()">Cerrar</button>
-        </header>
-        <div class="consulta">
-          <label class="campo">
-            <span>DNI o RUC</span>
-            <div class="campo__acciones">
-              <input
-                [(ngModel)]="consultaDocumento"
-                (ngModelChange)="limpiarMensajeConsulta()"
-                name="consultaDocumento"
-                type="text"
-                placeholder="8 digitos (DNI) o 11 digitos (RUC)"
-                [class.campo--invalido]="mensajeError"
-                [attr.aria-invalid]="!!mensajeError"
-                />
-              <button class="boton boton--primario" type="button" (click)="consultarDocumentoApi()" [disabled]="consultaCargando">
-                {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
-              </button>
-            </div>
-            @if (mensajeError) {
-              <small class="mensaje mensaje--error">{{ mensajeError }}</small>
-            }
-          </label>
+@if (clienteSeleccionado; as cliente) {
+  <div class="cliente-modal-fondo" role="presentation" (click)="cerrarDetalleCliente()">
+    <section class="cliente-detalle" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle-cliente" (click)="$event.stopPropagation()">
+      <header class="cliente-detalle__cabecera">
+        <div class="cliente-detalle__identidad">
+          <span class="cliente-avatar cliente-avatar--grande">{{ inicialesCliente(cliente) }}</span>
+          <div><span class="pagina-cabecera__sobrelinea">Ficha del cliente</span><h3 id="titulo-detalle-cliente">{{ nombreCliente(cliente) }}</h3><p>{{ descripcionCliente(cliente) }}</p></div>
         </div>
-        <form class="formulario" (ngSubmit)="guardarCliente()">
-          <label class="campo">
-            <span>DNI</span>
-            <input [(ngModel)]="formulario.dni" name="dni" type="text" placeholder="8 digitos" />
-          </label>
-          <label class="campo">
-            <span>RUC</span>
-            <input [(ngModel)]="formulario.ruc" name="ruc" type="text" placeholder="11 digitos" />
-          </label>
-          <label class="campo">
-            <span>Nombres</span>
-            <input [(ngModel)]="formulario.nombres" name="nombres" type="text" />
-          </label>
-          <label class="campo">
-            <span>Nombre de la empresa</span>
-            <input [(ngModel)]="formulario.nombreEmpresa" name="nombreEmpresa" type="text" />
-          </label>
-          <label class="campo">
-            <span>Apellidos</span>
-            <input [(ngModel)]="formulario.apellidos" name="apellidos" type="text" />
-          </label>
-          <label class="campo">
-            <span>Celular</span>
-            <input [(ngModel)]="formulario.celular" name="celular" type="text" placeholder="9 digitos" />
-          </label>
-          <label class="campo">
-            <span>Direccion</span>
-            <input [(ngModel)]="formulario.direccion" name="direccion" type="text" />
-          </label>
-          <label class="campo">
-            <span>Direccion fiscal</span>
-            <input [(ngModel)]="formulario.direccionFiscal" name="direccionFiscal" type="text" />
-          </label>
-          <label class="campo">
-            <span>Referencias</span>
-            <input [(ngModel)]="formulario.referencias" name="referencias" type="text" />
-          </label>
-          <div class="acciones">
-            <button class="boton boton--primario" type="submit" [disabled]="guardando">
-              {{ formulario.cliente_id === null ? 'Guardar cliente' : 'Actualizar cliente' }}
-            </button>
-            <button class="boton boton--secundario" type="button" (click)="limpiarFormulario()">Limpiar</button>
-          </div>
+        <button type="button" class="cliente-modal__cerrar" (click)="cerrarDetalleCliente()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
+      </header>
+      <div class="cliente-detalle__cuerpo">
+        <div class="cliente-detalle__estado" [class.cliente-detalle__estado--inactivo]="!cliente.activo"><app-icon [name]="cliente.activo ? 'circle-check' : 'circle-pause'"></app-icon><span><strong>{{ cliente.activo ? 'Cliente activo' : 'Cliente inactivo' }}</strong><small>{{ cliente.activo ? 'Disponible para nuevas operaciones' : 'Su historial se conserva, pero no admite nuevas operaciones' }}</small></span></div>
+        <dl class="cliente-detalle__grid">
+          <div><dt>Documento</dt><dd>{{ cliente.ruc || cliente.dni || 'Sin documento' }}</dd></div>
+          <div><dt>Celular</dt><dd>{{ cliente.celular || 'Sin celular' }}</dd></div>
+          <div class="cliente-detalle__ancho"><dt>Dirección</dt><dd>{{ cliente.direccion || 'Sin dirección registrada' }}</dd></div>
+          <div class="cliente-detalle__ancho"><dt>Dirección fiscal</dt><dd>{{ cliente.direccion_fiscal || 'Sin dirección fiscal' }}</dd></div>
+          <div class="cliente-detalle__ancho"><dt>Referencias</dt><dd>{{ cliente.referencias || 'Sin referencias' }}</dd></div>
+          <div><dt>Registrado</dt><dd>{{ cliente.creado_en | date:'dd/MM/yyyy, h:mm a' }}</dd></div>
+          <div><dt>Última actualización</dt><dd>{{ cliente.actualizado_en | date:'dd/MM/yyyy, h:mm a' }}</dd></div>
+        </dl>
+      </div>
+      <footer class="cliente-detalle__pie"><button type="button" class="boton boton--secundario" (click)="cerrarDetalleCliente()">Cerrar</button><button type="button" class="boton boton--principal" (click)="cerrarDetalleCliente(); editarCliente(cliente)"><app-icon name="pencil"></app-icon>Editar cliente</button></footer>
+    </section>
+  </div>
+}
+
+@if (mostrarModalRegistro) {
+  <div class="cliente-modal-fondo" role="presentation">
+    <section class="cliente-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cliente">
+      <header class="cliente-modal__cabecera"><div class="dialogo-titulo"><span><app-icon [name]="formulario.cliente_id === null ? 'user-plus' : 'pencil'"></app-icon></span><div><h3 id="titulo-modal-cliente">{{ formulario.cliente_id === null ? 'Nuevo cliente' : 'Editar cliente' }}</h3><p>Completa la información comercial y de contacto.</p></div></div><button type="button" class="cliente-modal__cerrar" (click)="cerrarModalRegistro()" aria-label="Cerrar"><app-icon name="x"></app-icon></button></header>
+      <div class="cliente-modal__cuerpo">
+        <div class="consulta-documento"><div class="consulta-documento__titulo"><span><app-icon name="scan-search"></app-icon></span><div><strong>Consulta rápida</strong><small>Ingresa un DNI o RUC para completar los datos disponibles.</small></div></div><div class="consulta-documento__control"><label><span class="sr-only">DNI o RUC</span><input [value]="consultaDocumento" (input)="actualizarConsulta($event)" name="consultaDocumento" inputmode="numeric" maxlength="11" placeholder="DNI o RUC" [class.invalido]="mensajeError" autofocus></label><button type="button" class="boton boton--consulta" (click)="consultarDocumentoApi()" [disabled]="consultaCargando"><app-icon name="search"></app-icon><span>{{ consultaCargando ? 'Consultando…' : 'Consultar' }}</span></button></div></div>
+        @if (mensajeError) { <div class="alerta-error alerta-error--modal" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ mensajeError }}</span><button type="button" class="boton" (click)="habilitarRegistroManual()">Registrar manualmente</button></div> }
+        <form id="formulario-cliente" class="cliente-formulario" (ngSubmit)="guardarCliente()" novalidate>
+          <div class="cliente-formulario__seccion"><span><app-icon name="id-card"></app-icon></span><div><strong>Identificación</strong><small>Datos personales o de empresa</small></div></div>
+          <label><span class="campo-etiqueta"><app-icon name="id-card"></app-icon>DNI</span><input [value]="formulario.dni" (input)="actualizarCampo('dni', $event)" name="dni" [readOnly]="!registroManualDocumento" inputmode="numeric" maxlength="8" placeholder="8 dígitos" [class.invalido]="erroresFormulario.dni">@if (erroresFormulario.dni) { <small class="campo-error">{{ erroresFormulario.dni }}</small> }</label><label><span class="campo-etiqueta"><app-icon name="store"></app-icon>RUC</span><input [value]="formulario.ruc" (input)="actualizarCampo('ruc', $event)" name="ruc" [readOnly]="!registroManualDocumento" inputmode="numeric" maxlength="11" placeholder="11 dígitos" [class.invalido]="erroresFormulario.ruc">@if (erroresFormulario.ruc) { <small class="campo-error">{{ erroresFormulario.ruc }}</small> }</label>
+          <label><span class="campo-etiqueta"><app-icon name="user"></app-icon>Nombres</span><input [value]="formulario.nombres" (input)="actualizarCampo('nombres', $event)" name="nombres" [readOnly]="!registroManualDocumento" maxlength="80" [class.invalido]="erroresFormulario.nombres">@if (erroresFormulario.nombres) { <small class="campo-error">{{ erroresFormulario.nombres }}</small> }</label><label><span class="campo-etiqueta"><app-icon name="users"></app-icon>Apellidos</span><input [value]="formulario.apellidos" (input)="actualizarCampo('apellidos', $event)" name="apellidos" [readOnly]="!registroManualDocumento" maxlength="80" [class.invalido]="erroresFormulario.apellidos">@if (erroresFormulario.apellidos) { <small class="campo-error">{{ erroresFormulario.apellidos }}</small> }</label>
+          <label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="store"></app-icon>Empresa o razón social</span><input [value]="formulario.nombreEmpresa" (input)="actualizarCampo('nombreEmpresa', $event)" name="nombreEmpresa" [readOnly]="!registroManualDocumento" maxlength="100" [class.invalido]="erroresFormulario.nombreEmpresa">@if (erroresFormulario.nombreEmpresa) { <small class="campo-error">{{ erroresFormulario.nombreEmpresa }}</small> }</label>
+          <div class="cliente-formulario__seccion"><span><app-icon name="map-pin"></app-icon></span><div><strong>Contacto y ubicación</strong><small>Información para comunicarnos y realizar entregas</small></div></div>
+          <label><span class="campo-etiqueta"><app-icon name="phone"></app-icon>Celular</span><input [value]="formulario.celular" (input)="actualizarCampo('celular', $event)" name="celular" inputmode="numeric" maxlength="9" placeholder="9 dígitos" [class.invalido]="erroresFormulario.celular">@if (erroresFormulario.celular) { <small class="campo-error">{{ erroresFormulario.celular }}</small> }</label><label><span class="campo-etiqueta"><app-icon name="map-pin"></app-icon>Dirección</span><input [value]="formulario.direccion" (input)="actualizarCampo('direccion', $event)" name="direccion" maxlength="200"></label><label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="home"></app-icon>Dirección fiscal</span><input [value]="formulario.direccionFiscal" (input)="actualizarCampo('direccionFiscal', $event)" name="direccionFiscal" [readOnly]="documentoVerificado === 'RUC' || (!registroManualDocumento && documentoVerificado === null)" maxlength="200"></label><label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="crosshair"></app-icon>Referencias</span><input [value]="formulario.referencias" (input)="actualizarCampo('referencias', $event)" name="referencias" maxlength="250" placeholder="Punto de referencia o indicaciones adicionales"></label>
         </form>
-      </section>
-    </div>
-  }
+      </div>
+      <footer class="cliente-modal__pie"><button type="button" class="boton boton--secundario" (click)="cerrarModalRegistro()">Cancelar</button><button type="submit" form="formulario-cliente" class="boton boton--principal" [disabled]="guardando"><app-icon name="save"></app-icon><span>{{ guardando ? 'Guardando…' : formulario.cliente_id === null ? 'Guardar cliente' : 'Guardar cambios' }}</span></button></footer>
+    </section>
+  </div>
+}

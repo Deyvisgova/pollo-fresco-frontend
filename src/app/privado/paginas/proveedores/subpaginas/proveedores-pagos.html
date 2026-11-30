@@ -1,7 +1,10 @@
 <section class="tarjeta">
-  <header class="tarjeta__encabezado">
-    <h3>Historial de Pago</h3>
+  <header class="tarjeta__encabezado pagos-cabecera">
+    <div><span>Control financiero</span><h3>Historial de pagos</h3><p>Consulta los pagos realizados y sus saldos.</p></div>
+    <app-icon name="wallet"></app-icon>
   </header>
+
+  <div class="resumen-pagos"><span><app-icon name="clipboard-list"></app-icon><span><strong>{{ pagos.length }}</strong><small>Registros</small></span></span><span><app-icon name="circle-check"></app-icon><span><strong>{{ pagosCompletos }}</strong><small>Pagados</small></span></span><span><app-icon name="clock"></app-icon><span><strong>{{ pagosPendientes }}</strong><small>Pendientes</small></span></span><span><app-icon name="wallet"></app-icon><span><strong>S/ {{ totalPagado | number:'1.2-2' }}</strong><small>Total filtrado</small></span></span></div>
 
   <div class="filtros-pagos">
     <label class="campo-busqueda">
@@ -28,15 +31,15 @@
       </select>
     </label>
 
-    <button class="boton-limpiar" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
-    <button class="boton-pdf" type="button" title="Descargar PDF filtrado" (click)="descargarPdfFiltrado()">PDF</button>
+    <button class="boton-limpiar" type="button" (click)="limpiarFiltros()"><app-icon name="rotate-ccw"></app-icon>Limpiar</button>
+    <button class="boton-pdf" type="button" title="Descargar PDF filtrado" (click)="descargarPdfFiltrado()"><app-icon name="arrow-right"></app-icon>PDF</button>
   </div>
 
   @if (cargando) {
     <p class="mensaje">Cargando historial...</p>
   }
   @if (error) {
-    <p class="mensaje mensaje--error">{{ error }}</p>
+    <p class="mensaje mensaje--error"><app-icon name="circle-alert"></app-icon>{{ error }}</p>
   }
 
   <div class="tabla-contenedor">
@@ -67,8 +70,8 @@
           </tr>
         }
         @if (!cargando && pagos.length === 0) {
-          <tr>
-            <td data-label="" colspan="8">Sin registros para los filtros seleccionados.</td>
+          <tr class="fila-vacia">
+            <td data-label="" colspan="8"><div><app-icon name="clipboard-list"></app-icon><strong>Sin registros</strong><span>No hay pagos para los filtros seleccionados.</span></div></td>
           </tr>
         }
       </tbody>

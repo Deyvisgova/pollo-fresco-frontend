@@ -3,6 +3,7 @@ import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http'
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 
 interface PagoProveedor {
   pago_id: number;
@@ -23,7 +24,7 @@ interface PagoProveedor {
 @Component({
   selector: 'app-privado-proveedores-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule],
+  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent],
   templateUrl: './proveedores-pagos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-pagos.css'
@@ -39,6 +40,18 @@ export class PrivadoProveedoresPagos implements OnInit, OnDestroy {
   error = '';
 
   constructor(private readonly http: HttpClient, private readonly sesionServicio: SesionServicio) {}
+
+  get totalPagado(): number {
+    return this.pagos.reduce((total, pago) => total + Number(pago.total || 0), 0);
+  }
+
+  get pagosCompletos(): number {
+    return this.pagos.filter((pago) => this.estadoEsPagado(pago.estado)).length;
+  }
+
+  get pagosPendientes(): number {
+    return this.pagos.length - this.pagosCompletos;
+  }
 
   ngOnInit(): void {
     this.cargarPagos();

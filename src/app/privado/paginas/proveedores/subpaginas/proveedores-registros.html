@@ -1,7 +1,7 @@
 <section class="tarjeta">
-  <header class="tarjeta__encabezado">
-    <h3>Registro de entregas</h3>
-    <p>Busca un proveedor y registralo en una tarjeta independiente con sus propias lineas.</p>
+  <header class="tarjeta__encabezado registros-cabecera">
+    <div><span>Operación diaria</span><h3>Registro de entregas</h3><p>Selecciona un proveedor y registra cada lote recibido.</p></div>
+    <app-icon name="truck"></app-icon>
   </header>
 
   <form class="formulario" (ngSubmit)="$event.preventDefault()">
@@ -16,13 +16,13 @@
 
     <label class="campo campo--completo">
       <span>Buscar proveedor guardado</span>
-      <input
+      <div class="buscador-entrega"><app-icon name="search"></app-icon><input
         [(ngModel)]="busquedaProveedor"
         name="busquedaProveedor"
         type="text"
         (input)="buscarProveedor()"
         placeholder="Escribe nombre, DNI o RUC"
-        />
+        /></div>
         @if (proveedores.length > 0) {
           <div class="sugerencias">
             @for (proveedor of proveedores; track trackByProveedor($index, proveedor)) {
@@ -65,7 +65,7 @@
           [attr.aria-label]="tarjeta.expandida ? 'Contraer tarjeta' : 'Expandir tarjeta'"
           [title]="tarjeta.expandida ? 'Contraer' : 'Expandir'"
           >
-          <span aria-hidden="true">{{ tarjeta.expandida ? '−' : '+' }}</span>
+          <app-icon name="chevron-down" [class.icono-girado]="tarjeta.expandida"></app-icon>
         </button>
         @if (!tarjeta.origenes?.length) {
           <button
@@ -75,7 +75,7 @@
             aria-label="Quitar proveedor"
             title="Quitar proveedor"
             >
-            <span aria-hidden="true">×</span>
+            <app-icon name="x"></app-icon>
           </button>
         }
         @for (origen of tarjeta.origenes; track trackByOrigen($index, origen)) {
@@ -87,7 +87,7 @@
             aria-label="Descartar borrador"
             title="Descartar borrador sin guardar"
             >
-            <span aria-hidden="true">&times;</span>
+            <app-icon name="trash-2"></app-icon>
           </button>
         }
       </div>
@@ -177,7 +177,7 @@
               }
               <div class="acciones">
                 <button class="boton boton--secundario boton--compacto" type="button" (click)="agregarLinea(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)">
-                  Agregar linea
+                  <app-icon name="chevron-right"></app-icon>Agregar línea
                 </button>
                 <button
                   class="boton boton--primario boton--compacto"
@@ -185,10 +185,10 @@
                   [disabled]="tarjeta.guardando"
                   (click)="guardarRegistro(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)"
                   >
-                  Guardar
+                  <app-icon name="save"></app-icon>Guardar
                 </button>
                 <button class="boton boton--secundario boton--compacto" type="button" (click)="limpiarFormulario(tarjeta.proveedor.proveedor_id, tarjeta.borradorUsuarioId)">
-                  Limpiar
+                  <app-icon name="rotate-ccw"></app-icon>Limpiar
                 </button>
               </div>
             }
@@ -218,9 +218,8 @@
 
         @if (!esVendedor) {
           <section class="tarjeta">
-            <header class="tarjeta__encabezado">
-              <h3>Historial de entregas</h3>
-              <p>Filtra, edita o elimina filas para encontrar y gestionar la informacion rapidamente.</p>
+            <header class="tarjeta__encabezado historial-cabecera">
+              <div><span>Movimientos registrados</span><h3>Historial de entregas</h3><p>Filtra y administra las entregas recibidas.</p></div><app-icon name="clipboard-list"></app-icon>
             </header>
             <div class="filtros-historial">
               <label class="campo">
@@ -268,7 +267,7 @@
             <div class="resumen-pagos">
               <p>Total filtrado: <strong>S/ {{ totalFiltrado | number: '1.2-2' }}</strong></p>
               <button class="boton boton--primario boton--compacto" type="button" (click)="abrirModalPago(undefined, $event)">
-                Pagar todo
+                <app-icon name="wallet"></app-icon>Pagar todo
               </button>
             </div>
             <div class="tabla-contenedor">
@@ -306,9 +305,9 @@
                           </span>
                         </td>
                         <td data-label="Acciones" class="acciones-tabla">
-                          <button class="boton boton--primario boton--compacto" type="button" (click)="abrirModalPago(registro, $event)">Pagar</button>
-                          <button class="boton boton--secundario boton--compacto" type="button" (click)="iniciarEdicion(registro)">Editar</button>
-                          <button class="boton boton--peligro boton--compacto" type="button" (click)="eliminarRegistro(registro.entrega_id)">Eliminar</button>
+                          <button class="boton boton--primario boton--compacto accion-icono" type="button" (click)="abrirModalPago(registro, $event)" title="Registrar pago" aria-label="Registrar pago"><app-icon name="wallet"></app-icon></button>
+                          <button class="boton boton--secundario boton--compacto accion-icono" type="button" (click)="iniciarEdicion(registro)" title="Editar entrega" aria-label="Editar entrega"><app-icon name="pencil"></app-icon></button>
+                          <button class="boton boton--peligro boton--compacto accion-icono" type="button" (click)="eliminarRegistro(registro.entrega_id)" title="Eliminar entrega" aria-label="Eliminar entrega"><app-icon name="trash-2"></app-icon></button>
                         </td>
                       } @else {
                         <td data-label="Tipo">

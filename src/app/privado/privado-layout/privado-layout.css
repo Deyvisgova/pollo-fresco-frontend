@@ -10,8 +10,10 @@
   z-index: 1002;
   min-height: 68px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #0f3d9c, #1d4ed8 58%, #3b82f6);
-  box-shadow: 0 14px 30px rgba(29, 78, 216, 0.3);
+  border: 1px solid #0a503d;
+  border-bottom: 3px solid #e4bd3f;
+  background: #0b6049;
+  box-shadow: 0 12px 28px rgba(11, 75, 56, .22);
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -29,7 +31,7 @@
   height: 44px;
   border-radius: 12px;
   border: none;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   cursor: pointer;
   display: inline-flex;
@@ -84,86 +86,10 @@
   gap: 10px;
 }
 
-.theme-toggle {
-  position: relative;
-  width: 96px;
-  height: 46px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
-  box-shadow: inset 0 2px 7px rgba(15, 23, 42, 0.2), 0 4px 14px rgba(15, 23, 42, 0.25);
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  cursor: pointer;
-}
-
-.theme-track-icon {
-  width: 18px;
-  height: 18px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.theme-track-icon::before {
-  content: '';
-  width: 18px;
-  height: 18px;
-  display: block;
-  background: currentColor;
-  mask: var(--icon-mask) center / contain no-repeat;
-  -webkit-mask: var(--icon-mask) center / contain no-repeat;
-}
-
-.theme-track-icon-sun {
-  color: #ffd166;
-  opacity: 0.95;
-  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41'/%3E%3C/svg%3E");
-}
-
-.theme-track-icon-moon {
-  color: #dbeafe;
-  opacity: 0.62;
-  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M21 14.8A8.5 8.5 0 0 1 9.2 3a7 7 0 1 0 11.8 11.8Z'/%3E%3C/svg%3E");
-}
-
-.theme-toggle__knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ff9f1a, #ff7a00);
-  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.4), inset 0 1px 4px rgba(255, 255, 255, 0.3);
-  transition: transform 0.2s ease;
-}
-
-.theme-toggle--dark {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.46), rgba(30, 41, 59, 0.65));
-}
-
-.theme-toggle--dark .theme-toggle__knob {
-  transform: translateX(50px);
-  background: linear-gradient(135deg, #5f7cff, #3b5bdb);
-}
-
-.theme-toggle--dark .theme-track-icon-sun {
-  opacity: 0.45;
-}
-
-.theme-toggle--dark .theme-track-icon-moon {
-  color: #bfdbfe;
-  opacity: 0.95;
-}
-
 .panel__usuario-trigger {
   border: none;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   min-height: 44px;
   padding: 8px 12px;
@@ -528,16 +454,6 @@
   display: grid;
 }
 
-.panel--tema-oscuro .panel-vendedor {
-  border-color: #43546e;
-}
-
-.panel--tema-oscuro .panel-vendedor__card {
-  background: #223149;
-  border-color: #4b5f7c;
-  color: #f8fafc;
-}
-
 .panel__sidebar--compacto .panel__logo {
   padding: 14px 8px;
 }
@@ -591,21 +507,6 @@
     display: none;
   }
 
-  .theme-toggle {
-    width: 84px;
-    height: 40px;
-    padding: 0 10px;
-  }
-
-  .theme-toggle__knob {
-    width: 34px;
-    height: 34px;
-  }
-
-  .theme-toggle--dark .theme-toggle__knob {
-    transform: translateX(42px);
-  }
-
   .panel__cuerpo {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -649,8 +550,7 @@
   }
 
   .panel__toggle,
-  .panel__usuario-trigger,
-  .theme-toggle {
+  .panel__usuario-trigger {
     width: 44px;
     height: 44px;
     min-width: 44px;
@@ -667,25 +567,6 @@
 
   .panel__topbar--vendedor .panel__acciones-usuario {
     grid-column: 3;
-  }
-
-  .theme-toggle {
-    padding: 0;
-  }
-
-  .theme-track-icon {
-    display: none;
-  }
-
-  .theme-toggle__knob {
-    top: 5px;
-    left: 5px;
-    width: 32px;
-    height: 32px;
-  }
-
-  .theme-toggle--dark .theme-toggle__knob {
-    transform: none;
   }
 
   .panel__usuario-trigger {

@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { forkJoin } from 'rxjs';
 
 interface VentaGuardada {
   comprobante_venta_id: number;
@@ -27,6 +29,13 @@ interface ResumenSunat {
   respuesta_descripcion: string | null;
 }
 
+interface ResumenPendiente {
+  fecha_documentos: string;
+  cantidad_boletas: number;
+  monto_total: number;
+  estado: 'PENDIENTE';
+}
+
 interface ComunicacionBaja {
   comunicacion_baja_id: number;
   comprobante_venta_id: number;
@@ -41,7 +50,7 @@ interface ComunicacionBaja {
 @Component({
   selector: 'app-privado-venta-registros',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
   templateUrl: './venta-registros.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './venta-registros.css'
@@ -55,8 +64,13 @@ export class PrivadoVentaRegistros implements OnInit {
   fechaDesde = '';
   fechaHasta = '';
   tipoFiltro = '';
+  estadoSunatFiltro = '';
+  calendarioFiltroAbierto: 'desde' | 'hasta' | null = null;
+  calendarioFiltroVista = new Date();
   formatoVoucher: 'a4' | 'ticket-80' | 'ticket-57' = 'a4';
-  fechaResumen = new Date().toISOString().slice(0, 10);
+  ventaDocumento: VentaGuardada | null = null;
+  fechaResumen = '';
+  resumenesPendientes: ResumenPendiente[] = [];
   resumenes: ResumenSunat[] = [];
   operandoSunat = false;
   ventaNota: VentaGuardada | null = null;
@@ -79,6 +93,7 @@ export class PrivadoVentaRegistros implements OnInit {
   ngOnInit(): void {
     this.cargarVentas();
     this.cargarResumenes();
+    this.cargarResumenesPendientes();
     this.cargarBajas();
   }
 
@@ -103,7 +118,7 @@ export class PrivadoVentaRegistros implements OnInit {
     this.http.get<VentaGuardada[]>('/api/ventas', { headers: this.obtenerHeaders(), params }).subscribe({
       next: (ventas) => {
         this.ventasRegistradasBase = ventas;
-        this.aplicarFiltroTipo();
+        this.aplicarFiltrosLocales();
         this.cargando = false;
       },
       error: (err) => {
@@ -120,13 +135,95 @@ export class PrivadoVentaRegistros implements OnInit {
     this.fechaDesde = '';
     this.fechaHasta = '';
     this.tipoFiltro = '';
+    this.estadoSunatFiltro = '';
     this.cargarVentas();
   }
 
   aplicarFiltroTipo(): void {
-    this.ventasRegistradas = this.tipoFiltro
-      ? this.ventasRegistradasBase.filter(venta => venta.tipo_comprobante === this.tipoFiltro)
-      : [...this.ventasRegistradasBase];
+    this.aplicarFiltrosLocales();
+  }
+
+  seleccionarEstadoSunat(estado: string): void {
+    this.estadoSunatFiltro = this.estadoSunatFiltro === estado ? '' : estado;
+    this.aplicarFiltrosLocales();
+  }
+
+  conteoEstadoSunat(estadoFiltro: string): number {
+    return this.ventasRegistradasBase.filter((venta) => {
+      if (this.tipoFiltro && venta.tipo_comprobante !== this.tipoFiltro) return false;
+
+      const estado = (venta.estado_sunat || 'NO_ENVIADO').toUpperCase();
+      if (estadoFiltro === 'PENDIENTE') return ['NO_ENVIADO', 'PENDIENTE', 'EN_PROCESO'].includes(estado);
+      if (estadoFiltro === 'ACEPTADO') return estado === 'ACEPTADO';
+      if (estadoFiltro === 'OBSERVADO') return estado === 'ACEPTADO_CON_OBSERVACIONES';
+      if (estadoFiltro === 'RECHAZADO') return ['RECHAZADO', 'ERROR_ENVIO', 'ANULADO'].includes(estado);
+      if (estadoFiltro === 'NO_APLICA') return estado === 'NO_APLICA';
+      return false;
+    }).length;
+  }
+
+  get calendarioFiltroTitulo(): string {
+    return new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric' }).format(this.calendarioFiltroVista);
+  }
+
+  get diasCalendarioFiltro(): Array<{ fecha: string; numero: number; mesActual: boolean }> {
+    const year = this.calendarioFiltroVista.getFullYear();
+    const month = this.calendarioFiltroVista.getMonth();
+    const first = new Date(year, month, 1, 12);
+    const offset = (first.getDay() + 6) % 7;
+    const start = new Date(year, month, 1 - offset, 12);
+
+    return Array.from({ length: 42 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      const fecha = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+      return { fecha, numero: day.getDate(), mesActual: day.getMonth() === month };
+    });
+  }
+
+  abrirCalendarioFiltro(tipo: 'desde' | 'hasta'): void {
+    const fecha = tipo === 'desde' ? this.fechaDesde : this.fechaHasta;
+    this.calendarioFiltroVista = fecha ? new Date(`${fecha}T12:00:00`) : new Date();
+    this.calendarioFiltroAbierto = this.calendarioFiltroAbierto === tipo ? null : tipo;
+  }
+
+  cambiarMesCalendarioFiltro(delta: number): void {
+    this.calendarioFiltroVista = new Date(this.calendarioFiltroVista.getFullYear(), this.calendarioFiltroVista.getMonth() + delta, 1, 12);
+  }
+
+  seleccionarFechaFiltro(fecha: string): void {
+    if (this.calendarioFiltroAbierto === 'desde') this.fechaDesde = fecha;
+    if (this.calendarioFiltroAbierto === 'hasta') this.fechaHasta = fecha;
+    this.calendarioFiltroAbierto = null;
+  }
+
+  @HostListener('document:click', ['$event'])
+  cerrarCalendarioFiltroFuera(event: MouseEvent): void {
+    if (!(event.target as HTMLElement | null)?.closest('.fecha-filtro-personalizada')) {
+      this.calendarioFiltroAbierto = null;
+    }
+  }
+
+  aplicarFiltrosLocales(): void {
+    this.ventasRegistradas = this.ventasRegistradasBase.filter((venta) => {
+      const coincideTipo = !this.tipoFiltro || venta.tipo_comprobante === this.tipoFiltro;
+      const estado = (venta.estado_sunat || 'NO_ENVIADO').toUpperCase();
+      let coincideEstado = true;
+
+      if (this.estadoSunatFiltro === 'PENDIENTE') {
+        coincideEstado = ['NO_ENVIADO', 'PENDIENTE', 'EN_PROCESO'].includes(estado);
+      } else if (this.estadoSunatFiltro === 'ACEPTADO') {
+        coincideEstado = estado === 'ACEPTADO';
+      } else if (this.estadoSunatFiltro === 'OBSERVADO') {
+        coincideEstado = estado === 'ACEPTADO_CON_OBSERVACIONES';
+      } else if (this.estadoSunatFiltro === 'RECHAZADO') {
+        coincideEstado = ['RECHAZADO', 'ERROR_ENVIO', 'ANULADO'].includes(estado);
+      } else if (this.estadoSunatFiltro === 'NO_APLICA') {
+        coincideEstado = estado === 'NO_APLICA';
+      }
+
+      return coincideTipo && coincideEstado;
+    });
   }
 
   imprimir(venta: VentaGuardada): void {
@@ -142,6 +239,34 @@ export class PrivadoVentaRegistros implements OnInit {
         this.error = 'No se pudo generar el PDF para imprimir.';
       }
     });
+  }
+
+  abrirDocumento(venta: VentaGuardada): void {
+    this.ventaDocumento = venta;
+    this.formatoVoucher = 'a4';
+  }
+
+  cerrarDocumento(): void {
+    this.ventaDocumento = null;
+  }
+
+  imprimirDocumento(): void {
+    if (!this.ventaDocumento) return;
+    this.imprimir(this.ventaDocumento);
+  }
+
+  descargarDocumento(): void {
+    if (!this.ventaDocumento) return;
+    this.descargar(this.ventaDocumento);
+  }
+
+  compartirDocumento(): void {
+    if (!this.ventaDocumento) return;
+    this.compartir(this.ventaDocumento);
+  }
+
+  puedeEntregarDocumento(): boolean {
+    return !!this.ventaDocumento && this.puedeEntregar(this.ventaDocumento);
   }
 
   descargar(venta: VentaGuardada): void {
@@ -160,22 +285,46 @@ export class PrivadoVentaRegistros implements OnInit {
   }
 
   compartir(venta: VentaGuardada): void {
-    this.obtenerPdfBlob(venta.comprobante_venta_id).subscribe({
-      next: async (blob) => {
-        const archivo = new File([blob], `comprobante-${venta.serie}-${venta.numero}.pdf`, {
-          type: 'application/pdf'
-        });
-
-        if (navigator.share && navigator.canShare?.({ files: [archivo] })) {
+    if (!this.puedeEntregar(venta)) return;
+    if (venta.tipo_comprobante === 'boleta' || venta.tipo_comprobante === 'nota-venta') {
+      this.obtenerPdfBlob(venta.comprobante_venta_id, this.formatoVoucher).subscribe({
+        next: async (pdf) => {
+          const archivo = new File([pdf], `${venta.serie}-${venta.numero}.pdf`, { type: 'application/pdf' });
+          if (navigator.share && navigator.canShare?.({ files: [archivo] })) {
+            await navigator.share({
+              title: `Comprobante ${venta.serie}-${venta.numero}`,
+              text: `Comprobante ${venta.serie}-${venta.numero}.`,
+              files: [archivo]
+            });
+            return;
+          }
+          this.descargarBlob(pdf, `${venta.serie}-${venta.numero}.pdf`);
+          this.error = 'El navegador no permite compartir el archivo; se descargó el PDF.';
+        },
+        error: () => this.error = 'No se pudo preparar el PDF para compartir.'
+      });
+      return;
+    }
+    forkJoin({
+      pdf: this.obtenerPdfBlob(venta.comprobante_venta_id, this.formatoVoucher),
+      xml: this.obtenerXmlBlob(venta.comprobante_venta_id)
+    }).subscribe({
+      next: async ({ pdf, xml }) => {
+        const archivos = [
+          new File([pdf], `${venta.serie}-${venta.numero}.pdf`, { type: 'application/pdf' }),
+          new File([xml], `${venta.serie}-${venta.numero}.xml`, { type: 'application/xml' })
+        ];
+        if (navigator.share && navigator.canShare?.({ files: archivos })) {
           await navigator.share({
             title: `Comprobante ${venta.serie}-${venta.numero}`,
-            text: 'Adjunto el comprobante de venta.',
-            files: [archivo]
+            text: 'Adjunto el comprobante en PDF y su archivo electrónico XML.',
+            files: archivos
           });
           return;
         }
-
-        this.error = 'Tu navegador no soporta compartir archivos. Usa descargar.';
+        this.descargarBlob(pdf, `${venta.serie}-${venta.numero}.pdf`);
+        this.descargarBlob(xml, `${venta.serie}-${venta.numero}.xml`);
+        this.error = 'El navegador no permite compartir ambos archivos; se descargaron PDF y XML.';
       },
       error: () => {
         this.error = 'No se pudo preparar el archivo para compartir.';
@@ -223,6 +372,11 @@ export class PrivadoVentaRegistros implements OnInit {
 
   tieneCdr(venta: VentaGuardada): boolean {
     return ['ACEPTADO', 'ACEPTADO_CON_OBSERVACIONES', 'RECHAZADO', 'ANULADO'].includes(venta.estado_sunat);
+  }
+
+  puedeEntregar(venta: VentaGuardada): boolean {
+    return venta.tipo_comprobante === 'nota-venta'
+      || ['ACEPTADO', 'ACEPTADO_CON_OBSERVACIONES'].includes(venta.estado_sunat);
   }
 
   enviarSunat(venta: VentaGuardada): void {
@@ -348,13 +502,39 @@ export class PrivadoVentaRegistros implements OnInit {
     });
   }
 
+  cargarResumenesPendientes(): void {
+    this.http.get<ResumenPendiente[]>('/api/sunat/resumenes-pendientes', {
+      headers: this.obtenerHeaders()
+    }).subscribe({
+      next: (pendientes) => {
+        this.resumenesPendientes = pendientes;
+        if (!pendientes.some(item => item.fecha_documentos === this.fechaResumen)) {
+          this.fechaResumen = pendientes[0]?.fecha_documentos ?? '';
+        }
+      },
+      error: () => {
+        this.resumenesPendientes = [];
+        this.fechaResumen = '';
+      }
+    });
+  }
+
+  seleccionarResumenPendiente(pendiente: ResumenPendiente): void {
+    this.fechaResumen = pendiente.fecha_documentos;
+  }
+
   enviarResumen(): void {
+    if (!this.fechaResumen || !this.resumenesPendientes.some(item => item.fecha_documentos === this.fechaResumen)) {
+      this.error = 'Selecciona un día que tenga boletas pendientes.';
+      return;
+    }
     this.operandoSunat = true;
     this.error = '';
     this.http.post('/api/sunat/resumenes', { fecha: this.fechaResumen }, { headers: this.obtenerHeaders() }).subscribe({
       next: () => {
         this.operandoSunat = false;
         this.cargarResumenes();
+        this.cargarResumenesPendientes();
         this.cargarVentas();
       },
       error: (error) => {
@@ -434,11 +614,27 @@ export class PrivadoVentaRegistros implements OnInit {
     });
   }
 
-  private obtenerPdfBlob(ventaId: number) {
-    return this.http.get(`/api/ventas/${ventaId}/pdf?formato=${this.formatoVoucher}`, {
+  private obtenerPdfBlob(ventaId: number, formato = this.formatoVoucher) {
+    return this.http.get(`/api/ventas/${ventaId}/pdf?formato=${formato}`, {
       headers: this.obtenerHeaders(),
       responseType: 'blob'
     });
+  }
+
+  private obtenerXmlBlob(ventaId: number) {
+    return this.http.get(`/api/ventas/${ventaId}/xml`, {
+      headers: this.obtenerHeaders(),
+      responseType: 'blob'
+    });
+  }
+
+  private descargarBlob(blob: Blob, nombre: string): void {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = nombre;
+    enlace.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private obtenerHeaders(): HttpHeaders {

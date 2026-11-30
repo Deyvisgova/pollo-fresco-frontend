@@ -7,7 +7,6 @@ import { Nosotros } from './diseno-publico/paginas/nosotros/nosotros';
 import { Productos } from './diseno-publico/paginas/productos/productos';
 import { PrivadoLayout } from './privado/privado-layout/privado-layout';
 import { PrivadoClientes } from './privado/paginas/clientes/clientes';
-import { PrivadoClientesCrud } from './privado/paginas/clientes/subpaginas/clientes-crud';
 import { PrivadoConfiguracion } from './privado/paginas/configuracion/configuracion';
 import { PrivadoGastos } from './privado/paginas/gastos/gastos';
 import { PrivadoInicio } from './privado/paginas/inicio/inicio';
@@ -124,7 +123,9 @@ export const routes: Routes = [
           },
           {
             path: 'crud',
-            component: PrivadoClientesCrud
+            loadComponent: () =>
+              import('./privado/paginas/clientes/subpaginas/clientes-crud')
+                .then((modulo) => modulo.PrivadoClientesCrud)
           }
         ]
       },

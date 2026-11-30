@@ -1,12 +1,9 @@
 <!-- Contenido base para la vista de proveedores -->
 <section class="seccion">
-  <div class="seccion__encabezado">
-    <h2>Proveedores</h2>
-    <p>
-      Administra proveedores y registra entregas de pollos desde el panel
-      privado.
-    </p>
-  </div>
+  <header class="seccion__encabezado">
+    <div class="seccion__marca" aria-hidden="true"><app-icon name="warehouse"></app-icon></div>
+    <div><span>Gestión de abastecimiento</span><h2>Proveedores</h2><p>Administra proveedores, entregas y pagos desde un solo lugar.</p></div>
+  </header>
 
   <nav class="seccion__tabs">
     @if (!esVendedor) {
@@ -15,7 +12,7 @@
         >
       }
       <a routerLink="registros" routerLinkActive="tab--activa" class="tab"
-        >Registro de pollos</a
+        >Entregas de pollos</a
         >
         @if (!esVendedor) {
           <a routerLink="pagos" routerLinkActive="tab--activa" class="tab"

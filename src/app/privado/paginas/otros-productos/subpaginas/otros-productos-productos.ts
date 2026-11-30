@@ -4,7 +4,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
-import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 
 interface ProductoRegistro {
   id: number;
@@ -29,10 +29,10 @@ interface ProductoFormulario {
 @Component({
   selector: 'app-privado-otros-productos-productos',
   standalone: true,
-  imports: [FormsModule, HttpClientModule, SelectBonitoDirective],
+  imports: [FormsModule, HttpClientModule, IconoLucideComponent],
   templateUrl: './otros-productos-productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './otros-productos-productos.css'
+  styleUrls: ['./otros-productos-productos.css', './otros-productos-productos-ajustes.css']
 })
 export class PrivadoOtrosProductosProductos implements OnInit {
   productos: ProductoRegistro[] = [];
@@ -96,6 +96,20 @@ export class PrivadoOtrosProductosProductos implements OnInit {
   }
 
   guardarProducto(): void {
+    if (this.cargando) {
+      return;
+    }
+
+    const nombre = this.formulario.nombre.trim();
+    if (!nombre) {
+      this.mensajeError = 'Escribe el nombre del producto.';
+      return;
+    }
+    if (nombre.length < 2) {
+      this.mensajeError = 'El nombre debe tener al menos 2 caracteres.';
+      return;
+    }
+
     if (this.modoEdicion && this.productoSeleccionado) {
       this.actualizarProducto();
     } else {
@@ -165,7 +179,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     this.http
       .post<ProductoApi>(
         '/api/otros-productos/productos',
-        { nombre, grupo_venta: this.formulario.grupoVenta },
+        { nombre, grupo_venta: this.formulario.grupoVenta, activo: this.formulario.activo },
         { headers }
       )
       .subscribe({
@@ -183,8 +197,8 @@ export class PrivadoOtrosProductosProductos implements OnInit {
           this.formulario = this.crearFormularioVacio();
           this.cargando = false;
         },
-        error: () => {
-          this.mensajeError = 'No pudimos guardar el producto. Intenta nuevamente.';
+        error: (error) => {
+          this.mensajeError = error?.error?.message || 'No pudimos guardar el producto. Intenta nuevamente.';
           this.cargando = false;
         }
       });

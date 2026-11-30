@@ -24,14 +24,14 @@
   }
 
   @if (subpaginaActiva === 'registrar') {
-    <div class="contenido-pedidos">
-      <article class="tarjeta">
-        <div class="tarjeta__titulo">
+    <div class="registro-pedido-limpio">
+      <article class="registro-pedido-panel">
+        <div class="registro-pedido-titulo">
           <h4>Registrar pedido</h4>
           <span class="nota">Inicio: <strong>PENDIENTE</strong></span>
         </div>
         <div class="pedido-tipo-grid">
-          <label class="campo">
+          <label class="registro-pedido-campo">
             <span>Tipo de pedido</span>
             <select [(ngModel)]="tipoPedidoFormulario">
               <option value="DELIVERY">Delivery</option>
@@ -39,13 +39,16 @@
             </select>
           </label>
         </div>
-        <div class="cliente-top">
+        <div class="registro-cliente-zona">
           <div class="cliente-buscador">
             <label>Buscar cliente (nombre, DNI o referencia)</label>
             <div class="cliente-buscador__control">
-              <input type="text" [(ngModel)]="terminoCliente" (input)="buscarClientes()" placeholder="Nombre, DNI o referencia" />
-              <button type="button" class="boton boton--secundario" (click)="abrirModalCliente()">+ Nuevo cliente</button>
+              <input type="search" [(ngModel)]="terminoCliente" (input)="buscarClientes()" placeholder="Escribe al menos 2 caracteres" autocomplete="off" maxlength="80" />
+              <button type="button" class="registro-pedido-boton" (click)="abrirModalCliente()"><app-icon name="user-plus"></app-icon>Nuevo cliente</button>
             </div>
+            @if (buscandoClientes) {
+              <span class="cliente-buscador__estado">Buscando cliente...</span>
+            }
             @if (clientesSugeridos.length) {
               <div class="cliente-sugerencias">
                 @for (cliente of clientesSugeridos; track cliente) {
@@ -58,7 +61,7 @@
             </div>
           }
         </div>
-        <label class="campo campo--fecha">
+          <label class="registro-pedido-campo registro-pedido-fecha">
           <span>Fecha y hora</span>
           <input type="datetime-local" [(ngModel)]="fechaHoraCreacion" step="1" readonly />
         </label>
@@ -70,7 +73,7 @@
           <span>DNI: {{ clienteSeleccionado.dni || 'S/D' }}</span>
         </div>
       }
-      <div class="tarjeta__titulo">
+      <div class="registro-pedido-titulo">
         <h4>Detalle del pedido</h4>
         <div class="acciones-detalle">
           <div class="buscador-producto">
@@ -98,7 +101,7 @@
               </div>
             }
           </div>
-          <button type="button" class="boton boton--primario" (click)="agregarLineaDetalle()">Agregar fila</button>
+          <button type="button" class="registro-pedido-boton" (click)="agregarLineaDetalle()"><app-icon name="chevron-right"></app-icon>Agregar fila</button>
         </div>
       </div>
       <div class="tabla-detalle">
@@ -154,22 +157,22 @@
             </div>
             <button
               type="button"
-              class="boton-icono"
+              class="registro-pedido-eliminar"
               aria-label="Eliminar detalle"
               title="Eliminar"
               (click)="eliminarLineaDetalle(i)"
               >
-              x
+              <app-icon name="trash-2"></app-icon>
             </button>
           </div>
         }
       </div>
-      <div class="resumen">
+      <div class="registro-pedido-resumen">
         <span>Total</span>
         <strong>S/ {{ totalPedido() | number: '1.2-2' }}</strong>
       </div>
-      <button type="button" class="boton boton--primario boton-registrar" [disabled]="guardandoPedido" (click)="guardarPedido()">
-        {{ guardandoPedido ? 'Guardando...' : 'Registrar pedido' }}
+      <button type="button" class="registro-pedido-boton registro-pedido-guardar" [disabled]="guardandoPedido" (click)="guardarPedido()">
+        <app-icon name="save"></app-icon>{{ guardandoPedido ? 'Guardando...' : 'Registrar pedido' }}
       </button>
     </article>
   </div>
@@ -983,68 +986,27 @@
 }
 
 @if (mostrarModalCliente) {
-  <div class="modal-fondo">
-    <section class="modal-contenido">
-      <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-        <div>
-          <h3>Registro de cliente</h3>
-          <p>Ingresa DNI o RUC para autocompletar datos y guardar.</p>
-        </div>
-        <button class="boton boton--secundario" type="button" (click)="cerrarModalCliente()">Cerrar</button>
-      </header>
-      <div class="consulta">
-        <label class="campo">
-          <span>DNI o RUC</span>
-          <div class="campo__acciones">
-            <input [(ngModel)]="consultaDocumento" type="text" placeholder="8 digitos (DNI) o 11 digitos (RUC)" />
-            <button class="boton boton--primario" type="button" (click)="consultarDocumentoApi()" [disabled]="consultaCargando">
-              {{ consultaCargando ? 'Consultando...' : 'Consultar' }}
-            </button>
-          </div>
-        </label>
+  <div class="cliente-modal-fondo">
+    <section class="cliente-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-cliente-pedido">
+      <header class="cliente-modal__cabecera"><div class="dialogo-titulo"><span><app-icon name="user-plus"></app-icon></span><div><h3 id="titulo-cliente-pedido">Nuevo cliente</h3><p>Completa la información comercial y de contacto.</p></div></div><button type="button" class="cliente-modal__cerrar" (click)="cerrarModalCliente()" aria-label="Cerrar"><app-icon name="x"></app-icon></button></header>
+      <div class="cliente-modal__cuerpo">
+        <div class="consulta-documento"><div class="consulta-documento__titulo"><span><app-icon name="scan-search"></app-icon></span><div><strong>Consulta rápida</strong><small>Ingresa un DNI o RUC para completar los datos disponibles.</small></div></div><div class="consulta-documento__control"><input [(ngModel)]="consultaDocumento" name="consultaDocumento" inputmode="numeric" maxlength="11" placeholder="DNI o RUC"><button type="button" class="boton boton--consulta" (click)="consultarDocumentoApi()" [disabled]="consultaCargando"><app-icon name="search"></app-icon>{{ consultaCargando ? 'Consultando…' : 'Consultar' }}</button></div></div>
+        @if (mensajeCliente) { <div class="alerta-error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ mensajeCliente }}</span><button type="button" class="boton" (click)="habilitarRegistroManualCliente()">Registrar manualmente</button></div> }
+        <form id="formulario-cliente-pedido" class="cliente-formulario" (ngSubmit)="guardarClienteDesdeModal()" novalidate>
+          <div class="cliente-formulario__seccion"><span><app-icon name="id-card"></app-icon></span><div><strong>Identificación</strong><small>Datos personales o de empresa</small></div></div>
+          <label><span class="campo-etiqueta"><app-icon name="id-card"></app-icon>DNI</span><input [(ngModel)]="formularioCliente.dni" name="dni" [readOnly]="!registroManualCliente" inputmode="numeric" maxlength="8" placeholder="8 dígitos" [class.invalido]="erroresFormularioCliente.dni">@if (erroresFormularioCliente.dni) { <small class="campo-error">{{ erroresFormularioCliente.dni }}</small> }</label>
+          <label><span class="campo-etiqueta"><app-icon name="store"></app-icon>RUC</span><input [(ngModel)]="formularioCliente.ruc" name="ruc" [readOnly]="!registroManualCliente" inputmode="numeric" maxlength="11" placeholder="11 dígitos" [class.invalido]="erroresFormularioCliente.ruc">@if (erroresFormularioCliente.ruc) { <small class="campo-error">{{ erroresFormularioCliente.ruc }}</small> }</label>
+          <label><span class="campo-etiqueta"><app-icon name="user"></app-icon>Nombres</span><input [(ngModel)]="formularioCliente.nombres" name="nombres" [readOnly]="!registroManualCliente" maxlength="80" [class.invalido]="erroresFormularioCliente.nombres">@if (erroresFormularioCliente.nombres) { <small class="campo-error">{{ erroresFormularioCliente.nombres }}</small> }</label>
+          <label><span class="campo-etiqueta"><app-icon name="users"></app-icon>Apellidos</span><input [(ngModel)]="formularioCliente.apellidos" name="apellidos" [readOnly]="!registroManualCliente" maxlength="80" [class.invalido]="erroresFormularioCliente.apellidos">@if (erroresFormularioCliente.apellidos) { <small class="campo-error">{{ erroresFormularioCliente.apellidos }}</small> }</label>
+          <label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="store"></app-icon>Empresa o razón social</span><input [(ngModel)]="formularioCliente.nombreEmpresa" name="nombreEmpresa" [readOnly]="!registroManualCliente" maxlength="100" [class.invalido]="erroresFormularioCliente.nombreEmpresa">@if (erroresFormularioCliente.nombreEmpresa) { <small class="campo-error">{{ erroresFormularioCliente.nombreEmpresa }}</small> }</label>
+          <div class="cliente-formulario__seccion"><span><app-icon name="map-pin"></app-icon></span><div><strong>Contacto y ubicación</strong><small>Información para comunicarnos y realizar entregas</small></div></div>
+          <label><span class="campo-etiqueta"><app-icon name="phone"></app-icon>Celular</span><input [(ngModel)]="formularioCliente.celular" name="celular" inputmode="numeric" maxlength="9" placeholder="9 dígitos" [class.invalido]="erroresFormularioCliente.celular">@if (erroresFormularioCliente.celular) { <small class="campo-error">{{ erroresFormularioCliente.celular }}</small> }</label>
+          <label><span class="campo-etiqueta"><app-icon name="map-pin"></app-icon>Dirección</span><input [(ngModel)]="formularioCliente.direccion" name="direccion" maxlength="200"></label>
+          <label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="home"></app-icon>Dirección fiscal</span><input [(ngModel)]="formularioCliente.direccionFiscal" name="direccionFiscal" [readOnly]="documentoClienteVerificado === 'RUC' || (!registroManualCliente && documentoClienteVerificado === null)" maxlength="200"></label>
+          <label class="campo-ancho"><span class="campo-etiqueta"><app-icon name="crosshair"></app-icon>Referencias</span><input [(ngModel)]="formularioCliente.referencias" name="referencias" maxlength="250" placeholder="Punto de referencia o indicaciones adicionales"></label>
+        </form>
       </div>
-      <form class="formulario" (ngSubmit)="guardarClienteDesdeModal()">
-        <label class="campo">
-          <span>DNI</span>
-          <input [(ngModel)]="formularioCliente.dni" name="dni" type="text" placeholder="8 digitos" />
-        </label>
-        <label class="campo">
-          <span>RUC</span>
-          <input [(ngModel)]="formularioCliente.ruc" name="ruc" type="text" placeholder="11 digitos" />
-        </label>
-        <label class="campo">
-          <span>Nombres</span>
-          <input [(ngModel)]="formularioCliente.nombres" name="nombres" type="text" />
-        </label>
-        <label class="campo">
-          <span>Nombre de la empresa</span>
-          <input [(ngModel)]="formularioCliente.nombreEmpresa" name="nombreEmpresa" type="text" />
-        </label>
-        <label class="campo">
-          <span>Apellidos</span>
-          <input [(ngModel)]="formularioCliente.apellidos" name="apellidos" type="text" />
-        </label>
-        <label class="campo">
-          <span>Celular</span>
-          <input [(ngModel)]="formularioCliente.celular" name="celular" type="text" placeholder="9 digitos" />
-        </label>
-        <label class="campo">
-          <span>Direccion</span>
-          <input [(ngModel)]="formularioCliente.direccion" name="direccion" type="text" />
-        </label>
-        <label class="campo">
-          <span>Direccion fiscal</span>
-          <input [(ngModel)]="formularioCliente.direccionFiscal" name="direccionFiscal" type="text" />
-        </label>
-        <label class="campo">
-          <span>Referencias</span>
-          <input [(ngModel)]="formularioCliente.referencias" name="referencias" type="text" />
-        </label>
-        <div class="acciones">
-          <button class="boton boton--primario" type="submit" [disabled]="guardandoCliente">Guardar cliente</button>
-          <button class="boton boton--secundario" type="button" (click)="limpiarFormularioCliente()">Limpiar</button>
-        </div>
-      </form>
+      <footer class="cliente-modal__pie"><button type="button" class="boton boton--secundario" (click)="cerrarModalCliente()">Cancelar</button><button type="submit" form="formulario-cliente-pedido" class="boton boton--primario" [disabled]="guardandoCliente"><app-icon name="save"></app-icon>{{ guardandoCliente ? 'Guardando…' : 'Guardar cliente' }}</button></footer>
     </section>
   </div>
 }

@@ -1,4 +1,4 @@
-<section class="panel" [class.panel--tema-oscuro]="temaActual() === 'dark'">
+<section class="panel">
   <header class="panel__topbar" [class.panel__topbar--vendedor]="esVendedor">
     @if (!esVendedor) {
       <button
@@ -13,19 +13,26 @@
       </button>
     }
 
-    <p class="panel__topbar-mensaje">Bienvenidos al sistema de {{ configuracionEmpresa().nombreEmpresa }}</p>
+    <div class="panel__topbar-mensaje">
+      <span>Panel administrativo</span>
+      <strong>{{ configuracionEmpresa().nombreEmpresa }}</strong>
+    </div>
 
     <div class="panel__acciones-usuario">
       <button
         type="button"
-        class="theme-toggle"
-        [class.theme-toggle--dark]="temaActual() === 'dark'"
-        (click)="toggleTema()"
-        [attr.aria-label]="temaActual() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        class="panel__tema-futuro"
+        disabled
+        aria-label="Modo noche disponible proximamente"
+        title="Modo noche: proximamente"
         >
-        <app-icon class="theme-track-icon theme-track-icon-sun" name="sun"></app-icon>
-        <app-icon class="theme-track-icon theme-track-icon-moon" name="moon"></app-icon>
-        <span class="theme-toggle__knob" aria-hidden="true"></span>
+        <span class="panel__tema-icono" aria-hidden="true">
+          <app-icon name="moon"></app-icon>
+        </span>
+        <span class="panel__tema-texto">
+          <small>Tema</small>
+          <strong>Modo noche</strong>
+        </span>
       </button>
 
       <div class="panel__usuario">
@@ -75,11 +82,13 @@
               [alt]="'Logo de ' + configuracionEmpresa().nombreEmpresa"
               />
             } @else {
-              <div class="panel__logo-imagen panel__logo-imagen--placeholder">LOGO</div>
+              <div class="panel__logo-imagen panel__logo-imagen--placeholder" aria-label="Empresa sin logotipo"><app-icon name="store"></app-icon></div>
             }
             <p class="panel__empresa">{{ configuracionEmpresa().nombreEmpresa }}</p>
+            <span class="panel__marca-subtitulo">Panel administrativo</span>
           </div>
           <nav class="panel__menu" aria-label="Navegacion del panel">
+            <p class="panel__menu-seccion">Principal</p>
             @for (item of menuPrincipal; track item) {
               <a
                 [routerLink]="item.ruta"
@@ -131,6 +140,7 @@
                 }
               </div>
             }
+            <p class="panel__menu-seccion panel__menu-seccion--gestion">Gestion</p>
             @for (item of menuPosterior; track item) {
               <a
                 [routerLink]="item.ruta"
