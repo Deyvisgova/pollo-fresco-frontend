@@ -2,12 +2,12 @@
   <section id="nosotros" class="nosotros pb-5 bg-light">
     <div class="pagina-banner pagina-banner--portada pagina-banner--nosotros">
       <img
-        [src]="contenido().banner_nosotros_url"
+        [appImagenResponsiveSrc]="contenido().banner_nosotros_url"
+        appImagenResponsive="banner"
+        [imagePriority]="true"
+        width="1600"
+        height="420"
         alt="Banner de Nosotros"
-        loading="eager"
-        fetchpriority="high"
-        decoding="sync"
-        (error)="usarBannerFallback($event)"
         >
     </div>
     <div class="container">

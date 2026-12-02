@@ -1,65 +1,73 @@
 @if (contenido().mostrar_contacto) {
-  <section id="contacto" class="contacto pb-5">
-    <div class="pagina-banner pagina-banner--portada pagina-banner--contacto">
+  <main id="contacto" class="contacto">
+    <figure class="contacto__banner">
       <img
-        [src]="contenido().banner_contacto_url"
-        alt="Banner de Contacto"
-        loading="eager"
-        fetchpriority="high"
-        decoding="sync"
-        (error)="usarBannerFallback($event)"
-        >
-    </div>
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-12 col-lg-5">
-          <h2 class="fw-bold">{{ contenido().titulo_contacto }}</h2>
-          <p class="text-muted">{{ contenido().descripcion_contacto }}</p>
-          <div class="d-flex flex-column gap-3 contacto__datos">
-            <div class="d-flex align-items-center gap-2">
-              <app-icon name="place"></app-icon>
-              <span>{{ contenido().direccion }}</span>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <app-icon name="call"></app-icon>
-              <span>{{ contenido().telefono }}</span>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <app-icon name="mail"></app-icon>
-              <span>{{ contenido().correo }}</span>
-            </div>
+        [appImagenResponsiveSrc]="contenido().banner_contacto_url"
+        appImagenResponsive="banner"
+        [imagePriority]="true"
+        width="1600"
+        height="420"
+        alt="Atención y contacto de Pollo Fresco">
+    </figure>
+
+    <section class="contacto__seccion">
+      <div class="contacto__contenedor">
+        <div class="contacto__informacion">
+          <span class="contacto__etiqueta"><i></i> Estamos para ayudarte</span>
+          <h1>{{ contenido().titulo_contacto }}</h1>
+          <p class="contacto__descripcion">{{ contenido().descripcion_contacto }}</p>
+
+          <div class="contacto__datos">
+            <a [href]="'https://maps.google.com/?q=' + contenido().direccion" target="_blank" rel="noopener noreferrer">
+              <span><app-icon name="map-pin"></app-icon></span>
+              <div><small>Visítanos</small><strong>{{ contenido().direccion }}</strong></div>
+              <app-icon class="contacto__flecha" name="arrow-up-right"></app-icon>
+            </a>
+            <a [href]="'tel:' + contenido().telefono">
+              <span><app-icon name="phone"></app-icon></span>
+              <div><small>Llámanos</small><strong>{{ contenido().telefono }}</strong></div>
+              <app-icon class="contacto__flecha" name="arrow-up-right"></app-icon>
+            </a>
+            <a [href]="'mailto:' + contenido().correo">
+              <span><app-icon name="mail"></app-icon></span>
+              <div><small>Escríbenos</small><strong>{{ contenido().correo }}</strong></div>
+              <app-icon class="contacto__flecha" name="arrow-up-right"></app-icon>
+            </a>
           </div>
+
+          <div class="contacto__horario"><app-icon name="clock"></app-icon><span><small>Horario de atención</small><strong>{{ contenido().horario }}</strong></span></div>
         </div>
-        <div class="col-12 col-lg-7">
-          <div class="contacto__formulario p-4">
-            <h3 class="h5 fw-bold">Solicita tu pedido</h3>
-            <form class="row g-3">
-              <div class="col-12 col-md-6">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Nombre</mat-label>
-                  <input matInput type="text" placeholder="Tu nombre" />
-                </mat-form-field>
-              </div>
-              <div class="col-12 col-md-6">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Telefono</mat-label>
-                  <input matInput type="tel" placeholder="Numero de contacto" />
-                </mat-form-field>
-              </div>
-              <div class="col-12">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Pedido</mat-label>
-                  <textarea matInput rows="4" placeholder="Describe tu pedido"></textarea>
-                </mat-form-field>
-              </div>
-              <div class="col-12 d-flex flex-wrap gap-2">
-                <button mat-raised-button color="primary" type="submit">Enviar solicitud</button>
-                <button mat-stroked-button color="accent" type="button" (click)="abrirWhatsApp()">Abrir WhatsApp</button>
-              </div>
-            </form>
-          </div>
-        </div>
+
+        <article class="contacto__formulario">
+          <header>
+            <span class="contacto__formulario-icono"><app-icon name="message-square-text"></app-icon></span>
+            <div><small>Pedido rápido</small><h2>Cuéntanos qué necesitas</h2><p>Escribe los datos principales y luego continúa la atención por WhatsApp.</p></div>
+          </header>
+
+          <form (submit)="$event.preventDefault()">
+            <div class="contacto__campos-dobles">
+              <label class="contacto__campo">
+                <span>Nombre</span>
+                <div><app-icon name="user"></app-icon><input type="text" placeholder="¿Cómo te llamas?" autocomplete="name"></div>
+              </label>
+              <label class="contacto__campo">
+                <span>Teléfono</span>
+                <div><app-icon name="phone"></app-icon><input type="tel" placeholder="Número de contacto" autocomplete="tel"></div>
+              </label>
+            </div>
+            <label class="contacto__campo contacto__campo--mensaje">
+              <span>¿Qué deseas pedir?</span>
+              <div><app-icon name="shopping-basket"></app-icon><textarea rows="5" placeholder="Ejemplo: 2 pollos enteros y una plancha de huevos"></textarea></div>
+            </label>
+
+            <div class="contacto__acciones">
+              <button class="contacto__enviar" type="button" (click)="abrirWhatsApp()"><app-icon name="message-circle"></app-icon> Continuar por WhatsApp</button>
+              <a class="contacto__llamar" [href]="'tel:' + contenido().telefono"><app-icon name="phone-call"></app-icon> Llamar ahora</a>
+            </div>
+            <p class="contacto__seguridad"><app-icon name="shield-check"></app-icon> No realizamos cobros desde este formulario.</p>
+          </form>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 }

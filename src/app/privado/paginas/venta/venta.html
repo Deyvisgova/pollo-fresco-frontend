@@ -186,28 +186,40 @@
                 <div
                   class="tabla-detalle__fila"
                   >
-                  <input [(ngModel)]="item.cantidad" type="number" min="0" />
+                  <label class="detalle-campo">
+                    <span>Cantidad</span>
+                    <input [(ngModel)]="item.cantidad" type="number" min="0" />
+                  </label>
                   @if (!esDetalleHuevos(item)) {
-                    <select [(ngModel)]="item.unidad">
-                      <option value="KG">KG</option>
-                      <option value="UND">UND</option>
-                    </select>
+                    <label class="detalle-campo">
+                      <span>Unidad</span>
+                      <select [(ngModel)]="item.unidad">
+                        <option value="KG">KG</option>
+                        <option value="UND">UND</option>
+                      </select>
+                    </label>
                   } @else {
-                    <select [(ngModel)]="item.presentacionVenta">
-                      @for (presentacion of presentacionesHuevo; track presentacion) {
-                        <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
-                      }
-                    </select>
+                    <label class="detalle-campo">
+                      <span>Unidad</span>
+                      <select [(ngModel)]="item.presentacionVenta">
+                        @for (presentacion of presentacionesHuevo; track presentacion) {
+                          <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+                        }
+                      </select>
+                    </label>
                   }
-                  <input
-                    [(ngModel)]="item.descripcion"
-                    type="text"
-                    placeholder="Escribe nombre del el producto"
-                    />
+                  <label class="detalle-campo">
+                    <span>Descripción</span>
+                    <input [(ngModel)]="item.descripcion" type="text" placeholder="Escribe nombre del producto" />
+                  </label>
+                  <label class="detalle-campo">
+                    <span>Precio</span>
                     <input [(ngModel)]="item.precioUnitario" type="number" min="0" [placeholder]="esDetalleHuevos(item) ? 'Precio total' : 'P. unitario'" />
-                    <span class="tabla-detalle__total"
-                      >S/ {{ totalDetalle(item) | number: '1.2-2' }}</span
-                      >
+                  </label>
+                  <div class="detalle-campo detalle-campo--total">
+                    <span>Total</span>
+                    <strong class="tabla-detalle__total">S/ {{ totalDetalle(item) | number: '1.2-2' }}</strong>
+                  </div>
                       <button
                         type="button"
                         class="boton-icono"
@@ -215,7 +227,7 @@
                         title="Eliminar"
                         (click)="eliminarDetalle(i)"
                         ><app-icon name="trash-2"></app-icon></button>
-                      </div>
+                </div>
                     }
                     @if (!detalles.length) {
                       <div class="detalle-vacio">

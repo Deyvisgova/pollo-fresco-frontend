@@ -1,12 +1,12 @@
 <section id="productos" class="productos">
   <div class="pagina-banner pagina-banner--portada pagina-banner--productos">
     <img
-      [src]="contenido().banner_productos_url"
+      [appImagenResponsiveSrc]="contenido().banner_productos_url"
+      appImagenResponsive="banner"
+      [imagePriority]="true"
+      width="1600"
+      height="420"
       alt="Banner de Productos"
-      loading="eager"
-      fetchpriority="high"
-      decoding="sync"
-      (error)="usarImagenFallback($event, 'banner')"
       >
   </div>
 
@@ -27,7 +27,10 @@
       @for (linea of lineas; track linea) {
         <article class="productos__linea" [class]="'productos__linea productos__linea--' + linea.clase">
           <div class="productos__linea-media">
-            <img [src]="linea.imagen" [alt]="linea.nombre" (error)="usarImagenFallback($event, 'producto')">
+            @if (linea.imagen) {
+              <img [appImagenResponsiveSrc]="linea.imagen" appImagenResponsive="card"
+                width="720" height="520" [alt]="linea.nombre">
+            }
             <span class="productos__linea-etiqueta">{{ linea.etiqueta }}</span>
             <span class="productos__linea-icono" aria-hidden="true">
               <app-icon [name]="linea.icono"></app-icon>
@@ -60,9 +63,10 @@
     <div class="productos__grid">
       @for (p of catalogo; track p) {
         <article class="productos__card">
-          <div class="productos__imagen">
-            <img [src]="p.imagen_url" [alt]="p.nombre" (error)="usarImagenFallback($event, 'producto')">
-          </div>
+          @if (p.imagen_url) { <div class="productos__imagen">
+            <img [appImagenResponsiveSrc]="p.imagen_url" appImagenResponsive="card"
+              width="720" height="520" [alt]="p.nombre">
+          </div> }
           <div class="productos__contenido">
             <span class="productos__precio">{{ p.precio }}</span>
             <h2>{{ p.nombre }}</h2>

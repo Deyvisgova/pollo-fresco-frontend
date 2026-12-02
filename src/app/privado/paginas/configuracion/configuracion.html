@@ -1,92 +1,170 @@
-<section class="seccion">
-  <div class="seccion__encabezado">
-    <h2>Configuración tributaria</h2>
-    <p>Credenciales y datos necesarios para la facturación electrónica.</p>
-  </div>
+<section class="configuracion">
+  <header class="configuracion__encabezado">
+    <div>
+      <span class="configuracion__sobrelinea">Facturación electrónica</span>
+      <h2>Configuración tributaria</h2>
+      <p>Administra los datos del emisor, las credenciales SOL y el certificado digital.</p>
+    </div>
+    <span class="estado" [class.estado--activo]="sunat.activo">
+      <i aria-hidden="true"></i>
+      {{ sunat.activo ? 'Servicio activo' : 'Servicio inactivo' }}
+    </span>
+  </header>
 
-  <form class="seccion__tarjeta formulario" (ngSubmit)="guardarSunat()">
-    <div class="formulario__cabecera">
+  <form class="formulario" (ngSubmit)="guardarSunat()">
+    <div class="formulario__introduccion">
+      <div class="formulario__numero" aria-hidden="true">01</div>
       <div>
-        <h3>Facturación electrónica SUNAT</h3>
-        <p>Configura primero el ambiente beta. Cambia a producción únicamente después de validar comprobantes y CDR.</p>
+        <h3>Datos de facturación SUNAT</h3>
+        <p>Trabaja primero en el ambiente beta y cambia a producción después de validar tus comprobantes y CDR.</p>
       </div>
-      <span class="estado" [class.estado--activo]="sunat.activo">{{ sunat.activo ? 'Activo' : 'Inactivo' }}</span>
     </div>
 
-    <div class="formulario__grid">
-      <label class="formulario__campo">
-        <span>Ambiente</span>
-        <select name="ambiente" [(ngModel)]="sunat.ambiente">
-          <option value="beta">Beta / pruebas</option>
-          <option value="produccion">Producción</option>
-        </select>
-      </label>
-      <label class="formulario__campo">
-        <span>RUC emisor</span>
-        <input name="ruc" [(ngModel)]="sunat.ruc" maxlength="11" required />
-      </label>
-      <label class="formulario__campo">
-        <span>Razón social</span>
-        <input name="razonSocial" [(ngModel)]="sunat.razon_social" required />
-      </label>
-      <label class="formulario__campo">
-        <span>Nombre comercial</span>
-        <input name="nombreComercial" [(ngModel)]="sunat.nombre_comercial" />
-      </label>
-      <label class="formulario__campo formulario__campo--ancho">
-        <span>Dirección fiscal</span>
-        <input name="direccionFiscal" [(ngModel)]="sunat.direccion_fiscal" required />
-      </label>
-      <label class="formulario__campo">
-        <span>Ubigeo</span>
-        <input name="ubigeo" [(ngModel)]="sunat.ubigeo" maxlength="6" />
-      </label>
-      <label class="formulario__campo">
-        <span>Departamento</span>
-        <input name="departamento" [(ngModel)]="sunat.departamento" />
-      </label>
-      <label class="formulario__campo">
-        <span>Provincia</span>
-        <input name="provincia" [(ngModel)]="sunat.provincia" />
-      </label>
-      <label class="formulario__campo">
-        <span>Distrito</span>
-        <input name="distrito" [(ngModel)]="sunat.distrito" />
-      </label>
-      <label class="formulario__campo">
-        <span>Correo</span>
-        <input name="correoSunat" type="email" [(ngModel)]="sunat.correo" />
-      </label>
-      <label class="formulario__campo">
-        <span>Usuario SOL</span>
-        <input name="usuarioSol" [(ngModel)]="sunat.usuario_sol" autocomplete="off" />
-      </label>
-      <label class="formulario__campo">
-        <span>Clave SOL {{ sunat.clave_sol_configurada ? '(ya configurada)' : '' }}</span>
-        <input name="claveSol" type="password" [(ngModel)]="sunat.clave_sol" autocomplete="new-password" />
-      </label>
-      <label class="formulario__campo formulario__campo--check">
+    <div class="formulario__columnas-principales">
+    <section class="formulario__grupo" aria-labelledby="datos-emisor">
+      <div class="formulario__grupo-titulo">
+        <div>
+          <span class="formulario__paso">Datos principales</span>
+          <h4 id="datos-emisor">Identificación del emisor</h4>
+        </div>
+        <p>Información que aparecerá en tus comprobantes electrónicos.</p>
+      </div>
+
+      <div class="formulario__grid formulario__grid--emisor">
+        <label class="campo campo--ambiente">
+          <span>Ambiente</span>
+          <select name="ambiente" [(ngModel)]="sunat.ambiente">
+            <option value="beta">Beta / pruebas</option>
+            <option value="produccion">Producción</option>
+          </select>
+          <small>Usa beta mientras realizas validaciones.</small>
+        </label>
+
+        <label class="campo campo--ruc">
+          <span>RUC emisor</span>
+          <input name="ruc" [(ngModel)]="sunat.ruc" maxlength="11" inputmode="numeric" placeholder="11 dígitos" required />
+        </label>
+
+        <label class="campo campo--razon">
+          <span>Razón social</span>
+          <input name="razonSocial" [(ngModel)]="sunat.razon_social" placeholder="Nombre registrado en SUNAT" required />
+        </label>
+
+        <label class="campo campo--comercial">
+          <span>Nombre comercial</span>
+          <input name="nombreComercial" [(ngModel)]="sunat.nombre_comercial" placeholder="Nombre visible de la empresa" />
+        </label>
+
+        <label class="campo campo--direccion">
+          <span>Dirección fiscal</span>
+          <input name="direccionFiscal" [(ngModel)]="sunat.direccion_fiscal" placeholder="Dirección declarada en SUNAT" required />
+        </label>
+      </div>
+    </section>
+
+    <section class="formulario__grupo" aria-labelledby="ubicacion-fiscal">
+      <div class="formulario__grupo-titulo">
+        <div>
+          <span class="formulario__paso">Ubicación fiscal</span>
+          <h4 id="ubicacion-fiscal">Domicilio del emisor</h4>
+        </div>
+        <p>Completa la ubicación exactamente como figura en tu ficha RUC.</p>
+      </div>
+
+      <div class="formulario__grid formulario__grid--ubicacion">
+        <label class="campo">
+          <span>Ubigeo</span>
+          <input name="ubigeo" [(ngModel)]="sunat.ubigeo" maxlength="6" inputmode="numeric" placeholder="6 dígitos" />
+        </label>
+        <label class="campo">
+          <span>Departamento</span>
+          <input name="departamento" [(ngModel)]="sunat.departamento" placeholder="Ej. San Martín" />
+        </label>
+        <label class="campo">
+          <span>Provincia</span>
+          <input name="provincia" [(ngModel)]="sunat.provincia" placeholder="Provincia" />
+        </label>
+        <label class="campo">
+          <span>Distrito</span>
+          <input name="distrito" [(ngModel)]="sunat.distrito" placeholder="Distrito" />
+        </label>
+      </div>
+    </section>
+    </div>
+
+    <section class="formulario__grupo" aria-labelledby="credenciales-sol">
+      <div class="formulario__grupo-titulo">
+        <div>
+          <span class="formulario__paso">Acceso seguro</span>
+          <h4 id="credenciales-sol">Credenciales SOL</h4>
+        </div>
+        <p>Estos datos se utilizan únicamente para la comunicación con SUNAT.</p>
+      </div>
+
+      <div class="formulario__grid formulario__grid--credenciales">
+        <label class="campo">
+          <span>Correo de contacto</span>
+          <input name="correoSunat" type="email" [(ngModel)]="sunat.correo" placeholder="correo@empresa.com" />
+        </label>
+        <label class="campo">
+          <span>Usuario SOL</span>
+          <input name="usuarioSol" [(ngModel)]="sunat.usuario_sol" autocomplete="off" placeholder="Usuario secundario SOL" />
+        </label>
+        <label class="campo">
+          <span>Clave SOL {{ sunat.clave_sol_configurada ? '· configurada' : '' }}</span>
+          <input name="claveSol" type="password" [(ngModel)]="sunat.clave_sol" autocomplete="new-password" placeholder="••••••••••" />
+        </label>
+      </div>
+    </section>
+
+    <section class="certificado" aria-labelledby="certificado-digital">
+      <div class="certificado__informacion">
+        <span class="certificado__icono" aria-hidden="true">PEM</span>
+        <div>
+          <span class="formulario__paso">Firma electrónica</span>
+          <h4 id="certificado-digital">Certificado digital</h4>
+          <p>{{ sunat.certificado_configurado ? 'El certificado ya está configurado.' : 'Todavía falta cargar el certificado PEM.' }}</p>
+        </div>
+      </div>
+
+      <div class="certificado__controles">
+        <label class="campo campo--archivo">
+          <span>Archivo del certificado</span>
+          <input type="file" accept=".pem,.txt" (change)="seleccionarCertificado($event)" />
+        </label>
+        <label class="campo">
+          <span>Clave del certificado</span>
+          <input name="claveCertificado" type="password" [(ngModel)]="sunat.certificado_clave" placeholder="Opcional, si corresponde" />
+        </label>
+        <button type="button" class="boton boton--secundario" (click)="subirCertificado()" [disabled]="subiendoCertificado">
+          {{ subiendoCertificado ? 'Subiendo...' : 'Guardar certificado' }}
+        </button>
+      </div>
+    </section>
+
+    <div class="formulario__activacion">
+      <label class="interruptor">
         <input name="activoSunat" type="checkbox" [(ngModel)]="sunat.activo" />
-        <span>Habilitar facturación electrónica</span>
+        <span class="interruptor__control" aria-hidden="true"></span>
+        <span>
+          <strong>Habilitar facturación electrónica</strong>
+          <small>Actívala cuando las credenciales y el certificado estén correctamente validados.</small>
+        </span>
       </label>
     </div>
 
-    <div class="certificado">
-      <div>
-        <strong>Certificado digital</strong>
-        <p>{{ sunat.certificado_configurado ? 'Certificado configurado.' : 'Falta cargar certificado PEM.' }}</p>
-      </div>
-      <input type="file" accept=".pem,.txt" (change)="seleccionarCertificado($event)" />
-      <input name="claveCertificado" type="password" [(ngModel)]="sunat.certificado_clave" placeholder="Clave del certificado, si corresponde" />
-      <button type="button" class="formulario__boton" (click)="subirCertificado()" [disabled]="subiendoCertificado">
-        {{ subiendoCertificado ? 'Subiendo...' : 'Guardar certificado' }}
-      </button>
-    </div>
+    @if (mensajeSunat) {
+      <p class="formulario__mensaje formulario__mensaje--ok">{{ mensajeSunat }}</p>
+    }
+    @if (errorSunat) {
+      <p class="formulario__mensaje formulario__mensaje--error">{{ errorSunat }}</p>
+    }
 
-    <button type="submit" class="formulario__boton" [disabled]="guardandoSunat">
-      {{ guardandoSunat ? 'Guardando...' : 'Guardar configuración SUNAT' }}
-    </button>
-    @if (mensajeSunat) { <p class="formulario__mensaje">{{ mensajeSunat }}</p> }
-    @if (errorSunat) { <p class="formulario__mensaje formulario__mensaje--error">{{ errorSunat }}</p> }
+    <footer class="formulario__acciones">
+      <p>Revisa cuidadosamente los datos antes de guardar.</p>
+      <button type="submit" class="boton boton--principal" [disabled]="guardandoSunat">
+        {{ guardandoSunat ? 'Guardando...' : 'Guardar configuración SUNAT' }}
+      </button>
+    </footer>
   </form>
 </section>

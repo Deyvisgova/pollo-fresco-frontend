@@ -6,6 +6,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "test:banners:e2e": "node scripts/e2e-banners-publicos.mjs",
+    "test:tema:e2e": "node scripts/e2e-tema-privado.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

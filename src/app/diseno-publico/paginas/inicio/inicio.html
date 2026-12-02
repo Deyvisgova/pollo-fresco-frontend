@@ -1,171 +1,122 @@
-<section id="inicio" class="inicio">
+<main id="inicio" class="inicio">
   <app-carrusel></app-carrusel>
 
-  <aside class="inicio__confianza" aria-label="Ventajas principales">
-    <div class="container inicio__confianza-grid">
-      <span><app-icon name="schedule"></app-icon> Atencion desde las 5 a. m.</span>
-      <span><app-icon name="verified"></app-icon> Seleccion diaria</span>
-      <span><app-icon name="local_shipping"></app-icon> Delivery coordinado</span>
-      <span><app-icon name="support_agent"></app-icon> Pedido directo</span>
+  <aside class="inicio__trust" aria-label="Información del servicio">
+    <div class="shell inicio__trust-grid">
+      <span><app-icon name="clock"></app-icon><b>{{ contenido().inicio_bloques.confianza[0].titulo }}</b><small>{{ contenido().inicio_bloques.confianza[0].detalle }}</small></span>
+      <span><app-icon name="badge-check"></app-icon><b>{{ contenido().inicio_bloques.confianza[1].titulo }}</b><small>{{ contenido().inicio_bloques.confianza[1].detalle }}</small></span>
+      <span><app-icon name="truck"></app-icon><b>{{ contenido().inicio_bloques.confianza[2].titulo }}</b><small>{{ contenido().inicio_bloques.confianza[2].detalle }}</small></span>
+      <span><app-icon name="message-circle"></app-icon><b>{{ contenido().inicio_bloques.confianza[3].titulo }}</b><small>{{ contenido().inicio_bloques.confianza[3].detalle }}</small></span>
     </div>
   </aside>
 
-  <section class="inicio__presentacion" data-reveal>
-    <div class="container">
-      <div class="inicio__intro-grid">
-        <div class="inicio__encabezado">
-          <span class="inicio__etiqueta">01 / Una compra simple</span>
-          <h2>{{ contenido().titulo_portada }}</h2>
-          <p>{{ contenido().descripcion_portada }}</p>
-          <div class="inicio__encabezado-acciones">
-            <a mat-raised-button routerLink="/productos">
-              <app-icon name="storefront"></app-icon>
-              Explorar productos
-            </a>
-            <button mat-button type="button" (click)="abrirWhatsApp()">
-              Consultar disponibilidad
-              <app-icon name="arrow_forward"></app-icon>
-            </button>
-          </div>
-        </div>
-
-        <div class="inicio__metricas" aria-label="Resumen de atencion">
-          <article>
-            <strong>5am</strong>
-            <span>Inicio de atencion</span>
-          </article>
-          <article>
-            <strong>100%</strong>
-            <span>Pedido coordinado</span>
-          </article>
+  <section class="inicio__story section">
+    <div class="shell inicio__story-grid">
+      <div class="section-copy" data-reveal>
+        <span class="eyebrow"><i></i> {{ contenido().inicio_bloques.presentacion.etiqueta }}</span>
+        <h2>{{ contenido().titulo_portada }}</h2>
+        <p class="lead">{{ contenido().descripcion_portada }}</p>
+        <p>{{ contenido().inicio_bloques.presentacion.texto_apoyo }}</p>
+        <div class="actions">
+          <a class="btn btn--dark" routerLink="/productos">Explorar catálogo <app-icon name="arrow-right"></app-icon></a>
+          <button class="text-link" type="button" (click)="abrirWhatsApp()">Consultar disponibilidad <app-icon name="message-circle"></app-icon></button>
         </div>
       </div>
 
-      <div class="inicio__beneficios">
-        <article data-reveal-card>
-          <app-icon name="verified"></app-icon>
-          <div>
-            <h3>Calidad controlada</h3>
-            <p>Seleccionamos cada producto antes de atender tu pedido.</p>
+      <div class="inicio__story-visual" data-reveal>
+        @if (contenido().imagen_inicio_url) {
+          <div class="inicio__image-main">
+            <img [appImagenResponsiveSrc]="contenido().imagen_inicio_url" appImagenResponsive="card"
+              width="650" height="600" alt="Imagen principal de Inicio" loading="lazy" decoding="async">
+          </div>
+        }
+        <div class="inicio__floating-note">
+          <app-icon name="shield-check"></app-icon>
+          <div><small>{{ contenido().inicio_bloques.presentacion.nota_superior }}</small><strong>{{ contenido().inicio_bloques.presentacion.nota_principal }}</strong></div>
+        </div>
+        <span class="inicio__visual-number">01</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="inicio__catalog section">
+    <div class="shell">
+      <header class="section-heading" data-reveal>
+        <div><span class="eyebrow"><i></i> {{ contenido().inicio_bloques.catalogo.etiqueta }}</span><h2>{{ contenido().inicio_bloques.catalogo.titulo }}</h2></div>
+        <p>{{ contenido().inicio_bloques.catalogo.descripcion }}</p>
+      </header>
+
+      <div class="inicio__catalog-grid" data-reveal-group>
+        <article class="product-card product-card--featured" data-reveal-item>
+          <div class="product-card__body">
+            <span>{{ contenido().inicio_bloques.catalogo.lineas[0].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[0].titulo }}</h3>
+            <p>{{ contenido().inicio_bloques.catalogo.lineas[0].descripcion }}</p>
+            <a routerLink="/productos">Ver variedad <app-icon name="arrow-right"></app-icon></a>
           </div>
         </article>
-        <article data-reveal-card>
-          <app-icon name="local_shipping"></app-icon>
-          <div>
-            <h3>Entrega coordinada</h3>
-            <p>Organizamos la ruta para hogares, negocios y pedidos frecuentes.</p>
+
+        <article class="product-card" data-reveal-item>
+          <div class="product-card__image"><img src="assets/images/productos/congelados.svg" width="900" height="650" alt="" loading="lazy" decoding="async"></div>
+          <div class="product-card__body">
+            <span>{{ contenido().inicio_bloques.catalogo.lineas[1].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[1].titulo }}</h3>
+            <p>{{ contenido().inicio_bloques.catalogo.lineas[1].descripcion }}</p>
+            <a routerLink="/productos">Consultar stock <app-icon name="arrow-right"></app-icon></a>
           </div>
         </article>
-        <article data-reveal-card>
-          <app-icon name="support_agent"></app-icon>
-          <div>
-            <h3>Pedido rapido</h3>
-            <p>Atendemos consultas, disponibilidad y reservas por WhatsApp.</p>
+
+        <article class="product-card product-card--warm" data-reveal-item>
+          <div class="product-card__image"><img src="assets/images/productos/huevos.svg" width="900" height="650" alt="" loading="lazy" decoding="async"></div>
+          <div class="product-card__body">
+            <span>{{ contenido().inicio_bloques.catalogo.lineas[2].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[2].titulo }}</h3>
+            <p>{{ contenido().inicio_bloques.catalogo.lineas[2].descripcion }}</p>
+            <a routerLink="/productos">Ver presentaciones <app-icon name="arrow-right"></app-icon></a>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="inicio__lineas" data-reveal>
-    <div class="container">
-      <div class="inicio__seccion-titulo">
-        <span>02 / Catalogo fresco</span>
-        <h2>Todo lo esencial, bien organizado</h2>
-        <p>Atendemos pedidos diarios, al peso y por volumen segun disponibilidad.</p>
-      </div>
+  <section class="inicio__promise section">
+    <div class="shell">
+      <div class="inicio__promise-panel">
+        <div class="inicio__promise-copy" data-reveal>
+          <span class="eyebrow eyebrow--light"><i></i> {{ contenido().inicio_bloques.proceso.etiqueta }}</span>
+          <h2>{{ contenido().inicio_bloques.proceso.titulo }}</h2>
+          <p>{{ contenido().inicio_bloques.proceso.descripcion }}</p>
+          <button class="btn btn--gold" type="button" (click)="abrirWhatsApp()">Empezar mi pedido <app-icon name="message-circle"></app-icon></button>
+        </div>
 
-      <div class="inicio__lineas-grid">
-        <article class="inicio__linea inicio__linea--pollo" data-reveal-card>
-          <div class="inicio__linea-icono">
-            <app-icon name="restaurant"></app-icon>
-          </div>
-          <span>Pollo + gallina</span>
-          <h3>Cortes frescos para cocina y negocio</h3>
-          <p>Pollo entero, gallina y derivados como pechuga, filete, piernas y alitas.</p>
-          <a routerLink="/productos">
-            <app-icon name="storefront"></app-icon>
-            Ver productos
-          </a>
-        </article>
-
-        <article class="inicio__linea inicio__linea--congelados" data-reveal-card>
-          <div class="inicio__linea-icono">
-            <app-icon name="ac_unit"></app-icon>
-          </div>
-          <span>Congelados</span>
-          <h3>Productos listos para preparar</h3>
-          <p>Pavita, mollejitas, patitas, mondonguito y productos seleccionados.</p>
-          <a routerLink="/productos">
-            <app-icon name="inventory_2"></app-icon>
-            Consultar stock
-          </a>
-        </article>
-
-        <article class="inicio__linea inicio__linea--huevos" data-reveal-card>
-          <div class="inicio__linea-icono">
-            <app-icon name="egg_alt"></app-icon>
-          </div>
-          <span>Huevos</span>
-          <h3>Venta por unidad, casillero o java</h3>
-          <p>Huevos pequenos, medianos y extra para hogares, tiendas y negocios.</p>
-          <a routerLink="/productos">
-            <app-icon name="chat"></app-icon>
-            Pedir huevos
-          </a>
-        </article>
+        <div class="inicio__promise-list" data-reveal-group>
+          <article data-reveal-item><span>01</span><app-icon name="search"></app-icon><div><h3>{{ contenido().inicio_bloques.proceso.pasos[0].titulo }}</h3><p>{{ contenido().inicio_bloques.proceso.pasos[0].descripcion }}</p></div></article>
+          <article data-reveal-item><span>02</span><app-icon name="message-circle"></app-icon><div><h3>{{ contenido().inicio_bloques.proceso.pasos[1].titulo }}</h3><p>{{ contenido().inicio_bloques.proceso.pasos[1].descripcion }}</p></div></article>
+          <article data-reveal-item><span>03</span><app-icon name="truck"></app-icon><div><h3>{{ contenido().inicio_bloques.proceso.pasos[2].titulo }}</h3><p>{{ contenido().inicio_bloques.proceso.pasos[2].descripcion }}</p></div></article>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="inicio__proceso" data-reveal>
-    <div class="container">
-      <div class="inicio__seccion-titulo inicio__seccion-titulo--claro">
-        <span>03 / Asi de facil</span>
-        <h2>Tu pedido en tres pasos</h2>
-        <p>Sin formularios largos ni procesos confusos. Te atendemos de manera directa.</p>
-      </div>
-
-      <div class="inicio__pasos">
-        <article data-reveal-card>
-          <strong>01</strong>
-          <app-icon name="storefront"></app-icon>
-          <h3>Elige</h3>
-          <p>Revisa nuestras lineas y selecciona lo que necesitas.</p>
-        </article>
-        <article data-reveal-card>
-          <strong>02</strong>
-          <app-icon name="chat"></app-icon>
-          <h3>Consulta</h3>
-          <p>Confirma disponibilidad, cantidad y precio por WhatsApp.</p>
-        </article>
-        <article data-reveal-card>
-          <strong>03</strong>
-          <app-icon name="local_shipping"></app-icon>
-          <h3>Recibe</h3>
-          <p>Coordinamos el horario de recojo o la entrega de tu pedido.</p>
-        </article>
+  <section class="inicio__reasons section">
+    <div class="shell inicio__reasons-grid">
+      <header data-reveal>
+        <span class="eyebrow"><i></i> {{ contenido().inicio_bloques.razones.etiqueta }}</span>
+        <h2>{{ contenido().inicio_bloques.razones.titulo }}</h2>
+      </header>
+      <div class="inicio__reasons-list" data-reveal-group>
+        <article data-reveal-item><app-icon name="badge-check"></app-icon><div><h3>{{ contenido().inicio_bloques.razones.items[0].titulo }}</h3><p>{{ contenido().inicio_bloques.razones.items[0].descripcion }}</p></div></article>
+        <article data-reveal-item><app-icon name="scale"></app-icon><div><h3>{{ contenido().inicio_bloques.razones.items[1].titulo }}</h3><p>{{ contenido().inicio_bloques.razones.items[1].descripcion }}</p></div></article>
+        <article data-reveal-item><app-icon name="headset"></app-icon><div><h3>{{ contenido().inicio_bloques.razones.items[2].titulo }}</h3><p>{{ contenido().inicio_bloques.razones.items[2].descripcion }}</p></div></article>
       </div>
     </div>
   </section>
 
-  <section class="inicio__cta" data-reveal>
-    <div class="container inicio__cta-contenido">
-      <div>
-        <span>04 / Estamos listos</span>
-        <h2>¿Preparamos tu pedido?</h2>
-        <p>Te ayudamos a elegir productos, cantidades y horario de entrega.</p>
-      </div>
-      <div class="inicio__acciones">
-        <button mat-raised-button type="button" (click)="abrirWhatsApp()">
-          <app-icon name="chat"></app-icon>
-          Hablar por WhatsApp
-        </button>
-        <a mat-stroked-button routerLink="/productos">
-          <app-icon name="storefront"></app-icon>
-          Ver productos
-        </a>
+  <section class="inicio__cta section" data-reveal>
+    <div class="shell inicio__cta-inner">
+      <div><span>{{ contenido().inicio_bloques.cierre.etiqueta }}</span><h2>{{ contenido().inicio_bloques.cierre.titulo }}</h2></div>
+      <div class="inicio__cta-actions">
+        <button class="btn btn--gold" type="button" (click)="abrirWhatsApp()"><app-icon name="message-circle"></app-icon> Hablar por WhatsApp</button>
+        <a class="btn btn--outline" routerLink="/productos">Ver productos <app-icon name="arrow-right"></app-icon></a>
       </div>
     </div>
   </section>
-</section>
+</main>
+

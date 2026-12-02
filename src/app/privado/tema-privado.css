@@ -1,0 +1,314 @@
+/*
+ * Sistema cromático único del panel privado.
+ * Los componentes consumen estos tokens; este archivo no contiene parches por pantalla.
+ */
+:root,
+#panel-privado.panel {
+  --ui-page: #f5f7fb;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f7faf9;
+  --ui-surface-raised: #eef2f0;
+  --ui-surface-strong: #e8eef7;
+  --ui-input: #ffffff;
+  --ui-border: #d8e3de;
+  --ui-border-strong: #9db2c8;
+  --ui-text: #172338;
+  --ui-text-muted: #64748b;
+  --ui-text-soft: #819089;
+  --ui-accent: #087657;
+  --ui-accent-strong: #0d795a;
+  --ui-accent-hover: #09684d;
+  --ui-accent-soft: #e8f3ee;
+  --ui-success: #087657;
+  --ui-success-strong: #087657;
+  --ui-success-soft: #ecfdf5;
+  --ui-success-border: #bce7d5;
+  --ui-warning: #b45309;
+  --ui-warning-strong: #925006;
+  --ui-warning-soft: #fff7ed;
+  --ui-warning-border: #fed7aa;
+  --ui-danger: #b84738;
+  --ui-danger-strong: #a83d30;
+  --ui-danger-soft: #fff4f2;
+  --ui-danger-border: #f5c7c0;
+  --ui-info: #1d4ed8;
+  --ui-info-strong: #1d4ed8;
+  --ui-info-soft: #eff6ff;
+  --ui-info-border: #bfdbfe;
+  --ui-on-accent: #ffffff;
+  --ui-focus: #2563eb;
+  --ui-shadow-rgb: 15 23 42;
+  --ui-shadow: 0 12px 30px rgb(var(--ui-shadow-rgb) / .09);
+
+  /* Compatibilidad temporal con nombres consumidos por el layout. */
+  --app-bg: var(--ui-page);
+  --surface-card: var(--ui-surface);
+  --surface-muted: var(--ui-surface-soft);
+  --surface-table-head: var(--ui-surface-raised);
+  --border-soft: var(--ui-border);
+  --text-primary: var(--ui-text);
+  --text-secondary: var(--ui-text-muted);
+  --brand-primary: var(--ui-accent-strong);
+  --brand-primary-hover: var(--ui-accent-hover);
+  --control-bg: var(--ui-input);
+  --control-border: var(--ui-border);
+  --control-border-hover: var(--ui-border-strong);
+  --control-focus: var(--ui-focus);
+  --control-text: var(--ui-text);
+
+  color: var(--ui-text);
+  background: var(--ui-page);
+}
+
+#panel-privado[data-tema="oscuro"],
+body.tema-privado-oscuro {
+  --ui-page: #071426;
+  --ui-surface: #0f1d31;
+  --ui-surface-soft: #13253e;
+  --ui-surface-raised: #172944;
+  --ui-surface-strong: #1d3150;
+  --ui-input: #0b1829;
+  --ui-border: #294665;
+  --ui-border-strong: #3b5f87;
+  --ui-text: #e9eef7;
+  --ui-text-muted: #a9b8cf;
+  --ui-text-soft: #8194af;
+  --ui-accent: #69a7f2;
+  --ui-accent-strong: #2467ad;
+  --ui-accent-hover: #2f7bc4;
+  --ui-accent-soft: #1b3b64;
+  --ui-success: #64d8b0;
+  --ui-success-strong: #18745a;
+  --ui-success-soft: #12362f;
+  --ui-success-border: #286654;
+  --ui-warning: #f2ca7c;
+  --ui-warning-strong: #80530a;
+  --ui-warning-soft: #342817;
+  --ui-warning-border: #73552b;
+  --ui-danger: #ff9186;
+  --ui-danger-strong: #993b46;
+  --ui-danger-soft: #3a1d24;
+  --ui-danger-border: #7d3d4a;
+  --ui-info: #75b2ff;
+  --ui-info-strong: #2f6fb0;
+  --ui-info-soft: #1b3b64;
+  --ui-info-border: #3b6594;
+  --ui-on-accent: #ffffff;
+  --ui-focus: #75b2ff;
+  --ui-shadow-rgb: 0 6 18;
+  --ui-shadow: 0 16px 40px rgb(var(--ui-shadow-rgb) / .38);
+
+  --app-bg: var(--ui-page);
+  --surface-card: var(--ui-surface);
+  --surface-muted: var(--ui-surface-soft);
+  --surface-table-head: var(--ui-surface-raised);
+  --border-soft: var(--ui-border);
+  --text-primary: var(--ui-text);
+  --text-secondary: var(--ui-text-muted);
+  --brand-primary: var(--ui-accent-strong);
+  --brand-primary-hover: var(--ui-accent-hover);
+  --control-bg: var(--ui-input);
+  --control-border: var(--ui-border);
+  --control-border-hover: var(--ui-border-strong);
+  --control-focus: var(--ui-focus);
+  --control-text: var(--ui-text);
+}
+
+#panel-privado[data-tema="oscuro"] {
+  color-scheme: dark;
+  color: var(--ui-text);
+  background: var(--ui-page);
+}
+
+/* Contrato responsive compartido: las tablas solo se convierten en tarjetas en celular. */
+@media (max-width: 700px) {
+  #panel-privado .tabla-movil-tarjetas {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    border: 0 !important;
+    border-spacing: 0 !important;
+    table-layout: auto !important;
+    background: transparent !important;
+  }
+
+  #panel-privado .tabla-movil-tarjetas colgroup,
+  #panel-privado .tabla-movil-tarjetas thead { display: none !important; }
+
+  #panel-privado .tabla-movil-tarjetas tbody {
+    display: grid !important;
+    gap: 11px;
+    width: 100%;
+  }
+
+  #panel-privado .tabla-movil-tarjetas tr {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: 12px !important;
+    background: var(--ui-surface) !important;
+    filter: none !important;
+    transform: none !important;
+    box-shadow: var(--ui-shadow);
+  }
+
+  #panel-privado .tabla-movil-tarjetas td {
+    display: grid !important;
+    grid-template-columns: minmax(88px, .42fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 42px;
+    padding: 9px 12px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-border) !important;
+    border-radius: 0 !important;
+    background: var(--ui-surface) !important;
+    color: var(--ui-text) !important;
+    text-align: right;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td::before {
+    content: attr(data-label);
+    color: var(--ui-text-muted);
+    font-size: .62rem;
+    font-weight: 850;
+    letter-spacing: .035em;
+    line-height: 1.25;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td:last-child { border-bottom: 0 !important; }
+
+  #panel-privado .tabla-movil-tarjetas td[data-label=''],
+  #panel-privado .tabla-movil-tarjetas td[colspan] {
+    display: block !important;
+    text-align: center;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td[data-label='']::before,
+  #panel-privado .tabla-movil-tarjetas td[colspan]::before { display: none; }
+
+  /* Cabecera de tarjeta: avatar e identidad ocupan una sola zona legible. */
+  #panel-privado .tabla-movil-tarjetas td.celda-principal {
+    display: block !important;
+    min-height: 70px;
+    padding: 13px 12px 13px 64px !important;
+    background: var(--ui-accent-soft) !important;
+    text-align: left;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td.celda-principal::before { display: none !important; }
+  #panel-privado .tabla-movil-tarjetas td.celda-principal > * { width: 100%; min-width: 0; }
+  #panel-privado .tabla-movil-tarjetas td.celda-principal strong {
+    display: block !important;
+    color: var(--ui-text) !important;
+    font-size: .9rem;
+    line-height: 1.3;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td.celda-avatar {
+    position: absolute !important;
+    z-index: 2;
+    top: 15px;
+    left: 13px;
+    display: block !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #panel-privado .tabla-movil-tarjetas :is(button, a, input, select) { max-width: 100%; }
+}
+
+#panel-privado[data-tema="oscuro"] :is(input, textarea, select) {
+  color-scheme: dark;
+}
+
+#panel-privado :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+  border-color: var(--ui-border);
+  background-color: var(--ui-input);
+  color: var(--ui-text);
+}
+
+#panel-privado input:is([type="checkbox"], [type="radio"]) {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-input);
+  color: var(--ui-on-accent);
+  cursor: pointer;
+}
+
+#panel-privado input[type="checkbox"] { border-radius: 5px; }
+#panel-privado input[type="radio"] { border-radius: 50%; }
+
+#panel-privado input:is([type="checkbox"], [type="radio"]):checked {
+  border-color: var(--ui-accent-strong);
+  background: var(--ui-accent-strong);
+  box-shadow: inset 0 0 0 3px var(--ui-input);
+}
+
+#panel-privado :is(.boton--primario, .btn--primario, button[type="submit"]):not([class*="peligro"]):not([class*="danger"]) {
+  border-color: var(--ui-accent-strong);
+  background: var(--ui-accent-strong);
+  color: var(--ui-on-accent);
+}
+
+#panel-privado[data-tema="oscuro"] :is(input, textarea, select)::placeholder {
+  color: var(--ui-text-soft);
+  opacity: 1;
+}
+
+#panel-privado[data-tema="oscuro"] :focus-visible {
+  outline-color: var(--ui-focus);
+}
+
+#panel-privado[data-tema="oscuro"] ::selection,
+body.tema-privado-oscuro ::selection {
+  color: var(--ui-on-accent);
+  background: #2b5d92;
+}
+
+/* Portales externos al árbol de Angular heredan los mismos tokens globales. */
+body.tema-privado-oscuro :is(
+  .swal2-popup,
+  .select-bonito__menu,
+  .mat-mdc-select-panel,
+  .cdk-overlay-pane .mat-mdc-autocomplete-panel,
+  .leaflet-popup-content-wrapper,
+  .leaflet-popup-tip
+) {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface-raised) !important;
+  color: var(--ui-text) !important;
+}
+
+body.tema-privado-oscuro :is(.swal2-title, .swal2-html-container, .select-bonito__opcion, .mat-mdc-option, .leaflet-popup-content) {
+  color: var(--ui-text) !important;
+}
+
+body.tema-privado-oscuro :is(.swal2-input, .swal2-textarea, .swal2-select) {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-input) !important;
+  color: var(--ui-text) !important;
+}
+
+body.tema-privado-oscuro :is(.select-bonito__opcion:hover, .mat-mdc-option:hover, .mat-mdc-option.mdc-list-item--selected) {
+  background: var(--ui-accent-soft) !important;
+}

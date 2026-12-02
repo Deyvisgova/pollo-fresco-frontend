@@ -9,6 +9,7 @@ import { AutenticacionServicio } from '../../servicios/autenticacion.servicio';
 import { ConfirmacionServicio } from '../../servicios/confirmacion.servicio';
 import { ConfiguracionEmpresaServicio } from '../../servicios/configuracion-empresa.servicio';
 import { SesionServicio } from '../../servicios/sesion.servicio';
+import { TemaPrivadoServicio } from '../../servicios/tema-privado.servicio';
 
 interface ItemMenu {
   etiqueta: string;
@@ -97,7 +98,8 @@ export class PrivadoLayout {
     private readonly confirmacionServicio: ConfirmacionServicio,
     private readonly sesionServicio: SesionServicio,
     private readonly http: HttpClient,
-    private readonly router: Router
+    private readonly router: Router,
+    readonly temaPrivado: TemaPrivadoServicio
   ) {
     if (this.usuarioEsDelivery()) {
       this.menuPrincipal = [];

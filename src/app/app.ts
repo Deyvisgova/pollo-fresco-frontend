@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { BarraNavegacion } from './diseno-publico/estructura/barra-navegacion/barra-navegacion';
 import { PiePagina } from './diseno-publico/estructura/pie-pagina/pie-pagina';
 import { PreCabecera } from './diseno-publico/estructura/pre-cabecera/pre-cabecera';
+import { TemaPrivadoServicio } from './servicios/tema-privado.servicio';
 
 @Component({
   selector: 'app-root',
@@ -17,9 +18,10 @@ export class App {
   protected readonly esModuloPrivado = signal(false);
 
   constructor(
-    private readonly router: Router
+    private readonly router: Router,
+    temaPrivado: TemaPrivadoServicio
   ) {
-    localStorage.removeItem('pollo-fresco-private-theme');
+    temaPrivado.inicializar();
     this.actualizarVisibilidadEstructura(this.router.url);
 
     this.router.events

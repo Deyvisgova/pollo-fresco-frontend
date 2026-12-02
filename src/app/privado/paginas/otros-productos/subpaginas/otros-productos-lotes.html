@@ -22,7 +22,7 @@
     </div>
 
     <div class="seccion__tabla">
-      <table>
+      <table class="tabla-movil-tarjetas">
         <thead>
           <tr>
             <th>Lote</th>
@@ -106,7 +106,7 @@
 
 @if (mostrarModal) {
   <div class="modal">
-    <div class="modal__contenido">
+    <div class="modal__contenido modal__contenido--lote">
       <header class="modal__encabezado">
         <div>
           <h3>Nuevo lote</h3>
@@ -115,7 +115,7 @@
         <button class="boton boton--texto" (click)="cerrarModal()">Cerrar</button>
       </header>
       <h4 class="modal__subtitulo">Datos de lote</h4>
-      <div class="modal__grid">
+      <div class="modal__grid modal__grid--datos">
         <label>
           Lote (correlativo por producto)
           <input
@@ -134,6 +134,7 @@
           </label>
         </div>
         <h4 class="modal__subtitulo">Detalle de lote</h4>
+        <div class="modal__selectores">
         <div class="modal__selector">
           <div class="selector-proveedor">
             <label>Proveedor</label>
@@ -211,7 +212,8 @@
                   + Nuevo producto
                 </button>
               </div>
-              <div class="modal__grid">
+              </div>
+              <div class="modal__grid modal__grid--valores">
                 @if (!loteEsHuevos) {
                   <label class="modal__cantidad">
                     Cantidad

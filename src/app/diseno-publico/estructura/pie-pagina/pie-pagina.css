@@ -57,13 +57,12 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 58px;
-  height: 58px;
-  padding: 6px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #13213a;
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: #f5c75f;
   font-weight: 900;
 }
 
@@ -71,6 +70,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.pie-pagina__identidad:hover .pie-pagina__simbolo img {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 11px 15px rgba(0, 0, 0, 0.34));
 }
 
 .pie-pagina__enlaces,

@@ -1,103 +1,65 @@
-<main class="recuperacion">
-  <section class="recuperacion__panel">
-    <div class="recuperacion__marca" aria-hidden="true">
-      <app-icon [name]="esRestablecimiento ? 'lock_reset' : 'mark_email_read'"></app-icon>
-    </div>
+<main class="recovery-shell">
+  <div class="luz luz--uno" aria-hidden="true"></div><div class="luz luz--dos" aria-hidden="true"></div>
+  <section class="recovery-card">
+    <aside class="recovery-guide">
+      <a class="marca" routerLink="/inicio"><span><app-icon name="drumstick"></app-icon></span><div><strong>POLLO FRESCO</strong><small>Acceso seguro</small></div></a>
+      <div class="recovery-guide__mensaje">
+        <span class="eyebrow">Recuperación protegida</span>
+        <h1>Volver a tu cuenta es <em>simple y seguro.</em></h1>
+        <p>Te acompañamos paso a paso para proteger tu información y recuperar el acceso.</p>
+      </div>
+      <ol class="pasos">
+        <li [class.activo]="!esRestablecimiento"><span>1</span><div><strong>Solicita el enlace</strong><small>Usa el correo de tu cuenta</small></div></li>
+        <li [class.activo]="esRestablecimiento && !completado"><span>2</span><div><strong>Crea una contraseña</strong><small>Elige una clave segura</small></div></li>
+        <li [class.activo]="completado"><span><app-icon name="check"></app-icon></span><div><strong>Acceso recuperado</strong><small>Vuelve a iniciar sesión</small></div></li>
+      </ol>
+      <p class="recovery-guide__pie"><app-icon name="shield-check"></app-icon> Tus datos nunca se comparten por correo.</p>
+    </aside>
 
-    @if (!completado) {
-      <header class="recuperacion__encabezado">
-        <span>Pollo Fresco</span>
-        <h1>{{ esRestablecimiento ? 'Crea una nueva contrasena' : 'Recupera tu acceso' }}</h1>
-        @if (!esRestablecimiento) {
-          <p>
-            Ingresa el correo registrado en tu cuenta. Te enviaremos un enlace seguro para cambiar tu contrasena.
-          </p>
-        }
-        @if (esRestablecimiento && enlaceValido) {
-          <p>
-            Usa al menos 12 caracteres, mayuscula, minuscula, numero y simbolo.
-          </p>
-        }
-      </header>
-      @if (mensajeError) {
-        <div class="recuperacion__alerta recuperacion__alerta--error" role="alert">
-          <app-icon name="error_outline"></app-icon>
-          <span>{{ mensajeError }}</span>
-        </div>
-      }
-      @if (esRestablecimiento && !enlaceValido) {
-        <section class="recuperacion__enlace-invalido">
-          <p>Este enlace no contiene un token valido.</p>
-          <a routerLink="/recuperar-contrasena">Solicitar un enlace nuevo</a>
-        </section>
-      }
-      @if (!esRestablecimiento) {
-        <form [formGroup]="formularioSolicitud" (ngSubmit)="solicitarEnlace()">
-          <mat-form-field appearance="outline">
-            <mat-label>Correo electronico</mat-label>
-            <input matInput type="email" formControlName="email" autocomplete="email" placeholder="nombre@correo.com" />
-            <app-icon matPrefix name="mail"></app-icon>
-            @if (formularioSolicitud.controls.email.hasError('required')) {
-              <mat-error>Ingresa tu correo.</mat-error>
-            }
-            @if (formularioSolicitud.controls.email.hasError('email')) {
-              <mat-error>Ingresa un correo valido.</mat-error>
-            }
-          </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="enviando">
-            {{ enviando ? 'Enviando...' : 'Enviar enlace de recuperacion' }}
-          </button>
-        </form>
-      }
-      @if (esRestablecimiento && enlaceValido) {
-        <form [formGroup]="formularioRestablecimiento" (ngSubmit)="guardarNuevaContrasena()">
-          <mat-form-field appearance="outline">
-            <mat-label>Correo electronico</mat-label>
-            <input matInput type="email" formControlName="email" autocomplete="email" />
-            <app-icon matPrefix name="mail"></app-icon>
-            <mat-error>Ingresa el correo asociado a tu cuenta.</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Nueva contrasena</mat-label>
-            <input matInput [type]="ocultarPassword ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
-            <button mat-icon-button matSuffix type="button" (click)="ocultarPassword = !ocultarPassword" aria-label="Mostrar u ocultar contrasena">
-              <app-icon [name]="ocultarPassword ? 'visibility' : 'visibility_off'"></app-icon>
-            </button>
-            <mat-error>Usa 12 caracteres, mayuscula, minuscula, numero y simbolo.</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Confirmar contrasena</mat-label>
-            <input matInput [type]="ocultarConfirmacion ? 'password' : 'text'" formControlName="password_confirmation" autocomplete="new-password" />
-            <button mat-icon-button matSuffix type="button" (click)="ocultarConfirmacion = !ocultarConfirmacion" aria-label="Mostrar u ocultar confirmacion">
-              <app-icon [name]="ocultarConfirmacion ? 'visibility' : 'visibility_off'"></app-icon>
-            </button>
-            <mat-error>Confirma la nueva contrasena.</mat-error>
-          </mat-form-field>
-          @if (formularioRestablecimiento.controls.password_confirmation.touched && !passwordsCoinciden) {
-            <p class="recuperacion__coincidencia">
-              Las contrasenas no coinciden.
-            </p>
+    <section class="recovery-form">
+      <div class="recovery-form__top"><a routerLink="/ingresar"><app-icon name="arrow-left"></app-icon> Volver al ingreso</a><span><app-icon name="lock-keyhole"></app-icon> Proceso seguro</span></div>
+      <div class="recovery-form__contenido">
+        @if (!completado) {
+          <header class="cabecera">
+            <span class="cabecera__icono"><app-icon [name]="esRestablecimiento ? 'key-round' : 'mail-check'"></app-icon></span>
+            <div><small>{{ esRestablecimiento ? 'Último paso' : 'Recupera tu acceso' }}</small><h2>{{ esRestablecimiento ? 'Crea una nueva contraseña' : '¿Olvidaste tu contraseña?' }}</h2><p>{{ esRestablecimiento ? 'Crea una clave nueva y segura para proteger tu cuenta.' : 'Escribe tu correo y te enviaremos un enlace seguro.' }}</p></div>
+          </header>
+
+          @if (mensajeError) {<div class="aviso aviso--error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ mensajeError }}</span></div>}
+
+          @if (esRestablecimiento && !enlaceValido) {
+            <section class="enlace-invalido"><span><app-icon name="triangle-alert"></app-icon></span><div><strong>El enlace no es válido</strong><p>Puede haber vencido o estar incompleto.</p><a routerLink="/recuperar-contrasena">Solicitar un enlace nuevo</a></div></section>
           }
-          <button mat-flat-button type="submit" [disabled]="enviando">
-            {{ enviando ? 'Guardando...' : 'Guardar nueva contrasena' }}
-          </button>
-        </form>
-      }
-      <a class="recuperacion__volver" routerLink="/ingresar">
-        <app-icon name="arrow_back"></app-icon>
-        Volver al inicio de sesion
-      </a>
-    } @else {
-      <section class="recuperacion__resultado">
-        <span class="recuperacion__check"><app-icon name="check"></app-icon></span>
-        <h1>{{ esRestablecimiento ? 'Contrasena actualizada' : 'Revisa tu correo' }}</h1>
-        <p>{{ mensaje }}</p>
-        @if (!esRestablecimiento) {
-          <p class="recuperacion__nota">Revisa tambien la carpeta de correo no deseado.</p>
-        }
-        <button mat-flat-button type="button" (click)="irAlIngreso()">Ir al inicio de sesion</button>
-      </section>
-    }
 
+          @if (!esRestablecimiento) {
+            <form [formGroup]="formularioSolicitud" (ngSubmit)="solicitarEnlace()">
+              <label class="campo" [class.campo--error]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid"><span>Correo electrónico</span><div class="campo__control"><app-icon name="mail"></app-icon><input type="email" formControlName="email" autocomplete="email" placeholder="nombre@correo.com" /></div>@if (formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.hasError('required')) {<small>Ingresa el correo de tu cuenta.</small>} @else if (formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.hasError('email')) {<small>Escribe un correo válido.</small>}</label>
+              <div class="nota"><app-icon name="info"></app-icon><p>Recibirás un enlace que estará disponible por tiempo limitado.</p></div>
+              <button class="boton-principal" type="submit" [disabled]="enviando"><span>{{ enviando ? 'Enviando enlace…' : 'Enviar enlace seguro' }}</span>@if (enviando) {<i class="cargando"></i>} @else {<app-icon name="arrow-right"></app-icon>}</button>
+            </form>
+          }
+
+          @if (esRestablecimiento && enlaceValido) {
+            <form [formGroup]="formularioRestablecimiento" (ngSubmit)="guardarNuevaContrasena()">
+              <label class="campo"><span>Correo electrónico</span><div class="campo__control"><app-icon name="mail"></app-icon><input type="email" formControlName="email" autocomplete="email" placeholder="nombre@correo.com" /></div></label>
+              <label class="campo" [class.campo--error]="formularioRestablecimiento.controls.password.touched && formularioRestablecimiento.controls.password.invalid"><span>Nueva contraseña</span><div class="campo__control"><app-icon name="lock-keyhole"></app-icon><input [type]="ocultarPassword ? 'password' : 'text'" formControlName="password" autocomplete="new-password" placeholder="Crea una contraseña segura" /><button type="button" (click)="ocultarPassword = !ocultarPassword" aria-label="Mostrar u ocultar contraseña"><app-icon [name]="ocultarPassword ? 'visibility' : 'visibility_off'"></app-icon></button></div></label>
+              <label class="campo" [class.campo--error]="formularioRestablecimiento.controls.password_confirmation.touched && !passwordsCoinciden"><span>Confirmar contraseña</span><div class="campo__control"><app-icon name="shield-check"></app-icon><input [type]="ocultarConfirmacion ? 'password' : 'text'" formControlName="password_confirmation" autocomplete="new-password" placeholder="Repite la contraseña" /><button type="button" (click)="ocultarConfirmacion = !ocultarConfirmacion" aria-label="Mostrar u ocultar confirmación"><app-icon [name]="ocultarConfirmacion ? 'visibility' : 'visibility_off'"></app-icon></button></div>@if (formularioRestablecimiento.controls.password_confirmation.touched && !passwordsCoinciden) {<small>Las contraseñas no coinciden.</small>}</label>
+              <div class="requisitos"><span>Tu contraseña debe incluir:</span><div><small><i></i>12 caracteres</small><small><i></i>Mayúscula y minúscula</small><small><i></i>Número y símbolo</small></div></div>
+              <button class="boton-principal" type="submit" [disabled]="enviando"><span>{{ enviando ? 'Actualizando contraseña…' : 'Guardar nueva contraseña' }}</span>@if (enviando) {<i class="cargando"></i>} @else {<app-icon name="arrow-right"></app-icon>}</button>
+            </form>
+          }
+        } @else {
+          <section class="resultado">
+            <div class="resultado__animacion"><span><app-icon name="check"></app-icon></span><i></i><i></i></div>
+            <span class="eyebrow">Proceso completado</span>
+            <h2>{{ esRestablecimiento ? 'Contraseña actualizada' : 'Revisa tu correo' }}</h2>
+            <p>{{ mensaje }}</p>
+            @if (!esRestablecimiento) {<div class="nota"><app-icon name="mail-check"></app-icon><p>Si no lo encuentras, revisa también la carpeta de correo no deseado.</p></div>}
+            <button class="boton-principal" type="button" (click)="irAlIngreso()"><span>Ir al inicio de sesión</span><app-icon name="arrow-right"></app-icon></button>
+          </section>
+        }
+      </div>
+      <footer><app-icon name="headset"></app-icon><span>Si necesitas ayuda, comunícate con el administrador.</span></footer>
+    </section>
   </section>
 </main>

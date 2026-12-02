@@ -8,12 +8,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import {
@@ -26,7 +20,7 @@ import { SesionServicio } from '../../../servicios/sesion.servicio';
 @Component({
   selector: 'app-ingresar',
   standalone: true,
-  imports: [IconoLucideComponent, MatButtonModule, MatCardModule, MatDividerModule, MatFormFieldModule, MatIconModule, MatInputModule, FormsModule, ReactiveFormsModule, RouterLink],
+  imports: [IconoLucideComponent, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './ingresar.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ingresar.css'

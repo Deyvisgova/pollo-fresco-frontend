@@ -3,10 +3,6 @@ import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-luc
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
@@ -17,7 +13,7 @@ interface RespuestaMensajeApi {
 @Component({
   selector: 'app-recuperar-contrasena',
   standalone: true,
-  imports: [IconoLucideComponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, ReactiveFormsModule, RouterLink],
+  imports: [IconoLucideComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './recuperar-contrasena.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recuperar-contrasena.css'

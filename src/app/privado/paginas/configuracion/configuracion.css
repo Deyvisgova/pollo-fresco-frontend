@@ -1,201 +1,624 @@
-/* Estructura base para secciones internas */
-.seccion {
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--ui-text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.configuracion {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.configuracion__encabezado {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 0;
+  padding: 0 2px 4px;
 }
 
-.seccion__encabezado h2 {
+.configuracion__encabezado > div {
+  display: grid;
+  gap: 1px;
+}
+
+.configuracion__sobrelinea,
+.formulario__paso {
+  color: var(--ui-accent);
+  font-size: .65rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.configuracion__sobrelinea {
+  font-size: .56rem;
+  line-height: 1.1;
+}
+
+.configuracion__encabezado h2 {
+  margin: 2px 0 0;
+  color: var(--ui-text);
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+.configuracion__encabezado p,
+.formulario__introduccion p,
+.formulario__grupo-titulo p,
+.certificado p,
+.formulario__acciones p {
   margin: 0;
-  color: #0f172a;
+  color: var(--ui-text-muted);
+  line-height: 1.5;
 }
 
-.seccion__encabezado p {
-  margin: 4px 0 0;
-  color: #64748b;
+.configuracion__encabezado p {
+  font-size: .72rem;
+  line-height: 1.3;
 }
 
-.seccion__tarjeta {
-  background: #f8fafc;
-  border-radius: 16px;
-  padding: 18px;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--ui-danger-border);
+  border-radius: 999px;
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  font-size: .66rem;
+  font-weight: 800;
+}
+
+.estado i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.estado--activo {
+  border-color: var(--ui-success-border);
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
 }
 
 .formulario {
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 20px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+}
+
+.formulario__introduccion {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-surface-soft);
 }
 
-.formulario__campo {
+.formulario__numero {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  border-radius: 11px;
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-size: .78rem;
+  font-weight: 900;
+}
+
+.formulario__introduccion h3 {
+  margin: 0 0 3px;
+  color: var(--ui-text);
+  font-size: 1.05rem;
+}
+
+.formulario__introduccion p {
+  font-size: .76rem;
+}
+
+.formulario__grupo {
+  display: grid;
+  gap: 12px;
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.formulario__columnas-principales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.formulario__columnas-principales .formulario__grupo {
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-surface-soft);
+}
+
+.formulario__columnas-principales .formulario__grupo-titulo {
+  display: grid;
+  gap: 5px;
+}
+
+.formulario__columnas-principales .formulario__grupo-titulo p {
+  max-width: none;
+  text-align: left;
+}
+
+.formulario__columnas-principales .formulario__grid--emisor,
+.formulario__columnas-principales .formulario__grid--ubicacion {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.formulario__columnas-principales .campo--razon,
+.formulario__columnas-principales .campo--direccion {
+  grid-column: span 2;
+}
+
+.formulario__grupo-titulo {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.formulario__campo span {
-  font-weight: 600;
-}
-
-.formulario__campo input,
-.formulario__campo select {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 14px;
-}
-
-.formulario__campo small {
-  color: var(--text-secondary);
-  font-size: .82rem;
-  line-height: 1.4;
-}
-
-.formulario__cabecera {
-  display: flex;
+  align-items: end;
   justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
+  gap: 18px;
 }
 
-.formulario__cabecera h3,
-.formulario__cabecera p,
-.certificado p {
-  margin: 0;
+.formulario__grupo-titulo h4,
+.certificado h4 {
+  margin: 4px 0 0;
+  color: var(--ui-text);
+  font-size: .92rem;
 }
 
-.formulario__cabecera p,
-.certificado p {
-  color: #64748b;
-  margin-top: 4px;
+.formulario__grupo-titulo p {
+  max-width: 450px;
+  font-size: .7rem;
+  text-align: right;
 }
 
 .formulario__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 11px 12px;
 }
 
-.formulario__campo--ancho {
+.formulario__grid--emisor {
+  grid-template-columns: repeat(4, minmax(0, 260px));
+  justify-content: start;
+}
+
+.campo--ambiente,
+.campo--ruc {
+  grid-column: span 1;
+}
+
+.campo--razon {
   grid-column: span 2;
 }
 
-.formulario__campo--check {
-  flex-direction: row;
-  align-items: center;
-  align-self: end;
-  min-height: 42px;
+.campo--comercial {
+  grid-column: span 1;
 }
 
-.formulario__campo--check input {
-  width: 18px;
-  height: 18px;
+.campo--direccion {
+  grid-column: span 2;
 }
 
-.estado {
-  padding: 6px 10px;
-  border-radius: 999px;
-  color: #991b1b;
-  background: #fee2e2;
-  font-weight: 700;
-  white-space: nowrap;
+.formulario__grid--ubicacion {
+  grid-template-columns: repeat(4, minmax(0, 240px));
+  justify-content: start;
 }
 
-.estado--activo {
-  color: #166534;
-  background: #dcfce7;
+.formulario__grid--credenciales {
+  grid-template-columns: repeat(3, minmax(0, 320px));
+  justify-content: start;
+}
+
+.campo {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.campo > span {
+  color: var(--ui-text);
+  font-size: .72rem;
+  font-weight: 750;
+}
+
+.campo small {
+  color: var(--ui-text-muted);
+  font-size: .62rem;
+  line-height: 1.35;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--ui-input);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: .76rem;
+  padding: 8px 11px;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.campo input::placeholder {
+  color: var(--ui-text-soft);
+}
+
+.campo input:hover,
+.campo select:hover {
+  border-color: var(--ui-border-strong);
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-focus) 18%, transparent);
 }
 
 .certificado {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(200px, 1fr) minmax(220px, 1fr) auto;
-  gap: 12px;
-  align-items: end;
+  grid-template-columns: minmax(250px, .75fr) minmax(0, 1.6fr);
+  gap: 16px;
+  align-items: center;
+  margin: 16px 18px;
   padding: 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-surface-soft);
 }
 
-.certificado input {
+.certificado__informacion {
+  display: flex;
+  align-items: center;
+  gap: 13px;
   min-width: 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 10px 12px;
 }
 
-@media (max-width: 900px) {
-  .formulario__grid {
+.certificado__icono {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  border-radius: 11px;
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-size: .66rem;
+  font-weight: 900;
+}
+
+.certificado p {
+  margin-top: 4px;
+  font-size: .68rem;
+}
+
+.certificado__controles {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(190px, .8fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.campo--archivo input {
+  padding: 6px;
+}
+
+.campo--archivo input::file-selector-button {
+  min-height: 30px;
+  margin-right: 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ui-surface-raised);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+
+.formulario__activacion {
+  margin: 0 18px 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-surface-soft);
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.interruptor > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.interruptor__control {
+  width: 42px;
+  height: 24px;
+  position: relative;
+  flex: 0 0 42px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 999px;
+  background: var(--ui-surface-raised);
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.interruptor__control::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ui-text-muted);
+  transition: transform .18s ease, background .18s ease;
+}
+
+.interruptor > input:checked + .interruptor__control {
+  border-color: var(--ui-success-border);
+  background: var(--ui-success-strong);
+}
+
+.interruptor > input:checked + .interruptor__control::after {
+  transform: translateX(18px);
+  background: var(--ui-on-accent);
+}
+
+.interruptor > input:focus-visible + .interruptor__control {
+  outline: 3px solid color-mix(in srgb, var(--ui-focus) 25%, transparent);
+  outline-offset: 2px;
+}
+
+.interruptor > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.interruptor strong {
+  color: var(--ui-text);
+  font-size: .76rem;
+}
+
+.interruptor small {
+  color: var(--ui-text-muted);
+  font-size: .65rem;
+  line-height: 1.4;
+}
+
+.formulario__mensaje {
+  margin: 0 18px 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--ui-success-border);
+  border-radius: 10px;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.formulario__mensaje--ok {
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+}
+
+.formulario__mensaje--error {
+  border-color: var(--ui-danger-border);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+}
+
+.formulario__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-surface-soft);
+}
+
+.formulario__acciones p {
+  font-size: .68rem;
+}
+
+.boton {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 800;
+  padding: 8px 13px;
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+
+.boton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.boton:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.boton--principal {
+  background: var(--ui-accent-strong);
+  color: var(--ui-on-accent);
+}
+
+.boton--principal:hover:not(:disabled) {
+  background: var(--ui-accent-hover);
+}
+
+.boton--secundario {
+  min-height: 40px;
+  border-color: var(--ui-border);
+  background: var(--ui-surface-raised);
+  color: var(--ui-text);
+}
+
+.boton--secundario:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-surface-strong);
+}
+
+@media (max-width: 1100px) {
+  .formulario__grid--emisor {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .certificado {
-    grid-template-columns: 1fr 1fr;
+  .campo--ambiente,
+  .campo--ruc {
+    grid-column: span 1;
   }
-}
 
-@media (max-width: 600px) {
-  .formulario__grid,
+  .campo--razon {
+    grid-column: span 2;
+  }
+
+  .campo--comercial {
+    grid-column: span 1;
+  }
+
+  .campo--direccion {
+    grid-column: span 2;
+  }
+
   .certificado {
     grid-template-columns: 1fr;
   }
+}
 
-  .formulario__campo--ancho {
-    grid-column: auto;
+@media (max-width: 950px) {
+  .formulario__columnas-principales {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .formulario__grid--ubicacion,
+  .formulario__grid--credenciales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .formulario__cabecera {
+  .certificado__controles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .certificado__controles .boton {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .configuracion__encabezado,
+  .formulario__grupo-titulo,
+  .formulario__acciones {
+    align-items: flex-start;
     flex-direction: column;
   }
 
-  .formulario__boton {
+  .configuracion__encabezado {
+    gap: 12px;
+  }
+
+  .formulario__grupo,
+  .formulario__introduccion {
+    padding: 17px;
+  }
+
+  .formulario__grupo-titulo p {
+    text-align: left;
+  }
+
+  .formulario__grid--emisor,
+  .formulario__grid--ubicacion,
+  .formulario__grid--credenciales,
+  .certificado__controles {
+    grid-template-columns: 1fr;
+  }
+
+  .formulario__columnas-principales {
+    padding: 14px;
+  }
+
+  .formulario__columnas-principales .formulario__grid--emisor,
+  .formulario__columnas-principales .formulario__grid--ubicacion {
+    grid-template-columns: 1fr;
+  }
+
+  .campo--ambiente,
+  .campo--ruc,
+  .campo--razon,
+  .campo--comercial,
+  .campo--direccion,
+  .certificado__controles .boton {
+    grid-column: auto;
+  }
+
+  .certificado {
+    margin: 17px;
+    padding: 16px;
+  }
+
+  .certificado__informacion {
+    align-items: flex-start;
+  }
+
+  .formulario__activacion {
+    margin: 0 17px 17px;
+  }
+
+  .formulario__acciones {
+    padding: 16px 17px;
+  }
+
+  .formulario__acciones .boton {
     width: 100%;
   }
 }
 
-.formulario__preview img {
-  max-width: 220px;
-  max-height: 130px;
-  object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  padding: 8px;
-}
-
-.formulario__boton {
-  align-self: flex-start;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: #fff;
-  background: #1d4ed8;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.formulario__mensaje {
-  margin: 0;
-  color: #166534;
-  font-weight: 600;
-}
-
-.formulario__boton:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.formulario__mensaje--error {
-  color: #b91c1c;
-}
-
-
-.formulario__boton--secundario {
-  background: #b91c1c;
-}
-
-.formulario__boton--secundario:hover {
-  background: #991b1b;
+@media (prefers-reduced-motion: reduce) {
+  .campo input,
+  .campo select,
+  .boton,
+  .interruptor__control,
+  .interruptor__control::after {
+    transition: none;
+  }
 }

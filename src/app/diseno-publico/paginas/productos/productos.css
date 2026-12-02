@@ -327,10 +327,6 @@
 }
 
 @media (max-width: 575.98px) {
-  .productos {
-    padding-top: 1.5rem;
-  }
-
   .productos__grid {
     grid-template-columns: 1fr;
   }

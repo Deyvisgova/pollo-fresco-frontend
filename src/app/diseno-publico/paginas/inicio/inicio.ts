@@ -1,111 +1,66 @@
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
-
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { Carrusel } from '../../estructura/carrusel/carrusel';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
-import { RouterLink } from '@angular/router';
+import { ImagenResponsiveDirective } from '../../../compartido/imagen-responsive/imagen-responsive.directive';
 
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [IconoLucideComponent, Carrusel, MatButtonModule, MatCardModule, MatIconModule, RouterLink],
+  imports: [IconoLucideComponent, ImagenResponsiveDirective, Carrusel, RouterLink],
   templateUrl: './inicio.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inicio.css'
 })
 export class Inicio implements AfterViewInit, OnDestroy {
   private readonly elemento = inject(ElementRef<HTMLElement>);
-  private animaciones?: { revert(): void };
-  private destruido = false;
+  private observador?: IntersectionObserver;
   readonly contenido;
 
   constructor(servicio: PaginaPublicaServicio) { this.contenido = servicio.contenido; }
 
   ngAfterViewInit(): void {
-    void Promise.all([
-      import('gsap'),
-      import('gsap/ScrollTrigger')
-    ]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (this.destruido) return;
+    const raiz = this.elemento.nativeElement as HTMLElement;
+    const elementos = new Set<HTMLElement>();
+    const franja = raiz.querySelector<HTMLElement>('.inicio__trust');
+    if (franja) elementos.add(franja);
 
-      gsap.registerPlugin(ScrollTrigger);
-      const animaciones = gsap.matchMedia();
-      this.animaciones = animaciones;
-      animaciones.add(
-        { reducirMovimiento: '(prefers-reduced-motion: reduce)' },
-        (contexto) => {
-          if (contexto.conditions?.['reducirMovimiento']) return;
-
-          gsap.from('app-carrusel', {
-            autoAlpha: 0,
-            y: -36,
-            scale: 0.97,
-            duration: 1,
-            ease: 'back.out(1.35)'
-          });
-
-          gsap.from('.inicio__encabezado > *', {
-            autoAlpha: 0,
-            y: 24,
-            duration: 0.65,
-            stagger: 0.1,
-            ease: 'power2.out'
-          });
-
-          gsap.from('.inicio__metricas article', {
-            autoAlpha: 0,
-            x: 32,
-            duration: 0.65,
-            stagger: 0.12,
-            ease: 'power2.out'
-          });
-
-          const secciones = gsap.utils.toArray<HTMLElement>('[data-reveal]');
-          secciones.forEach((seccion) => {
-            const tarjetas = seccion.querySelectorAll<HTMLElement>('[data-reveal-card]');
-
-            gsap.from(seccion, {
-              autoAlpha: 0,
-              y: 34,
-              duration: 0.75,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: seccion,
-                start: 'top 86%',
-                once: true
-              }
-            });
-
-            if (tarjetas.length) {
-              gsap.from(tarjetas, {
-                autoAlpha: 0,
-                y: 28,
-                duration: 0.65,
-                stagger: 0.1,
-                ease: 'power2.out',
-                scrollTrigger: {
-                  trigger: seccion,
-                  start: 'top 78%',
-                  once: true
-                }
-              });
-            }
-          });
-
-          ScrollTrigger.refresh();
-        },
-        this.elemento.nativeElement
-      );
+    raiz.querySelectorAll<HTMLElement>('[data-reveal]').forEach(elemento => elementos.add(elemento));
+    raiz.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach(grupo => {
+      grupo.querySelectorAll<HTMLElement>('[data-reveal-item]').forEach((elemento, indice) => {
+        elemento.style.setProperty('--reveal-delay', `${indice * 90}ms`);
+        elementos.add(elemento);
+      });
     });
+
+    const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    elementos.forEach(elemento => elemento.classList.add('reveal-motion'));
+
+    if (reducirMovimiento || !('IntersectionObserver' in window)) {
+      elementos.forEach(elemento => elemento.classList.add('is-visible'));
+      return;
+    }
+
+    this.observador = new IntersectionObserver(entradas => {
+      entradas.forEach(entrada => {
+        if (!entrada.isIntersecting) return;
+        const elemento = entrada.target as HTMLElement;
+        elemento.classList.add('is-visible');
+        this.observador?.unobserve(elemento);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -10% 0px' });
+
+    elementos.forEach(elemento => this.observador?.observe(elemento));
   }
 
   ngOnDestroy(): void {
-    this.destruido = true;
-    this.animaciones?.revert();
+    this.observador?.disconnect();
   }
 
-  abrirWhatsApp(): void { window.open(`https://wa.me/${this.contenido().whatsapp.replace(/\D/g, '')}`, '_blank'); }
+  abrirWhatsApp(): void {
+    const numero = this.contenido().whatsapp.replace(/\D/g, '');
+    window.open(`https://wa.me/${numero}`, '_blank', 'noopener,noreferrer');
+  }
 }
+

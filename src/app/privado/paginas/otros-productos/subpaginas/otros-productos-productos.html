@@ -23,7 +23,7 @@
     }
 
     <div class="seccion__tabla">
-      <table class="tabla-productos">
+      <table class="tabla-productos tabla-movil-tarjetas">
         <colgroup>
         <col class="col-id" />
         <col class="col-nombre" />
@@ -87,7 +87,7 @@
 
 @if (mostrarModal) {
   <div class="modal">
-    <div class="modal__contenido">
+    <div class="modal__contenido modal__contenido--producto">
       <header class="modal__encabezado">
         <div>
           <h3>{{ modoEdicion ? 'Editar producto' : 'Nuevo producto' }}</h3>

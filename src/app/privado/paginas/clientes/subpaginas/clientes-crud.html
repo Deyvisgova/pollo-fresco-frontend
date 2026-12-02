@@ -26,14 +26,14 @@
     </div>
 
     <div class="clientes-tabla-viewport">
-      <table class="clientes-tabla">
+      <table class="clientes-tabla tabla-movil-tarjetas">
         <colgroup><col class="col-avatar"><col class="col-cliente"><col class="col-documento"><col class="col-contacto"><col class="col-direccion"><col class="col-registro">@if (!esVendedor) { <col class="col-acciones"> }</colgroup>
         <thead><tr><th aria-label="Identificador"></th><th>Cliente</th><th>Documento</th><th>Contacto</th><th>Dirección</th><th>Registro</th>@if (!esVendedor) { <th class="columna-acciones">Acciones</th> }</tr></thead>
         <tbody>
           @for (cliente of clientesVisibles; track cliente.cliente_id) {
             <tr>
-              <td class="celda-avatar" data-label="ID"><span class="cliente-avatar">{{ inicialesCliente(cliente) }}</span></td>
-              <td data-label="Cliente"><div class="cliente-identidad"><strong>{{ nombreCliente(cliente) }}</strong><small>{{ descripcionCliente(cliente) }}</small><span class="estado-cliente" [class.estado-cliente--inactivo]="!cliente.activo"><span></span>{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></div></td>
+              <td class="celda-avatar" data-label=""><span class="cliente-avatar">{{ inicialesCliente(cliente) }}</span></td>
+              <td class="celda-principal" data-label="Cliente"><div class="cliente-identidad"><strong>{{ nombreCliente(cliente) }}</strong><small>{{ descripcionCliente(cliente) }}</small><span class="estado-cliente" [class.estado-cliente--inactivo]="!cliente.activo"><span></span>{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></div></td>
               <td data-label="Documento"><div class="dato"><app-icon name="id-card"></app-icon><span class="documentos-cliente">@if (cliente.ruc) { <span><strong>RUC</strong>{{ cliente.ruc }}</span> } @if (cliente.dni) { <span><strong>DNI</strong>{{ cliente.dni }}</span> } @if (!cliente.ruc && !cliente.dni) { <span>Sin documento</span> }</span></div></td>
               <td data-label="Contacto"><div class="dato"><app-icon name="phone"></app-icon><span>{{ cliente.celular || 'Sin celular' }}</span></div></td>
               <td data-label="Dirección"><div class="dato dato--direccion"><app-icon name="map-pin"></app-icon><span>{{ cliente.direccion || cliente.direccion_fiscal || 'Sin dirección' }}<small *ngIf="cliente.referencias">{{ cliente.referencias }}</small></span></div></td>

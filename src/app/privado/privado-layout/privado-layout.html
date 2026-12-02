@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel" id="panel-privado" [attr.data-tema]="temaPrivado.tema()">
   <header class="panel__topbar" [class.panel__topbar--vendedor]="esVendedor">
     @if (!esVendedor) {
       <button
@@ -22,16 +22,17 @@
       <button
         type="button"
         class="panel__tema-futuro"
-        disabled
-        aria-label="Modo noche disponible proximamente"
-        title="Modo noche: proximamente"
+        (click)="temaPrivado.alternar()"
+        [attr.aria-pressed]="temaPrivado.tema() === 'oscuro'"
+        [attr.aria-label]="temaPrivado.tema() === 'oscuro' ? 'Cambiar a modo día' : 'Cambiar a modo noche'"
+        [attr.title]="temaPrivado.tema() === 'oscuro' ? 'Cambiar a modo día' : 'Cambiar a modo noche'"
         >
         <span class="panel__tema-icono" aria-hidden="true">
-          <app-icon name="moon"></app-icon>
+          <app-icon [name]="temaPrivado.tema() === 'oscuro' ? 'sun' : 'moon'"></app-icon>
         </span>
         <span class="panel__tema-texto">
           <small>Tema</small>
-          <strong>Modo noche</strong>
+          <strong>{{ temaPrivado.tema() === 'oscuro' ? 'Modo día' : 'Modo noche' }}</strong>
         </span>
       </button>
 
@@ -196,9 +197,9 @@
   @if (confirmacionActiva(); as confirmacion) {
     <div class="confirmacion-sistema" role="dialog" aria-modal="true">
       <button class="confirmacion-sistema__fondo" type="button" aria-label="Cancelar" (click)="cancelarConfirmacion()"></button>
-      <section class="confirmacion-sistema__panel" [class.confirmacion-sistema__panel--peligro]="confirmacion.tipo === 'peligro'">
+      <section class="confirmacion-sistema__panel" [class.confirmacion-sistema__panel--peligro]="confirmacion.tipo === 'peligro'" [class.confirmacion-sistema__panel--advertencia]="confirmacion.tipo === 'advertencia'">
         <div class="confirmacion-sistema__icono" aria-hidden="true">
-          <app-icon name="circle-alert"></app-icon>
+          <app-icon [name]="confirmacion.tipo === 'peligro' ? 'trash-2' : confirmacion.tipo === 'advertencia' ? 'history' : 'circle-alert'"></app-icon>
         </div>
         <div class="confirmacion-sistema__contenido">
           <h3>{{ confirmacion.titulo }}</h3>
@@ -211,7 +212,7 @@
           <button class="boton boton--suave" type="button" (click)="cancelarConfirmacion()">
             {{ confirmacion.textoCancelar }}
           </button>
-          <button class="boton boton--peligro-solido" type="button" (click)="aceptarConfirmacion()">
+          <button class="boton" [class.boton--peligro-solido]="confirmacion.tipo === 'peligro'" [class.boton--confirmar]="confirmacion.tipo !== 'peligro'" type="button" (click)="aceptarConfirmacion()">
             {{ confirmacion.textoConfirmar }}
           </button>
         </div>

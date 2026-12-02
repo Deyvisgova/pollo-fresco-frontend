@@ -3,12 +3,13 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
+import { ImagenResponsiveDirective } from '../../../compartido/imagen-responsive/imagen-responsive.directive';
 
 
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [IconoLucideComponent, MatButtonModule, MatIconModule],
+  imports: [IconoLucideComponent, ImagenResponsiveDirective, MatButtonModule, MatIconModule],
   templateUrl: './productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './productos.css'
@@ -20,7 +21,7 @@ export class Productos {
       clase: 'pollo',
       icono: 'restaurant',
       etiqueta: 'Venta diaria',
-      imagen: 'assets/images/productos/pollo-gallina.svg',
+      imagen: '',
       nombre: 'Pollo y gallina',
       descripcion: 'Pollo fresco, gallina y cortes preparados para hogares, restaurantes y pollerias.',
       ejemplos: ['Pollo entero', 'Gallina', 'Pechuga', 'Filete', 'Piernas', 'Alitas'],
@@ -51,15 +52,8 @@ export class Productos {
   constructor(servicio: PaginaPublicaServicio) { this.contenido = servicio.contenido; }
   get catalogo() {
     const publicados = this.contenido().productos_catalogo || [];
-    if (publicados.length) return publicados.map(p => ({ nombre: p.titulo_publico || p.nombre || 'Producto', descripcion: p.descripcion || '', precio: p.precio_referencia ? `S/ ${p.precio_referencia}` : 'Consultar precio', imagen_url: p.imagen_url || 'assets/images/productos/pollo-gallina.svg' }));
+    if (publicados.length) return publicados.map(p => ({ nombre: p.titulo_publico || p.nombre || 'Producto', descripcion: p.descripcion || '', precio: p.precio_referencia ? `S/ ${p.precio_referencia}` : 'Consultar precio', imagen_url: p.imagen_url || '' }));
     return [];
   }
   pedir(nombre: string): void { window.open(`https://wa.me/${this.contenido().whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Hola, deseo consultar por '+nombre)}`,'_blank'); }
-  usarImagenFallback(evento: Event, tipo: 'banner' | 'producto'): void {
-    const imagen = evento.target as HTMLImageElement;
-    imagen.onerror = null;
-    imagen.src = tipo === 'banner'
-      ? 'assets/images/banners-paginas/productos.svg'
-      : 'assets/images/productos/pollo-gallina.svg';
-  }
 }

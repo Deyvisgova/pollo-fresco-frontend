@@ -4,11 +4,12 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginaPublicaServicio } from '../../../servicios/pagina-publica.servicio';
+import { ImagenResponsiveDirective } from '../../../compartido/imagen-responsive/imagen-responsive.directive';
 
 @Component({
   selector: 'app-ofertas',
   standalone: true,
-  imports: [IconoLucideComponent, MatButtonModule, MatIconModule],
+  imports: [IconoLucideComponent, ImagenResponsiveDirective, MatButtonModule, MatIconModule],
   templateUrl: './ofertas.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ofertas.css'

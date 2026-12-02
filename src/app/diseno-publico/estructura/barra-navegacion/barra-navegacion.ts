@@ -2,14 +2,12 @@ import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-luc
 import { Component, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { ConfiguracionEmpresaServicio } from '../../../servicios/configuracion-empresa.servicio';
 
 @Component({
   selector: 'app-barra-navegacion',
   standalone: true,
-  imports: [IconoLucideComponent, MatToolbarModule, MatIconModule, RouterLink, RouterLinkActive],
+  imports: [IconoLucideComponent, RouterLink, RouterLinkActive],
   templateUrl: './barra-navegacion.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './barra-navegacion.css'

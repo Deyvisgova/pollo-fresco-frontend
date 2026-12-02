@@ -1,12 +1,12 @@
 <section id="clientes" class="clientes pb-5 bg-light">
   <div class="pagina-banner pagina-banner--portada pagina-banner--clientes">
     <img
-      [src]="contenido().banner_clientes_url"
+      [appImagenResponsiveSrc]="contenido().banner_clientes_url"
+      appImagenResponsive="banner"
+      [imagePriority]="true"
+      width="1600"
+      height="420"
       alt="Banner de Clientes"
-      loading="eager"
-      fetchpriority="high"
-      decoding="sync"
-      (error)="usarBannerFallback($event)"
       >
   </div>
 
@@ -32,4 +32,38 @@
       }
     </div>
   </div>
+
+  @if (contenido().logos_clientes.length) {
+    <section class="clientes__empresas" aria-labelledby="titulo-empresas-clientes">
+      <header>
+        <span><i></i> Nuestra comunidad</span>
+        <h2 id="titulo-empresas-clientes">Empresas que trabajan con nosotros</h2>
+        <p>Negocios que confían en la atención y los productos de Pollo Fresco.</p>
+      </header>
+      <div class="clientes__marquesina">
+        <div class="clientes__pista">
+          <div class="clientes__grupo">
+            @for (logo of contenido().logos_clientes; track $index) {
+              @if (logo.enlace) {
+                <a class="clientes__empresa" [href]="logo.enlace" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Visitar ' + logo.nombre">
+                  @if (logo.imagen_url) { <img [appImagenResponsiveSrc]="logo.imagen_url" appImagenResponsive="thumbnail" width="480" height="240" [alt]="'Logo de ' + logo.nombre" loading="lazy"> } @else { <strong>{{logo.nombre}}</strong> }
+                </a>
+              } @else {
+                <div class="clientes__empresa">
+                  @if (logo.imagen_url) { <img [appImagenResponsiveSrc]="logo.imagen_url" appImagenResponsive="thumbnail" width="480" height="240" [alt]="'Logo de ' + logo.nombre" loading="lazy"> } @else { <strong>{{logo.nombre}}</strong> }
+                </div>
+              }
+            }
+          </div>
+          <div class="clientes__grupo" aria-hidden="true">
+            @for (logo of contenido().logos_clientes; track $index) {
+              <div class="clientes__empresa">
+                @if (logo.imagen_url) { <img [appImagenResponsiveSrc]="logo.imagen_url" appImagenResponsive="thumbnail" width="480" height="240" alt="" loading="lazy"> } @else { <strong>{{logo.nombre}}</strong> }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
 </section>

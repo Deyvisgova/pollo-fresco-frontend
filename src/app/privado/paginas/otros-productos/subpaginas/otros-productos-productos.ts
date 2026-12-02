@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 
 interface ProductoRegistro {
   id: number;
@@ -29,7 +30,7 @@ interface ProductoFormulario {
 @Component({
   selector: 'app-privado-otros-productos-productos',
   standalone: true,
-  imports: [FormsModule, HttpClientModule, IconoLucideComponent],
+  imports: [FormsModule, HttpClientModule, IconoLucideComponent, SelectBonitoDirective],
   templateUrl: './otros-productos-productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./otros-productos-productos.css', './otros-productos-productos-ajustes.css']
