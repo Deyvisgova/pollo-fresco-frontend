@@ -247,7 +247,7 @@
 
 .panel__cuerpo {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) 1fr;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   gap: 24px;
   transition: grid-template-columns 0.25s ease;
 }
@@ -508,10 +508,18 @@
 }
 
 .panel__contenido {
+  min-width: 0;
+  max-width: 100%;
   background: var(--surface-card);
   border-radius: 18px;
   padding: 28px;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.panel__rutas {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .panel-vendedor {
@@ -556,7 +564,7 @@
 .panel-vendedor__card--activo {
   border-color: var(--ui-success-border);
   background: linear-gradient(135deg, var(--ui-success-soft), var(--ui-success-soft));
-  color: var(--ui-on-accent);
+  color: var(--ui-accent);
 }
 
 .panel-vendedor__icono {
@@ -566,8 +574,8 @@
 }
 
 .panel-vendedor__card--activo .panel-vendedor__icono {
-  background: rgba(255, 255, 255, 0.18);
-  color: var(--ui-on-accent);
+  background: var(--ui-surface);
+  color: var(--ui-accent);
 }
 
 .panel-vendedor__texto {
@@ -607,7 +615,7 @@
   max-width: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .panel {
     padding: 8px;
   }
@@ -792,3 +800,11 @@
 .confirmacion-sistema{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px}.confirmacion-sistema__fondo{position:absolute;inset:0;border:0;background:rgba(8,28,21,.58);backdrop-filter:blur(6px);cursor:default;animation:confirmacion-fondo .2s ease both}.confirmacion-sistema__panel{position:relative;width:min(470px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:15px;padding:22px;border:1px solid var(--ui-border);border-radius:20px;background:var(--ui-accent-soft);box-shadow:0 28px 85px rgba(8,38,27,.3);color:var(--ui-accent);animation:confirmacion-entrada .28s cubic-bezier(.2,.8,.2,1) both}.confirmacion-sistema__panel::before{content:'';position:absolute;inset:0 auto 0 0;width:4px;border-radius:20px 0 0 20px;background:var(--ui-accent-strong)}.confirmacion-sistema__icono{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--ui-accent-soft);color:var(--ui-accent);font-size:1.15rem}.confirmacion-sistema__panel--advertencia::before{background:var(--ui-warning-soft)}.confirmacion-sistema__panel--advertencia .confirmacion-sistema__icono{background:var(--ui-warning-soft);color:var(--ui-warning)}.confirmacion-sistema__panel--peligro{border-color:var(--ui-danger-border)}.confirmacion-sistema__panel--peligro::before{background:var(--ui-danger-soft)}.confirmacion-sistema__panel--peligro .confirmacion-sistema__icono{background:var(--ui-danger-soft);color:var(--ui-danger)}.confirmacion-sistema__contenido{display:grid;gap:7px}.confirmacion-sistema__contenido h3,.confirmacion-sistema__contenido p{margin:0}.confirmacion-sistema__contenido h3{font-size:1.05rem;letter-spacing:-.02em}.confirmacion-sistema__contenido p{color:var(--ui-text);font-size:.82rem;line-height:1.5}.confirmacion-sistema__contenido small{display:block;padding:9px 10px;border-radius:9px;background:var(--ui-accent-soft);color:var(--ui-text-muted);font-size:.68rem;line-height:1.45}.confirmacion-sistema__acciones{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;margin-top:7px}.confirmacion-sistema__acciones .boton{min-width:125px;min-height:42px;padding:9px 16px;border:0;border-radius:11px;font:inherit;font-size:.72rem;font-weight:850;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.confirmacion-sistema__acciones .boton:hover{transform:translateY(-1px)}.confirmacion-sistema__acciones .boton--suave{background:var(--ui-accent-soft);color:var(--ui-text)}.confirmacion-sistema__acciones .boton--suave:hover{background:var(--ui-accent-soft)}.confirmacion-sistema__acciones .boton--confirmar{background:var(--ui-accent-strong);color:var(--ui-on-accent);box-shadow:0 10px 22px rgba(23,111,82,.2)}.confirmacion-sistema__acciones .boton--peligro-solido{background:var(--ui-danger-soft);color:var(--ui-on-accent);box-shadow:0 10px 22px rgba(199,71,57,.2)}@keyframes confirmacion-fondo{from{opacity:0}}@keyframes confirmacion-entrada{from{opacity:0;transform:translateY(16px) scale(.97)}}
 @media(max-width:600px){.confirmacion-sistema{align-items:end;padding:10px}.confirmacion-sistema__panel{width:100%;grid-template-columns:42px minmax(0,1fr);padding:19px 17px;border-radius:18px}.confirmacion-sistema__acciones{display:grid;grid-template-columns:1fr}.confirmacion-sistema__acciones .boton{width:100%}}
 @media(prefers-reduced-motion:reduce){.confirmacion-sistema__fondo,.confirmacion-sistema__panel{animation:none}.confirmacion-sistema__acciones .boton{transition:none}}
+
+/* Confirmaciones limpias: superficie blanca y acciones con contraste legible. */
+.confirmacion-sistema__panel{background:var(--ui-surface);color:var(--ui-text)}
+.confirmacion-sistema__panel--advertencia::before{background:var(--ui-warning-strong)}
+.confirmacion-sistema__panel--peligro::before{background:var(--ui-danger-strong)}
+.confirmacion-sistema__contenido small{background:var(--ui-surface-soft)}
+.confirmacion-sistema__acciones .boton--suave{border:1px solid var(--ui-border);background:var(--ui-surface);color:var(--ui-text)}
+.confirmacion-sistema__acciones .boton--peligro-solido{background:var(--ui-danger-strong);color:var(--ui-on-accent)}

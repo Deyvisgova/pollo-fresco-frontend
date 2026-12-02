@@ -53,7 +53,7 @@
 
 .productos__lineas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 22px;
   margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
 }
@@ -79,8 +79,11 @@
   position: relative;
   min-height: 210px;
   overflow: hidden;
-  background: #eef4ff;
+  background: linear-gradient(135deg, #dbeafe, #2563eb);
 }
+
+.productos__linea--huevos .productos__linea-media { background: linear-gradient(135deg, #fde68a, #d99b19); }
+.productos__linea--otros .productos__linea-media { background: linear-gradient(135deg, #bbf7d0, #15803d); }
 
 .productos__linea-media img {
   display: block;
@@ -285,6 +288,15 @@
   font-size: 0.88rem;
 }
 
+.productos__categoria {
+  width: fit-content;
+  color: #176b45;
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .productos__contenido h2 {
   margin: 0;
   color: #10213d;
@@ -313,6 +325,21 @@
 .productos__contenido button:hover {
   background: #15803d;
 }
+
+.productos__vacio {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  padding: 48px 20px;
+  border: 1px dashed #bfd1c7;
+  border-radius: 14px;
+  background: #f4faf6;
+  color: #315e49;
+  text-align: center;
+}
+.productos__vacio app-icon { width: 38px; height: 38px; font-size: 38px; }
+.productos__vacio h2, .productos__vacio p { margin: 0; }
 
 @media (max-width: 991.98px) {
   .productos__lineas,

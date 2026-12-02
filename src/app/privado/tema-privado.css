@@ -120,8 +120,8 @@ body.tema-privado-oscuro {
   background: var(--ui-page);
 }
 
-/* Contrato responsive compartido: las tablas solo se convierten en tarjetas en celular. */
-@media (max-width: 700px) {
+/* Contrato responsive compartido: en tablet y celular las tablas pasan a tarjetas legibles. */
+@media (max-width: 1100px) {
   #panel-privado .tabla-movil-tarjetas {
     display: block !important;
     width: 100% !important;
@@ -311,4 +311,83 @@ body.tema-privado-oscuro :is(.swal2-input, .swal2-textarea, .swal2-select) {
 
 body.tema-privado-oscuro :is(.select-bonito__opcion:hover, .mat-mdc-option:hover, .mat-mdc-option.mdc-list-item--selected) {
   background: var(--ui-accent-soft) !important;
+}
+
+/* Controles que antes conservaban colores claros fijos al activar el tema oscuro. */
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger,
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger:hover:not(:disabled),
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger--abierto {
+  border-color: var(--ui-border);
+  background: var(--ui-input);
+  color: var(--ui-text);
+}
+
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-surface-raised);
+}
+
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger:focus-visible,
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger--abierto {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px rgb(117 178 255 / .18);
+}
+
+#panel-privado[data-tema="oscuro"] :is(input, textarea, select):disabled,
+#panel-privado[data-tema="oscuro"] .select-bonito__trigger:disabled {
+  background: var(--ui-surface-raised);
+  color: var(--ui-text-muted);
+  opacity: .82;
+}
+
+#panel-privado[data-tema="oscuro"] button:not(.mat-mdc-button-base):not([class]),
+#panel-privado[data-tema="oscuro"] button:not(.mat-mdc-button-base)[class=''] {
+  border-color: var(--ui-border);
+  background: var(--ui-surface-raised);
+  color: var(--ui-text);
+}
+
+#panel-privado[data-tema="oscuro"] button:not(.mat-mdc-button-base):not([class]):hover,
+#panel-privado[data-tema="oscuro"] button:not(.mat-mdc-button-base)[class='']:hover {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-accent-soft);
+}
+
+#panel-privado[data-tema="oscuro"] :is(.mat-mdc-stroked-button, .mat-mdc-outlined-button) {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+}
+
+#panel-privado[data-tema="oscuro"] .mat-mdc-card {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+}
+
+#panel-privado[data-tema="oscuro"] input:-webkit-autofill,
+#panel-privado[data-tema="oscuro"] input:-webkit-autofill:hover,
+#panel-privado[data-tema="oscuro"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ui-text);
+  caret-color: var(--ui-text);
+  box-shadow: 0 0 0 1000px var(--ui-input) inset;
+}
+
+body.tema-privado-oscuro .select-bonito__menu {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface-raised) !important;
+  box-shadow: 0 20px 50px rgb(0 6 18 / .55) !important;
+}
+
+body.tema-privado-oscuro .select-bonito__opcion:hover:not(:disabled),
+body.tema-privado-oscuro .select-bonito__opcion:focus-visible {
+  background: var(--ui-accent-soft) !important;
+  color: var(--ui-text) !important;
+}
+
+body.tema-privado-oscuro .select-bonito__opcion--seleccionada,
+body.tema-privado-oscuro .select-bonito__opcion--seleccionada:hover,
+body.tema-privado-oscuro .select-bonito__opcion--seleccionada:focus-visible {
+  background: var(--ui-accent-strong) !important;
+  color: var(--ui-on-accent) !important;
 }

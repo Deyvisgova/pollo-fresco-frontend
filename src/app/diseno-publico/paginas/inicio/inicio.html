@@ -39,42 +39,35 @@
     </div>
   </section>
 
+  @if (catalogoLineas.length) {
   <section class="inicio__catalog section">
     <div class="shell">
       <header class="section-heading" data-reveal>
-        <div><span class="eyebrow"><i></i> {{ contenido().inicio_bloques.catalogo.etiqueta }}</span><h2>{{ contenido().inicio_bloques.catalogo.titulo }}</h2></div>
+        <div><span class="eyebrow"><i></i> {{ contenido().inicio_bloques.catalogo.etiqueta }}</span><h2>{{ tituloCatalogo }}</h2></div>
         <p>{{ contenido().inicio_bloques.catalogo.descripcion }}</p>
       </header>
 
       <div class="inicio__catalog-grid" data-reveal-group>
-        <article class="product-card product-card--featured" data-reveal-item>
-          <div class="product-card__body">
-            <span>{{ contenido().inicio_bloques.catalogo.lineas[0].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[0].titulo }}</h3>
-            <p>{{ contenido().inicio_bloques.catalogo.lineas[0].descripcion }}</p>
-            <a routerLink="/productos">Ver variedad <app-icon name="arrow-right"></app-icon></a>
-          </div>
-        </article>
-
-        <article class="product-card" data-reveal-item>
-          <div class="product-card__image"><img src="assets/images/productos/congelados.svg" width="900" height="650" alt="" loading="lazy" decoding="async"></div>
-          <div class="product-card__body">
-            <span>{{ contenido().inicio_bloques.catalogo.lineas[1].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[1].titulo }}</h3>
-            <p>{{ contenido().inicio_bloques.catalogo.lineas[1].descripcion }}</p>
-            <a routerLink="/productos">Consultar stock <app-icon name="arrow-right"></app-icon></a>
-          </div>
-        </article>
-
-        <article class="product-card product-card--warm" data-reveal-item>
-          <div class="product-card__image"><img src="assets/images/productos/huevos.svg" width="900" height="650" alt="" loading="lazy" decoding="async"></div>
-          <div class="product-card__body">
-            <span>{{ contenido().inicio_bloques.catalogo.lineas[2].etiqueta }}</span><h3>{{ contenido().inicio_bloques.catalogo.lineas[2].titulo }}</h3>
-            <p>{{ contenido().inicio_bloques.catalogo.lineas[2].descripcion }}</p>
-            <a routerLink="/productos">Ver presentaciones <app-icon name="arrow-right"></app-icon></a>
-          </div>
-        </article>
+        @for (linea of catalogoLineas; track linea.grupo) {
+          <article class="product-card" [class.product-card--warm]="linea.clase === 'huevos'" data-reveal-item>
+            <div class="product-card__image">
+              @if (linea.imagen) {
+                <img [appImagenResponsiveSrc]="linea.imagen" appImagenResponsive="card" width="900" height="650" [alt]="linea.titulo" loading="lazy" decoding="async">
+              } @else {
+                <div class="product-card__placeholder"><app-icon [name]="linea.icono"></app-icon><span>Foto pendiente</span></div>
+              }
+            </div>
+            <div class="product-card__body">
+              <span>{{ linea.etiqueta }}</span><h3>{{ linea.titulo }}</h3>
+              <p>{{ linea.descripcion }}</p>
+              <a routerLink="/productos">Ver productos <app-icon name="arrow-right"></app-icon></a>
+            </div>
+          </article>
+        }
       </div>
     </div>
   </section>
+  }
 
   <section class="inicio__promise section">
     <div class="shell">

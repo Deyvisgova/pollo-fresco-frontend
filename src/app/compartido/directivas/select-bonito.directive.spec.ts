@@ -28,6 +28,7 @@ describe('SelectBonitoDirective', () => {
   });
 
   afterEach(() => {
+    document.body.classList.remove('tema-privado-oscuro');
     document.querySelectorAll('.select-bonito__menu').forEach((menu) => menu.remove());
   });
 
@@ -68,5 +69,17 @@ describe('SelectBonitoDirective', () => {
 
     expect(menu.classList.contains('select-bonito__menu--abierto')).toBeTrue();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  }));
+
+  it('aplica el tema oscuro al menu que se monta en document.body', fakeAsync(() => {
+    document.body.classList.add('tema-privado-oscuro');
+    tick();
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
+
+    trigger.click();
+    const menu = document.querySelector('.select-bonito__menu') as HTMLDivElement;
+
+    expect(menu.classList.contains('select-bonito__menu--oscuro')).toBeTrue();
   }));
 });

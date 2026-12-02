@@ -165,7 +165,8 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
     this.menu.replaceChildren();
     this.menu.classList.toggle(
       'select-bonito__menu--oscuro',
-      !!this.select.closest('.panel--tema-oscuro')
+      !!this.select.closest('#panel-privado[data-tema="oscuro"]') ||
+        document.body.classList.contains('tema-privado-oscuro')
     );
 
     let grupoAnterior = '';

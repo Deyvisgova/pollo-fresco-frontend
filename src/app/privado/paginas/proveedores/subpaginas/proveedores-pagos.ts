@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 import { FechaCalendarioComponent } from '../../../../compartido/fecha-calendario/fecha-calendario';
+import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 
 interface PagoProveedor {
   pago_id: number;
@@ -25,7 +26,7 @@ interface PagoProveedor {
 @Component({
   selector: 'app-privado-proveedores-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, FechaCalendarioComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, FechaCalendarioComponent, SelectBonitoDirective],
   templateUrl: './proveedores-pagos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-pagos.css'

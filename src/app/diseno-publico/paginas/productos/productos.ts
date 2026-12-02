@@ -16,44 +16,35 @@ import { ImagenResponsiveDirective } from '../../../compartido/imagen-responsive
 })
 export class Productos {
   readonly contenido;
-  readonly lineas = [
-    {
-      clase: 'pollo',
-      icono: 'restaurant',
-      etiqueta: 'Venta diaria',
-      imagen: '',
-      nombre: 'Pollo y gallina',
-      descripcion: 'Pollo fresco, gallina y cortes preparados para hogares, restaurantes y pollerias.',
-      ejemplos: ['Pollo entero', 'Gallina', 'Pechuga', 'Filete', 'Piernas', 'Alitas'],
-      destacado: 'Cortes frescos por pedido'
-    },
-    {
-      clase: 'congelados',
-      icono: 'ac_unit',
-      etiqueta: 'Listos para preparar',
-      imagen: 'assets/images/productos/congelados.svg',
-      nombre: 'Congelados',
-      descripcion: 'Productos congelados con control de stock y venta por kilo o presentacion.',
-      ejemplos: ['Pavita', 'Mollejitas', 'Patitas', 'Mondonguito'],
-      destacado: 'Disponibilidad por lote'
-    },
-    {
-      clase: 'huevos',
-      icono: 'egg_alt',
-      etiqueta: 'Por tipo y cantidad',
-      imagen: 'assets/images/productos/huevos.svg',
-      nombre: 'Huevos',
-      descripcion: 'Huevos pequenos, medianos y extra para compra por unidad, casillero o java.',
-      ejemplos: ['Huevo pequeno', 'Huevo mediano', 'Huevo extra', 'Unidad', 'Casillero', 'Java'],
-      destacado: 'Venta flexible'
-    }
-  ];
-
   constructor(servicio: PaginaPublicaServicio) { this.contenido = servicio.contenido; }
   get catalogo() {
     const publicados = this.contenido().productos_catalogo || [];
-    if (publicados.length) return publicados.map(p => ({ nombre: p.titulo_publico || p.nombre || 'Producto', descripcion: p.descripcion || '', precio: p.precio_referencia ? `S/ ${p.precio_referencia}` : 'Consultar precio', imagen_url: p.imagen_url || '' }));
-    return [];
+    return publicados.map(p => ({
+      id: p.cms_catalogo_publico_id,
+      nombre: p.nombre || 'Producto',
+      grupo: p.categoria || 'Otros productos',
+      descripcion: p.descripcion || 'Consulta la presentación y disponibilidad del día.',
+      precio: p.precio_referencia != null ? `S/ ${Number(p.precio_referencia).toFixed(2)}` : 'Consultar precio',
+      imagen_url: p.imagen_url || ''
+    }));
+  }
+  get lineas() {
+    const grupos = new Map<string, typeof this.catalogo>();
+    for (const producto of this.catalogo) {
+      const categoria = producto.grupo.trim() || 'Otros productos';
+      const clave = categoria.toLocaleLowerCase();
+      const lista = grupos.get(clave) || [];
+      lista.push(producto);
+      grupos.set(clave, lista);
+    }
+    return Array.from(grupos.entries()).map(([clave, productos], indice) => {
+      const grupo = productos[0].grupo.trim() || 'Otros productos';
+      const normalizado = grupo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+      const clase = normalizado.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'productos';
+      const icono = normalizado.includes('huevo') ? 'egg' : normalizado.includes('congel') ? 'snowflake' : normalizado.includes('pollo') ? 'drumstick' : 'shopping-basket';
+      const descripcion = productos.map(p => p.descripcion).find(Boolean) || `${productos.length} producto${productos.length === 1 ? '' : 's'} publicado${productos.length === 1 ? '' : 's'} en esta categoría.`;
+      return { grupo: clave, clase, icono, etiqueta: `${String(indice + 1).padStart(2, '0')} / ${grupo}`, nombre: grupo, descripcion, destacado: `${productos.length} producto${productos.length === 1 ? '' : 's'}`, imagen: productos.find(p => p.imagen_url)?.imagen_url || '', ejemplos: productos.map(p => p.nombre) };
+    });
   }
   pedir(nombre: string): void { window.open(`https://wa.me/${this.contenido().whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Hola, deseo consultar por '+nombre)}`,'_blank'); }
 }

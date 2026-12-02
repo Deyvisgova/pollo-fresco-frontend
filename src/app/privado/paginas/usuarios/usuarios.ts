@@ -1,5 +1,6 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
+import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -24,7 +25,7 @@ interface UsuarioFormulario {
 @Component({
   selector: 'app-privado-usuarios',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, SoloDigitosDirective],
+  imports: [IconoLucideComponent, CommonModule, FormsModule, SoloDigitosDirective, SelectBonitoDirective],
   templateUrl: './usuarios.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './usuarios.css'

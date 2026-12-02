@@ -27,16 +27,16 @@ export interface PaginaPublicaContenido {
   facebook_url: string; instagram_url: string; tiktok_url: string;
   mostrar_nosotros: boolean; mostrar_contacto: boolean;
   ofertas?: CmsOfertaPublica[];
-  productos_catalogo?: CmsProductoPublico[];
+  productos_catalogo?: CmsCatalogoProducto[];
 }
 
 export interface CmsMultimedia { cms_multimedia_id: number; tipo: 'imagen'|'video'; categoria: string; nombre_original: string; texto_alternativo?: string; url: string; tamano?: number; ancho?: number|null; alto?: number|null; mime?: string; }
 export interface CmsOferta { cms_oferta_id?: number; producto_id?: number|null; titulo: string; descripcion?: string; precio_normal?: number|null; precio_promocional?: number|null; cms_multimedia_id?: number|null; inicia_en?: string|null; finaliza_en?: string|null; activa: boolean; orden?: number; }
 export interface CmsOfertaPublica extends CmsOferta { imagen_url?: string|null; }
 export interface CmsProducto { producto_id: number; nombre: string; activo: boolean|number; grupo_venta: string; }
-export interface CmsProductoPublico { producto_id: number; titulo_publico?: string|null; nombre?: string; descripcion?: string|null; precio_referencia?: number|null; cms_multimedia_id?: number|null; visible: boolean|number; orden?: number; imagen_url?: string|null; }
+export interface CmsCatalogoProducto { cms_catalogo_publico_id: number; nombre: string; categoria: string; precio_referencia: number|null; descripcion: string|null; cms_multimedia_id: number|null; visible: boolean|number; orden: number; imagen_url?: string|null; }
 export interface CmsVersion { cms_version_id: number; numero: number; publicado_en: string; }
-export interface CmsEstado { borrador: PaginaPublicaContenido; publicado: PaginaPublicaContenido; tiene_cambios: boolean; publicado_en?: string|null; versiones: CmsVersion[]; multimedia: CmsMultimedia[]; ofertas: CmsOferta[]; productos: CmsProducto[]; productos_publicos: CmsProductoPublico[]; }
+export interface CmsEstado { borrador: PaginaPublicaContenido; publicado: PaginaPublicaContenido; tiene_cambios: boolean; publicado_en?: string|null; versiones: CmsVersion[]; multimedia: CmsMultimedia[]; ofertas: CmsOferta[]; productos: CmsProducto[]; catalogo_publico: CmsCatalogoProducto[]; }
 
 export const PAGINA_PUBLICA_BASE: PaginaPublicaContenido = {
   titulo_portada: 'Pollo fresco, directo del mercado a tu cocina',
@@ -86,9 +86,9 @@ export const PAGINA_PUBLICA_BASE: PaginaPublicaContenido = {
   },
   titulo_nosotros: 'Tradicion de Pollo Fresco en el mercado Ayaymama',
   slides: [
-    { titulo: 'Pollo entero', resumen: 'Frescura diaria lista para tu cocina.', detalle: 'Seleccionado para hogares y negocios.', imagen_url: 'assets/images/carusel/carousel-2.svg' },
-    { titulo: 'Cortes premium', resumen: 'Cortes limpios y listos para preparar.', detalle: 'Presentaciones para cada necesidad.', imagen_url: 'assets/images/carusel/carousel-1.svg' },
-    { titulo: 'Atencion mayorista', resumen: 'Abastecimiento coordinado para tu negocio.', detalle: 'Pedidos y entregas planificadas.', imagen_url: 'assets/images/carusel/carousel-3.svg' }
+    { titulo: 'Pollo entero', resumen: 'Frescura diaria lista para tu cocina.', detalle: 'Seleccionado para hogares y negocios.', imagen_url: '' },
+    { titulo: 'Cortes premium', resumen: 'Cortes limpios y listos para preparar.', detalle: 'Presentaciones para cada necesidad.', imagen_url: '' },
+    { titulo: 'Atencion mayorista', resumen: 'Abastecimiento coordinado para tu negocio.', detalle: 'Pedidos y entregas planificadas.', imagen_url: '' }
   ],
   banner_nosotros_url: '', banner_productos_url: '',
   banner_ofertas_url: '',
@@ -132,6 +132,9 @@ export class PaginaPublicaServicio {
   eliminarMultimedia(id: number): Observable<any> { return this.http.delete(`/api/cms/multimedia/${id}`, { headers: this.headers() }); }
   guardarOferta(oferta: CmsOferta): Observable<any> { const id = oferta.cms_oferta_id; return id ? this.http.put(`/api/cms/ofertas/${id}`, oferta, { headers: this.headers() }) : this.http.post('/api/cms/ofertas', oferta, { headers: this.headers() }); }
   eliminarOferta(id: number): Observable<any> { return this.http.delete(`/api/cms/ofertas/${id}`, { headers: this.headers() }); }
-  guardarProductoPublico(productoId: number, datos: CmsProductoPublico): Observable<any> { return this.http.put(`/api/cms/productos/${productoId}`, datos, { headers: this.headers() }); }
+  listarProductosCatalogo(): Observable<CmsCatalogoProducto[]> { return this.http.get<CmsCatalogoProducto[]>('/api/cms/catalogo-publico', { headers: this.headers() }); }
+  crearProductoCatalogo(datos: Omit<CmsCatalogoProducto, 'cms_catalogo_publico_id'|'imagen_url'>): Observable<{ message: string; producto: CmsCatalogoProducto }> { return this.http.post<{ message: string; producto: CmsCatalogoProducto }>('/api/cms/catalogo-publico', datos, { headers: this.headers() }); }
+  guardarProductoCatalogo(id: number, datos: Omit<CmsCatalogoProducto, 'cms_catalogo_publico_id'|'imagen_url'>): Observable<{ message: string; producto: CmsCatalogoProducto }> { return this.http.put<{ message: string; producto: CmsCatalogoProducto }>(`/api/cms/catalogo-publico/${id}`, datos, { headers: this.headers() }); }
+  eliminarProductoCatalogo(id: number): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`/api/cms/catalogo-publico/${id}`, { headers: this.headers() }); }
   private headers(): HttpHeaders { const t = this.sesion.obtenerToken(); return new HttpHeaders(t ? { Authorization: `Bearer ${t}` } : {}); }
 }

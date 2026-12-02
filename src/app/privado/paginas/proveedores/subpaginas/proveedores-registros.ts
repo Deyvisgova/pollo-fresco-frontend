@@ -221,6 +221,7 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
   }
 
   buscarProveedor(): void {
+    document.dispatchEvent(new CustomEvent('select-bonito-cerrar'));
     const termino = this.busquedaProveedor.trim();
     this.secuenciaBusquedaProveedor += 1;
 
@@ -251,6 +252,11 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     }, 280);
   }
 
+  @HostListener('document:select-bonito-abierto')
+  cerrarSugerenciasAlAbrirSelect(): void {
+    this.cerrarBusquedaProveedor();
+  }
+
   seleccionarProveedor(proveedor: ProveedorApi): void {
     const yaExiste = this.tarjetasProveedor.some(
       (tarjeta) => tarjeta.proveedor.proveedor_id === proveedor.proveedor_id
@@ -274,6 +280,15 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     }
 
     this.busquedaProveedor = '';
+    this.cerrarBusquedaProveedor();
+  }
+
+  private cerrarBusquedaProveedor(): void {
+    this.secuenciaBusquedaProveedor += 1;
+    if (this.temporizadorBusquedaProveedor) {
+      clearTimeout(this.temporizadorBusquedaProveedor);
+      this.temporizadorBusquedaProveedor = null;
+    }
     this.proveedores = [];
   }
 

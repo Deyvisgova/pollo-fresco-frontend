@@ -98,8 +98,8 @@
 .boton--primario:hover:not(:disabled) { background: var(--ui-accent-strong); box-shadow: 0 10px 20px rgba(23,111,82,.22); }
 .boton--suave { border: 1px solid var(--ui-border); background: var(--ui-accent-soft); color: var(--ui-text); }
 .boton--suave:hover:not(:disabled) { background: var(--ui-accent-soft); }
-.boton--advertencia { background: var(--ui-warning-soft); color: var(--ui-on-accent); }
-.boton--peligro { background: var(--ui-danger-soft); color: var(--ui-on-accent); }
+.boton--advertencia { background: var(--ui-warning-strong); color: var(--ui-on-accent); }
+.boton--peligro { background: var(--ui-danger-strong); color: var(--ui-on-accent); }
 .icono-girando { animation: girar .9s linear infinite; }
 
 .fondos-selector,

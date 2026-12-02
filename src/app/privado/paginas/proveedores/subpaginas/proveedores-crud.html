@@ -33,8 +33,8 @@
           <tbody>
             @for (proveedor of proveedores; track proveedor; let i = $index) {
               <tr>
-                <td data-label="N°"><span class="avatar-proveedor">{{ inicialesProveedor(proveedor) }}</span></td>
-                <td data-label="Proveedor / Empresa">
+                <td class="celda-avatar" data-label=""><span class="avatar-proveedor">{{ inicialesProveedor(proveedor) }}</span></td>
+                <td class="celda-principal" data-label="Proveedor / Empresa">
                   <strong>{{ nombreProveedor(proveedor) }}</strong>
                   <div class="nota">{{ descripcionProveedor(proveedor) }}</div>
                   <span class="estado-proveedor" [class.estado-proveedor--inactivo]="!proveedor.activo"><span></span>{{ proveedor.activo ? 'Activo' : 'Inactivo' }}</span>

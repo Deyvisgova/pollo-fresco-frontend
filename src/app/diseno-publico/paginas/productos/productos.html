@@ -13,9 +13,9 @@
   <div class="container">
     <div class="productos__cabecera">
       <div>
-        <span class="productos__etiqueta">Catalogo fresco</span>
-        <h1>Productos frescos por linea de venta</h1>
-        <p>Atendemos pollo y gallina, congelados y huevos con disponibilidad diaria para hogares y negocios.</p>
+        <span class="productos__etiqueta">Catálogo disponible</span>
+        <h1>Productos organizados para elegir fácil</h1>
+        <p>Revisa las líneas y productos que están publicados actualmente. Consulta por WhatsApp la cantidad y disponibilidad del día.</p>
       </div>
       <button mat-raised-button color="primary" type="button" (click)="pedir('productos disponibles')">
         <app-icon name="chat"></app-icon>
@@ -23,8 +23,9 @@
       </button>
     </div>
 
-    <div class="productos__lineas" aria-label="Lineas principales de productos">
-      @for (linea of lineas; track linea) {
+    @if (lineas.length) {
+    <div class="productos__lineas" aria-label="Líneas de productos disponibles">
+      @for (linea of lineas; track linea.grupo) {
         <article class="productos__linea" [class]="'productos__linea productos__linea--' + linea.clase">
           <div class="productos__linea-media">
             @if (linea.imagen) {
@@ -53,21 +54,29 @@
         </article>
       }
     </div>
+    } @else {
+      <div class="productos__vacio">
+        <app-icon name="shopping-basket"></app-icon>
+        <h2>Estamos actualizando el catálogo</h2>
+        <p>Escríbenos y te contamos qué productos están disponibles hoy.</p>
+      </div>
+    }
 
     <div class="productos__subtitulo">
-      <span class="productos__etiqueta">Destacados</span>
+      <span class="productos__etiqueta">Catálogo detallado</span>
       <h2>{{ contenido().titulo_productos }}</h2>
       <p>{{ contenido().descripcion_productos }}</p>
     </div>
 
     <div class="productos__grid">
-      @for (p of catalogo; track p) {
+      @for (p of catalogo; track p.id) {
         <article class="productos__card">
           @if (p.imagen_url) { <div class="productos__imagen">
             <img [appImagenResponsiveSrc]="p.imagen_url" appImagenResponsive="card"
               width="720" height="520" [alt]="p.nombre">
           </div> }
           <div class="productos__contenido">
+            <span class="productos__categoria">{{ p.grupo }}</span>
             <span class="productos__precio">{{ p.precio }}</span>
             <h2>{{ p.nombre }}</h2>
             <p>{{ p.descripcion }}</p>

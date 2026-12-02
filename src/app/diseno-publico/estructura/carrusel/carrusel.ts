@@ -70,13 +70,6 @@ export class Carrusel implements OnInit, OnDestroy {
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer');
   }
 
-  usarSlideFallback(evento: Event): void {
-    const imagen = evento.target as HTMLImageElement;
-    imagen.onerror = null;
-    imagen.removeAttribute('srcset');
-    imagen.src = 'assets/images/carusel/carousel-2.svg';
-  }
-
   private startAutoSlide(): void {
     this.stopAutoSlide();
     this.autoSlideTimer = setInterval(() => {

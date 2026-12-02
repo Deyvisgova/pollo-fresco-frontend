@@ -141,14 +141,17 @@ export class PrivadoLayout {
   }
 
   get esMovilOTablet(): boolean {
-    return window.innerWidth <= 900;
+    return window.innerWidth <= 1180;
   }
 
   @HostListener('window:resize')
   onResize(): void {
-    if (!this.esMovilOTablet) {
-      this.sidebarMovilAbierto = false;
+    if (this.esMovilOTablet) {
+      this.sidebarColapsadoDesktop = false;
+      return;
     }
+
+    this.sidebarMovilAbierto = false;
   }
 
   @HostListener('document:click', ['$event'])

@@ -31,7 +31,7 @@
         @if (seccion==='resumen') {
           <div class="titulo"><div><h3>Resumen</h3><p>Estado general de la página pública.</p></div></div>
           <div class="metricas">
-            <article><app-icono-lucide nombre="shopping-basket"/><strong>{{productos.length}}</strong><span>Productos registrados</span></article>
+            <article><app-icono-lucide nombre="shopping-basket"/><strong>{{catalogoPublico.length}}</strong><span>Productos del catálogo público</span></article>
             <article><app-icono-lucide nombre="tags"/><strong>{{ofertas.length}}</strong><span>Ofertas creadas</span></article>
             <article><app-icono-lucide nombre="images"/><strong>{{multimedia.length}}</strong><span>Archivos multimedia</span></article>
             <article><app-icono-lucide nombre="history"/><strong>{{estado?.versiones?.length || 0}}</strong><span>Versiones publicadas</span></article>
@@ -39,8 +39,18 @@
           <section class="panel"><h4>Accesos rápidos</h4><div class="atajos"><button (click)="cambiar('productos')">Administrar productos</button><button (click)="cambiar('ofertas')">Administrar ofertas</button><button (click)="cambiar('multimedia')">Biblioteca multimedia</button></div></section>
           @if (estado?.versiones?.length) {
             <section class="panel"><h4>Historial de publicaciones</h4>
-              @for (v of estado?.versiones; track v.cms_version_id) {
+              @for (v of versionesRecientes; track v.cms_version_id) {
                 <div class="version"><span>Versión {{v.numero}} · {{v.publicado_en | date:'dd/MM/yyyy HH:mm'}}</span><button class="link" (click)="restaurar(v.cms_version_id)">Recuperar como borrador</button></div>
+              }
+              @if (versionesAnteriores.length) {
+                <details class="historial-restante">
+                  <summary>Ver todo el historial <span>{{versionesAnteriores.length}} versiones más</span></summary>
+                  <div class="historial-restante__lista">
+                    @for (v of versionesAnteriores; track v.cms_version_id) {
+                      <div class="version"><span>Versión {{v.numero}} · {{v.publicado_en | date:'dd/MM/yyyy HH:mm'}}</span><button class="link" (click)="restaurar(v.cms_version_id)">Recuperar como borrador</button></div>
+                    }
+                  </div>
+                </details>
               }
             </section>
           }
@@ -95,21 +105,12 @@
             </details>
 
             <details class="editor-bloque">
-              <summary><span><app-icono-lucide nombre="shopping-basket"/> Catálogo destacado</span><small>Encabezado y las tres líneas de productos</small></summary>
+              <summary><span><app-icono-lucide nombre="shopping-basket"/> Catálogo destacado</span><small>Encabezado del catálogo en Inicio</small></summary>
               <div class="editor-bloque__contenido grid">
                 <label>Etiqueta<input [(ngModel)]="form.inicio_bloques.catalogo.etiqueta"></label>
                 <label>Título<input [(ngModel)]="form.inicio_bloques.catalogo.titulo"></label>
                 <label class="ancho">Descripción<textarea rows="2" [(ngModel)]="form.inicio_bloques.catalogo.descripcion"></textarea></label>
-                <div class="ancho editor-bloque__items">
-                  @for (linea of form.inicio_bloques.catalogo.lineas; track $index; let i = $index) {
-                    <div class="editor-bloque__item grid">
-                      <strong>Línea {{i + 1}}</strong>
-                      <label>Etiqueta<input [(ngModel)]="linea.etiqueta"></label>
-                      <label>Título<input [(ngModel)]="linea.titulo"></label>
-                      <label class="ancho">Descripción<textarea rows="2" [(ngModel)]="linea.descripcion"></textarea></label>
-                    </div>
-                  }
-                </div>
+                <div class="ancho productos-ayuda"><app-icono-lucide nombre="images"/><div><strong>Las tarjetas y fotos son automáticas</strong><p>Inicio usa las categorías y fotos de los productos públicos visibles. Adminístralos una sola vez desde el catálogo de esta página.</p><a class="btn btn--suave" routerLink="/privado/pagina-publica" [queryParams]="{seccion:'productos'}">Administrar catálogo público</a></div></div>
               </div>
             </details>
 
@@ -193,30 +194,50 @@
         }
 
         @if (seccion==='productos') {
-          <div class="titulo"><div><h3>Productos públicos</h3><p>Elige cuáles de tus productos reales aparecerán en la web.</p></div></div>
+          <div class="titulo"><div><h3>Catálogo público</h3><p>Un catálogo independiente de los productos y ventas internas.</p></div><button class="btn btn--primario" type="button" (click)="abrirNuevoProducto()" [disabled]="guardandoCatalogoId!==null"><app-icono-lucide nombre="plus"/> Agregar producto</button></div>
+          <div class="productos-ayuda"><app-icono-lucide nombre="info"/><div><strong>Productos externos e independientes</strong><p>Agrega cualquier producto que quieras publicar, como carne de chancho. Las categorías se crean desde las fichas y no afectan el inventario ni las ventas internas.</p></div></div>
+          @if (errorCatalogo) { <div class="alerta alerta--error" role="alert"><app-icono-lucide nombre="circle-alert"/>{{errorCatalogo}}</div> }
+          @if (mostrarFormularioCatalogo) {
+            <section class="productos-nuevo panel" aria-label="Agregar producto al catálogo público">
+              <div class="productos-nuevo__cabecera"><div><h4>Nuevo producto público</h4><p>Completa su categoría, precio opcional, descripción, orden y visibilidad.</p></div></div>
+              <div class="catalogo-producto__campos catalogo-producto__campos--nuevo">
+                <label>Nombre<input type="text" [(ngModel)]="nuevoCatalogoProducto.nombre" maxlength="150" required placeholder="Ej.: Carne de chancho" (input)="$event.stopPropagation()"></label>
+                <label>Categoría<input type="text" [(ngModel)]="nuevoCatalogoProducto.categoria" maxlength="80" required placeholder="Ej.: Carnes" (input)="$event.stopPropagation()"></label>
+                <label>Precio referencial<input type="number" min="0" step="0.01" [(ngModel)]="nuevoCatalogoProducto.precio_referencia" placeholder="Opcional" (input)="$event.stopPropagation()"></label>
+                <label>Orden<input type="number" min="0" step="1" [(ngModel)]="nuevoCatalogoProducto.orden" (input)="$event.stopPropagation()"></label>
+                <label class="catalogo-producto__ancho">Descripción<textarea rows="3" maxlength="1000" [(ngModel)]="nuevoCatalogoProducto.descripcion" placeholder="Información que verá el cliente" (input)="$event.stopPropagation()"></textarea></label>
+                <label class="check catalogo-producto__ancho"><input type="checkbox" [(ngModel)]="nuevoCatalogoProducto.visible" (input)="$event.stopPropagation()"> Mostrar en la página web</label>
+              </div>
+              <div class="productos-nuevo__acciones"><button class="btn btn--primario" type="button" (click)="guardarNuevoProducto()" [disabled]="guardandoCatalogoId!==null"><app-icono-lucide nombre="save"/> Crear producto</button><button class="btn btn--suave" type="button" (click)="cancelarNuevoProducto()" [disabled]="guardandoCatalogoId!==null">Cancelar</button></div>
+            </section>
+          }
           <section class="panel grid">
             <label>Título de la sección<input [(ngModel)]="form.titulo_productos"></label>
             <label class="ancho">Descripción<textarea rows="3" [(ngModel)]="form.descripcion_productos"></textarea></label>
             <div class="ancho"><div class="image-spec"><span class="image-spec__icon"><app-icono-lucide nombre="image"/></span><div><strong>Banner · 1600 × 420 px</strong><small>Cabecera horizontal de la página Productos</small></div><em>Adaptación automática</em></div></div>
             <div class="banner ancho"><img [attr.src]="form.banner_productos_url || null" alt="Banner de Productos"><label class="archivo archivo--imagen"><app-icono-lucide nombre="upload"/><span><strong>Cambiar banner</strong><small>Se ajusta completa al lienzo 1600 × 420 px, sin recorte ni deformación</small></span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="subirBanner($event,'banner_productos_url')"></label></div>
           </section>
-          <div class="image-spec image-spec--separada"><span class="image-spec__icon"><app-icono-lucide nombre="shopping-basket"/></span><div><strong>Fotos de producto · 900 × 650 px</strong><small>Proporción 18:13 · el punto central de la foto se conserva</small></div><em>Adaptación automática</em></div>
-          @for (p of productos; track p.producto_id) {
-            <article class="producto">
-              <div class="producto__nombre"><strong>{{p.nombre}}</strong><small>{{p.grupo_venta}}</small></div>
-              @if (presentacion(p); as x) {
-                <label class="check"><input type="checkbox" [(ngModel)]="x.visible"> Visible</label>
-                <input placeholder="Título público" [(ngModel)]="x.titulo_publico">
-                <input type="number" min="0" step="0.01" placeholder="Precio referencial" [(ngModel)]="x.precio_referencia">
-                <textarea rows="2" placeholder="Descripción para clientes" [(ngModel)]="x.descripcion"></textarea>
-                <div class="selector-imagen">
-                  @if (imagen(x.cms_multimedia_id)) { <img [src]="imagen(x.cms_multimedia_id)" [alt]="p.nombre"> }
-                  <select [(ngModel)]="x.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option>@for (a of imagenes; track a.cms_multimedia_id) { <option [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option> }</select>
-                  <label class="archivo-mini"><app-icono-lucide nombre="upload"/> Subir 900 × 650<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="subirProducto($event,p)"></label>
-                </div>
-                <button class="btn btn--suave" (click)="guardarProducto(p)">Guardar producto</button>
-              }
+          <div class="image-spec image-spec--separada"><span class="image-spec__icon"><app-icono-lucide nombre="shopping-basket"/></span><div><strong>Fotos de producto · 900 × 650 px</strong><small>Se adapta y guarda directamente desde la ficha, sin abrir la biblioteca.</small></div><em>Adaptación automática</em></div>
+          <div class="productos-herramientas"><label><span>Buscar producto o categoría</span><input type="search" placeholder="Nombre, categoría o descripción..." [(ngModel)]="filtroProductos" (input)="$event.stopPropagation()"></label><small>{{catalogoFiltrado.length}} producto{{catalogoFiltrado.length===1?'':'s'}} en el catálogo.</small></div>
+          @for (p of catalogoFiltrado; track p.cms_catalogo_publico_id) {
+            <article class="catalogo-producto">
+              <div class="catalogo-producto__campos">
+                <label>Nombre<input type="text" maxlength="150" [(ngModel)]="p.nombre" (input)="$event.stopPropagation()"></label>
+                <label>Categoría<input type="text" maxlength="80" [(ngModel)]="p.categoria" (input)="$event.stopPropagation()"></label>
+                <label>Precio referencial<input type="number" min="0" step="0.01" placeholder="Sin precio" [(ngModel)]="p.precio_referencia" (input)="$event.stopPropagation()"></label>
+                <label>Orden<input type="number" min="0" step="1" [(ngModel)]="p.orden" (input)="$event.stopPropagation()"></label>
+                <label class="catalogo-producto__ancho">Descripción<textarea rows="3" maxlength="1000" [(ngModel)]="p.descripcion" placeholder="Información para los clientes" (input)="$event.stopPropagation()"></textarea></label>
+                <label class="check catalogo-producto__ancho"><input type="checkbox" [(ngModel)]="p.visible" (input)="$event.stopPropagation()"> Visible en la página pública</label>
+              </div>
+              <div class="catalogo-producto__media">
+                @if (p.imagen_url) { <img [src]="p.imagen_url" [alt]="'Foto de ' + p.nombre"> }
+                @else { <div class="catalogo-producto__sin-imagen"><app-icono-lucide nombre="image"/><span>Sin foto</span></div> }
+                <label class="archivo archivo--imagen catalogo-producto__subir"><app-icono-lucide nombre="upload"/><span><strong>Elegir foto</strong><small>Directa · 900 × 650 px</small></span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" [attr.aria-label]="'Subir foto para ' + p.nombre" [disabled]="guardandoCatalogoId!==null" (change)="subirImagenCatalogo($event,p)"></label>
+              </div>
+              <footer class="catalogo-producto__acciones"><small>ID público {{p.cms_catalogo_publico_id}} · {{p.visible ? 'Visible' : 'Oculto'}}</small><div><button class="btn btn--suave" type="button" (click)="guardarProductoCatalogo(p)" [disabled]="guardandoCatalogoId!==null"><app-icono-lucide nombre="save"/> Guardar</button><button class="link peligro" type="button" (click)="eliminarProductoCatalogo(p)" [disabled]="guardandoCatalogoId!==null">Eliminar</button></div></footer>
             </article>
+          } @empty {
+            <div class="productos-sin-resultados">{{filtroProductos ? 'No hay productos que coincidan con esa búsqueda.' : 'Todavía no hay productos públicos. Agrega el primero para comenzar el catálogo.'}}</div>
           }
         }
 

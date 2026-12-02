@@ -6,31 +6,32 @@ import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servici
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
+import { RouterLink } from '@angular/router';
 
 interface ProductoRegistro {
   id: number;
   nombre: string;
-  grupoVenta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  grupoVenta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
   activo: boolean;
 }
 
 interface ProductoApi {
   id: number;
   nombre: string;
-  grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  grupo_venta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
   activo: number | boolean;
 }
 
 interface ProductoFormulario {
   nombre: string;
-  grupoVenta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  grupoVenta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
   activo: boolean;
 }
 
 @Component({
   selector: 'app-privado-otros-productos-productos',
   standalone: true,
-  imports: [FormsModule, HttpClientModule, IconoLucideComponent, SelectBonitoDirective],
+  imports: [FormsModule, HttpClientModule, RouterLink, IconoLucideComponent, SelectBonitoDirective],
   templateUrl: './otros-productos-productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./otros-productos-productos.css', './otros-productos-productos-ajustes.css']

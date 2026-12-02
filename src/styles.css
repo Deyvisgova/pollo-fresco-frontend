@@ -740,7 +740,7 @@ width: 100% !important;
 max-width: 100% !important;
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1181px) {
 .panel__cuerpo {
 grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important;
 }
@@ -810,6 +810,83 @@ min-height: 42px !important;
 .modal-contrasena__mensaje { padding:11px 13px; border-radius:10px; font-weight:700 }
 .modal-contrasena__mensaje--error { background:var(--ui-danger-soft); color:var(--ui-danger) }
 .modal-contrasena__mensaje--ok { background:var(--ui-accent-soft); color:var(--ui-accent) }
+
+/* Controles privados: estados suaves y coherentes con la identidad verde. */
+#panel-privado app-fecha-calendario .fecha-calendario__trigger:hover:not(:disabled) .fecha-calendario__icono,
+#panel-privado app-fecha-calendario .fecha-calendario__trigger[aria-expanded=true] .fecha-calendario__icono {
+  border: 1px solid var(--ui-success-border);
+  background: var(--ui-success-soft);
+  color: var(--ui-accent);
+  transform: none;
+}
+
+#panel-privado .select-bonito__trigger:focus-visible,
+#panel-privado .select-bonito__trigger--abierto {
+  border-color: var(--ui-success-border);
+  box-shadow: 0 0 0 3px rgba(13, 121, 90, .12);
+}
+
+#panel-privado .select-bonito__opcion--seleccionada:hover,
+#panel-privado .select-bonito__opcion--seleccionada:focus-visible {
+  background: var(--ui-accent-strong);
+  color: var(--ui-on-accent);
+}
+
+#panel-privado app-privado-proveedores-crud .dialogo-titulo > span,
+#panel-privado app-privado-clientes-crud .cliente-avatar--grande {
+  border: 1px solid var(--ui-success-border);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  box-shadow: none;
+}
+
+#panel-privado :is(.modal__contenido, .modal-contenido, .modal__contenedor) {
+  background: var(--ui-surface);
+}
+
+/* Contraste del modo claro: nunca usar texto claro sobre fondos suaves. */
+#panel-privado app-privado-mantenimiento .boton--peligro,
+#panel-privado app-privado-venta-registros .boton--peligro {
+  border-color: var(--ui-danger-strong);
+  background: var(--ui-danger-strong);
+  color: var(--ui-on-accent);
+}
+
+#panel-privado app-privado-mantenimiento .drive-info__marca {
+  background: var(--ui-info-strong);
+  color: var(--ui-on-accent);
+}
+
+#panel-privado app-privado-inicio .indicador-principal small,
+#panel-privado app-privado-inicio .indicador-principal p {
+  color: rgba(255,255,255,.82);
+}
+
+#panel-privado app-privado-inicio .indicador-principal .estado {
+  color: var(--ui-on-accent);
+}
+
+#panel-privado app-privado-inicio .indicador-principal .estado i {
+  background: rgba(255,255,255,.88);
+}
+
+#panel-privado app-privado-inicio .indicador-principal--alerta {
+  color: var(--ui-text);
+}
+
+#panel-privado app-privado-inicio .indicador-principal--alerta small,
+#panel-privado app-privado-inicio .indicador-principal--alerta p,
+#panel-privado app-privado-inicio .indicador-principal--alerta .estado {
+  color: var(--ui-text-muted);
+}
+
+#panel-privado app-privado-inicio .indicador-principal--alerta .estado i {
+  background: var(--ui-warning);
+}
+
+#panel-privado app-privado-venta .boton-icono-accion--principal small {
+  color: rgba(255,255,255,.82);
+}
 @media (max-width:600px) {
 .modal-contrasena { padding:12px }
 .modal-contrasena__panel { padding:18px; border-radius:16px }

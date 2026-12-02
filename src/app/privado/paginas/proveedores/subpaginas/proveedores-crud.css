@@ -354,3 +354,104 @@ input.campo--invalido {
   background: var(--ui-accent-soft);
   box-shadow: 0 1px 0 var(--ui-border);
 }
+
+@media (max-width: 1100px) {
+  .tarjeta {
+    gap: 13px;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .resumen-proveedores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .resumen-proveedores > span {
+    min-width: 0;
+  }
+
+  .resumen-proveedores > span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .directorio-herramientas {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .directorio-herramientas .buscador-proveedor,
+  .directorio-herramientas .boton {
+    width: 100%;
+  }
+
+  .tabla-contenedor {
+    overflow: visible !important;
+  }
+
+  .tabla tbody tr {
+    position: relative;
+  }
+
+  .tabla td {
+    grid-template-columns: 82px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    min-height: 40px !important;
+    padding: 9px 12px !important;
+    text-align: right !important;
+  }
+
+  .tabla td::before {
+    font-size: .61rem !important;
+    letter-spacing: .035em;
+  }
+
+  .tabla .celda-avatar {
+    top: 14px !important;
+    left: 13px !important;
+  }
+
+  .tabla .celda-principal {
+    min-height: 72px !important;
+    padding: 13px 12px 12px 64px !important;
+    text-align: left !important;
+  }
+
+  .tabla .celda-principal strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tabla .celda-principal .nota {
+    margin-top: 2px;
+  }
+
+  .tabla td > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tabla td[data-label="Registro"] {
+    font-size: .78rem;
+    line-height: 1.35;
+  }
+
+  .tabla td[data-label="Registro"] .nota {
+    margin-top: 4px;
+  }
+
+  .columna-acciones {
+    display: block !important;
+    padding: 10px 12px !important;
+  }
+
+  .columna-acciones::before {
+    display: none;
+  }
+
+  .proveedores-acciones {
+    justify-content: flex-end;
+  }
+}

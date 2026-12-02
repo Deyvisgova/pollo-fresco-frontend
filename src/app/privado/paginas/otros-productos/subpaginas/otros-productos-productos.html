@@ -2,11 +2,12 @@
   <header class="seccion__encabezado">
     <div>
       <h3>Productos</h3>
-      <p>Administra los productos disponibles para otros productos.</p>
+      <p>Crea aquí el catálogo maestro. Luego elige cuáles aparecerán en la página pública.</p>
     </div>
-    <button class="boton boton--primario" (click)="abrirModalNuevo()">
-      <app-icon name="chevron-right"></app-icon>Nuevo producto
-    </button>
+    <div class="productos-acciones-cabecera">
+      <a class="boton boton--secundario" routerLink="/privado/pagina-publica" [queryParams]="{seccion:'productos'}"><app-icon name="monitor"></app-icon>Configurar página pública</a>
+      <button class="boton boton--primario" (click)="abrirModalNuevo()"><app-icon name="plus"></app-icon>Nuevo producto</button>
+    </div>
   </header>
 
   <div class="seccion__acciones">
@@ -15,7 +16,6 @@
       placeholder="Buscar por nombre, grupo o estado..."
       [(ngModel)]="filtro"
       />
-      <button class="boton boton--secundario">Buscar</button>
     </div>
 
     @if (mensajeError) {
@@ -102,12 +102,13 @@
             type="text"
             [(ngModel)]="formulario.nombre"
             maxlength="80"
-            placeholder="Ej: Huevos de codorniz"
+            placeholder="Ej: Pollo entero, pavita o mollejitas"
             />
           </label>
           <label>
             Grupo venta
             <select [(ngModel)]="formulario.grupoVenta">
+              <option value="POLLO_GALLINA">Pollo, gallina y menudencias</option>
               <option value="HUEVOS">Huevos</option>
               <option value="CONGELADO">Congelado</option>
               <option value="OTROS">Otros</option>

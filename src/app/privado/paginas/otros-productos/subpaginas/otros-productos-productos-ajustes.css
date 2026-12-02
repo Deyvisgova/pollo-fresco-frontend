@@ -13,4 +13,5 @@
 .modal__contenido--producto :is(input,.select-bonito__trigger){min-height:39px}
 .modal__acciones{padding-top:4px;border-top:1px solid var(--ui-border)}
 .modal__encabezado .boton--texto{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--ui-border);border-radius:50%;background:var(--ui-surface)}
+.productos-acciones-cabecera{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.productos-acciones-cabecera .boton{text-decoration:none}
 @media(max-width:700px){.modal__contenido--producto{width:100%;padding:14px}.modal__contenido--producto .modal__grid{grid-template-columns:1fr}.modal__switch{max-width:none}}

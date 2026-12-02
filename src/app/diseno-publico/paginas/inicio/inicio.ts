@@ -11,7 +11,7 @@ import { ImagenResponsiveDirective } from '../../../compartido/imagen-responsive
   imports: [IconoLucideComponent, ImagenResponsiveDirective, Carrusel, RouterLink],
   templateUrl: './inicio.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './inicio.css'
+  styleUrls: ['./inicio.css', './inicio-catalogo.css']
 })
 export class Inicio implements AfterViewInit, OnDestroy {
   private readonly elemento = inject(ElementRef<HTMLElement>);
@@ -19,6 +19,40 @@ export class Inicio implements AfterViewInit, OnDestroy {
   readonly contenido;
 
   constructor(servicio: PaginaPublicaServicio) { this.contenido = servicio.contenido; }
+
+  get catalogoLineas() {
+    const productos = this.contenido().productos_catalogo || [];
+    const grupos = new Map<string, typeof productos>();
+    for (const producto of productos) {
+      const categoria = producto.categoria?.trim() || 'Otros productos';
+      const clave = categoria.toLocaleLowerCase();
+      grupos.set(clave, [...(grupos.get(clave) || []), producto]);
+    }
+    return Array.from(grupos.entries()).map(([clave, items], indice) => {
+      const titulo = items[0].categoria?.trim() || 'Otros productos';
+      const normalizado = titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+      const clase = normalizado.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'productos';
+      const icono = normalizado.includes('huevo') ? 'egg' : normalizado.includes('congel') ? 'snowflake' : normalizado.includes('pollo') ? 'drumstick' : 'shopping-basket';
+      const nombres = items.map(item => item.nombre).filter(Boolean).join(', ');
+      const descripcion = items.map(item => item.descripcion).find(Boolean) || `${items.length} producto${items.length === 1 ? '' : 's'} para consultar por WhatsApp.`;
+      return {
+        grupo: clave,
+        clase,
+        etiqueta: `${String(indice + 1).padStart(2, '0')} / ${titulo}`,
+        titulo,
+        descripcion: nombres ? `${descripcion} Productos: ${nombres}.` : descripcion,
+        icono,
+        imagen: items.find(item => item.imagen_url)?.imagen_url || ''
+      };
+    });
+  }
+
+  get tituloCatalogo(): string {
+    const titulo = this.contenido().inicio_bloques.catalogo.titulo;
+    return titulo === 'Tres líneas, una compra más simple' && this.catalogoLineas.length !== 3
+      ? 'Productos para una compra más simple'
+      : titulo;
+  }
 
   ngAfterViewInit(): void {
     const raiz = this.elemento.nativeElement as HTMLElement;
