@@ -175,6 +175,13 @@ export class PrivadoLayout {
   }
 
   toggleVentaMenu(): void {
+    // En escritorio compacto el submenú no tiene espacio: primero abrimos el sidebar.
+    if (this.sidebarColapsadoDesktop && !this.esMovilOTablet) {
+      this.sidebarColapsadoDesktop = false;
+      this.ventaMenuAbierto = true;
+      return;
+    }
+
     this.ventaMenuAbierto = !this.ventaMenuAbierto;
   }
 

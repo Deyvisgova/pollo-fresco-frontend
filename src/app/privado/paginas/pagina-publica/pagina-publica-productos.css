@@ -8,7 +8,7 @@
 .productos-grupo__titulo>div{display:flex;align-items:baseline;gap:9px}.productos-grupo__titulo strong{font-size:.8rem}.productos-grupo__titulo small{color:var(--ui-text-muted);font-size:.57rem}
 .productos-grupo__titulo>span{padding:5px 8px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent);font-size:.52rem;font-weight:850}
 .productos-sin-resultados{padding:34px;border:1px dashed var(--ui-border);border-radius:12px;background:var(--ui-surface);color:var(--ui-text-muted);font-size:.7rem;text-align:center}
-@media(max-width:680px){.productos-herramientas{align-items:stretch;flex-direction:column}.productos-grupo{padding:9px}.productos-grupo__titulo>div{align-items:flex-start;flex-direction:column;gap:2px}}
+@media(max-width:760px){.productos-herramientas{align-items:stretch;flex-direction:column}.productos-grupo{padding:9px}.productos-grupo__titulo>div{align-items:flex-start;flex-direction:column;gap:2px}}
 
 .productos-nuevo{display:grid;gap:13px;border-color:var(--ui-success-border)}
 .productos-nuevo__cabecera h4{margin:0;color:var(--ui-text);font-size:.85rem}
@@ -26,5 +26,5 @@
 .catalogo-producto__acciones>small{color:var(--ui-text-muted);font-size:.58rem}
 .catalogo-producto__acciones>div{display:flex;align-items:center;gap:8px}
 .productos-nuevo__acciones{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:900px){.catalogo-producto{grid-template-columns:minmax(0,1fr)}.catalogo-producto__media{grid-row:1}.catalogo-producto__media>img,.catalogo-producto__sin-imagen{max-height:280px}}
-@media(max-width:680px){.catalogo-producto__campos,.catalogo-producto__campos--nuevo{grid-template-columns:minmax(0,1fr)}.catalogo-producto__ancho{grid-column:auto}.catalogo-producto__acciones{align-items:stretch;flex-direction:column}.catalogo-producto__acciones>div{justify-content:space-between}.productos-nuevo__acciones .btn{flex:1}}
+@media(max-width:1100px){.catalogo-producto{grid-template-columns:minmax(0,1fr)}.catalogo-producto__media{grid-row:1}.catalogo-producto__media>img,.catalogo-producto__sin-imagen{max-height:280px}}
+@media(max-width:760px){.catalogo-producto__campos,.catalogo-producto__campos--nuevo{grid-template-columns:minmax(0,1fr)}.catalogo-producto__ancho{grid-column:auto}.catalogo-producto__acciones{align-items:stretch;flex-direction:column}.catalogo-producto__acciones>div{justify-content:space-between}.productos-nuevo__acciones .btn{flex:1}}

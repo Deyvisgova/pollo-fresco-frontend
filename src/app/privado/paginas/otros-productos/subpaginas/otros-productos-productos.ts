@@ -34,7 +34,7 @@ interface ProductoFormulario {
   imports: [FormsModule, HttpClientModule, RouterLink, IconoLucideComponent, SelectBonitoDirective],
   templateUrl: './otros-productos-productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./otros-productos-productos.css', './otros-productos-productos-ajustes.css']
+  styleUrl: './otros-productos-productos.css'
 })
 export class PrivadoOtrosProductosProductos implements OnInit {
   productos: ProductoRegistro[] = [];

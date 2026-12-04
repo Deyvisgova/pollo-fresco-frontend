@@ -59,7 +59,7 @@ body {
 background-color: var(--app-bg);
 color: var(--text-primary);
 min-height: 100vh;
-overflow-x: hidden;
+overflow-x: auto;
 transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -151,7 +151,7 @@ background-color: #e8efff;
 opacity: 1;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 760px) {
 input:is([type='date'], [type='time'], [type='datetime-local']) {
 width: 100%;
 min-height: 44px;
@@ -251,19 +251,19 @@ grid-template-rows: auto auto 1fr auto;
 /* Ajuste visual final del modal "Ver cuenta" */
 .modal-contenido--cuenta-cliente{max-height:min(88vh,760px);overflow:hidden}.cuenta-modal-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);min-height:0}.cuenta-modal-panel{min-width:0}.cuenta-modal-panel__titulo{position:sticky;top:0;z-index:2}.cuenta-lista{align-content:start}.cuenta-pedido{box-shadow:0 8px 20px rgba(15,23,42,.04)}.cuenta-pedido__cabecera{border-bottom:1px solid var(--ui-info-border);padding-bottom:10px}.cuenta-pedido__cabecera>div:first-child{display:grid;gap:3px;min-width:0}.cuenta-pedido__cabecera span{line-height:1.35}.cuenta-pedido__saldo{background:var(--ui-warning-soft);border:1px solid var(--ui-warning-border);border-radius:10px;padding:8px 10px}.cuenta-pedido__detalle{border-top:0;padding-top:0}.cuenta-pedido__producto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.cuenta-pedido__producto span{line-height:1.35;overflow-wrap:anywhere}.cuenta-pedido__producto strong,.cuenta-pedido__total strong{white-space:nowrap}.cuenta-pedido__total{background:var(--ui-info-soft);border-radius:10px;border:1px solid var(--ui-info-border);padding:9px 10px}.cuenta-pedido__pagar{width:100%;min-height:38px}.cuenta-pago{align-items:center}.cuenta-lista--pagos{max-height:360px}.cuenta-modal-footer{background:var(--ui-surface);position:sticky;bottom:0}
 
-@media (max-width:900px){.modal-contenido--cuenta-cliente{max-height:92vh;overflow:auto}.cuenta-modal-grid{grid-template-columns:1fr}.cuenta-lista,.cuenta-lista--pagos{max-height:none}}
+@media (max-width:1100px){.modal-contenido--cuenta-cliente{max-height:92vh;overflow:auto}.cuenta-modal-grid{grid-template-columns:1fr}.cuenta-lista,.cuenta-lista--pagos{max-height:none}}
 
-@media (max-width:560px){.cuenta-modal-resumen{grid-template-columns:1fr}.cuenta-pedido__cabecera,.cuenta-pago{align-items:stretch}.cuenta-pedido__saldo{text-align:left}.cuenta-pedido__producto,.cuenta-pedido__total{grid-template-columns:1fr;gap:4px}.cuenta-pedido__producto strong,.cuenta-pedido__total strong{justify-self:start}.cuenta-modal-footer .boton{width:100%}}
+@media (max-width:760px){.cuenta-modal-resumen{grid-template-columns:1fr}.cuenta-pedido__cabecera,.cuenta-pago{align-items:stretch}.cuenta-pedido__saldo{text-align:left}.cuenta-pedido__producto,.cuenta-pedido__total{grid-template-columns:1fr;gap:4px}.cuenta-pedido__producto strong,.cuenta-pedido__total strong{justify-self:start}.cuenta-modal-footer .boton{width:100%}}
 
 /* Ver cuenta: estructura aislada para evitar cruces con tarjetas de cuentas por cobrar */
 .modal-contenido--cuenta-cliente .cuenta-pedido{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-surface);min-width:0}.modal-contenido--cuenta-cliente .cuenta-pedido__cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;border-bottom:1px solid var(--ui-info-border);padding-bottom:10px}.modal-contenido--cuenta-cliente .cuenta-pedido__info{display:grid;gap:4px;min-width:0}.modal-contenido--cuenta-cliente .cuenta-pedido__info strong{font-size:.98rem;color:var(--ui-info)}.modal-contenido--cuenta-cliente .cuenta-pedido__info span,.modal-contenido--cuenta-cliente .cuenta-pedido__info small{color:var(--ui-info);font-size:.82rem;line-height:1.25}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo{min-width:118px;text-align:right;background:var(--ui-warning-soft);border:1px solid var(--ui-warning-border);border-radius:10px;padding:8px 10px}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo small{display:block;color:var(--ui-warning);font-weight:700}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo strong{display:block;color:var(--ui-warning);font-size:1rem;white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__detalle{display:grid;gap:8px;margin:0;padding:0;border:0}.modal-contenido--cuenta-cliente .cuenta-pedido__producto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding-bottom:8px;border-bottom:1px dashed var(--ui-info-border)}.modal-contenido--cuenta-cliente .cuenta-pedido__producto:last-child{padding-bottom:0;border-bottom:0}.modal-contenido--cuenta-cliente .cuenta-pedido__producto span{color:var(--ui-text);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}.modal-contenido--cuenta-cliente .cuenta-pedido__producto strong{color:var(--ui-info);font-size:.88rem;white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__pie{display:grid;grid-template-columns:minmax(130px,.45fr) minmax(170px,1fr);gap:10px;align-items:stretch}.modal-contenido--cuenta-cliente .cuenta-pedido__total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:10px;border:1px solid var(--ui-info-border);border-radius:10px;background:var(--ui-info-soft)}.modal-contenido--cuenta-cliente .cuenta-pedido__total span{color:var(--ui-text-muted);font-size:.82rem;font-weight:700}.modal-contenido--cuenta-cliente .cuenta-pedido__total strong{color:var(--ui-info);white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__pagar{width:100%;min-height:44px}
 
-@media (max-width:640px){.modal-contenido--cuenta-cliente .cuenta-pedido__cabecera,.modal-contenido--cuenta-cliente .cuenta-pedido__producto,.modal-contenido--cuenta-cliente .cuenta-pedido__pie{grid-template-columns:1fr}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo{text-align:left}.modal-contenido--cuenta-cliente .cuenta-pedido__producto strong{justify-self:start}}
+@media (max-width:760px){.modal-contenido--cuenta-cliente .cuenta-pedido__cabecera,.modal-contenido--cuenta-cliente .cuenta-pedido__producto,.modal-contenido--cuenta-cliente .cuenta-pedido__pie{grid-template-columns:1fr}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo{text-align:left}.modal-contenido--cuenta-cliente .cuenta-pedido__producto strong{justify-self:start}}
 
 /* Mapa de ruta para delivery */
 .delivery-ruta-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-info-soft)}.delivery-ruta-toolbar span{color:var(--ui-text-muted);font-size:.86rem;font-weight:700}.modal-contenido--mapa-delivery{width:min(1100px,100%);max-height:92vh;overflow:auto}.mapa-delivery-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:14px;min-height:0}.mapa-delivery-panel{display:grid;gap:10px;min-width:0}.mapa-delivery{height:min(58vh,520px);min-height:360px;border:1px solid var(--ui-info-border);border-radius:16px;overflow:hidden;background:var(--ui-info-soft)}.mapa-delivery-acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}.delivery-map-marker{display:grid;place-items:center;width:34px!important;height:34px!important;border-radius:999px;background:var(--ui-info-strong);color:var(--ui-on-accent);border:3px solid var(--ui-border);box-shadow:0 10px 24px rgba(37,99,235,.3);font-weight:900}.delivery-map-marker span{display:grid;place-items:center;width:100%;height:100%;line-height:1}.ruta-delivery-lista{display:grid;align-content:start;gap:10px;max-height:calc(58vh + 54px);overflow:auto;padding-right:4px}.ruta-delivery-resumen{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-info-soft);color:var(--ui-info)}.ruta-delivery-resumen span{color:var(--ui-warning);font-weight:800}.ruta-delivery-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-surface);box-shadow:0 8px 18px rgba(15,23,42,.04)}.ruta-delivery-item__orden{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--ui-info-strong);color:var(--ui-on-accent);font-weight:900}.ruta-delivery-item__contenido{display:grid;gap:3px;min-width:0}.ruta-delivery-item__contenido strong{color:var(--ui-info)}.ruta-delivery-item__contenido span,.ruta-delivery-item__contenido small{color:var(--ui-text-muted);line-height:1.25;overflow-wrap:anywhere}.ruta-delivery-sin-ubicacion{display:grid;gap:6px;padding:12px;border:1px dashed var(--ui-warning-border);border-radius:14px;background:var(--ui-warning-soft);color:var(--ui-warning)}.ruta-delivery-sin-ubicacion span{font-size:.84rem}
 
-@media (max-width:820px){.delivery-ruta-toolbar{align-items:stretch;flex-direction:column}.delivery-ruta-toolbar .boton{width:100%}.mapa-delivery-layout{grid-template-columns:1fr}.mapa-delivery{height:52vh;min-height:320px}.mapa-delivery-acciones{grid-template-columns:1fr}.ruta-delivery-lista{max-height:none}.ruta-delivery-item{grid-template-columns:auto minmax(0,1fr)}.ruta-delivery-item .boton{grid-column:1/-1;width:100%}}
+@media (max-width:1100px){.delivery-ruta-toolbar{align-items:stretch;flex-direction:column}.delivery-ruta-toolbar .boton{width:100%}.mapa-delivery-layout{grid-template-columns:1fr}.mapa-delivery{height:52vh;min-height:320px}.mapa-delivery-acciones{grid-template-columns:1fr}.ruta-delivery-lista{max-height:none}.ruta-delivery-item{grid-template-columns:auto minmax(0,1fr)}.ruta-delivery-item .boton{grid-column:1/-1;width:100%}}
 
 .modal-fondo--lightbox{background:rgba(15,23,42,.78)!important}.modal-contenido--foto-frontis{width:min(880px,100%);max-height:92vh;overflow:auto;gap:14px}.foto-frontis-lightbox{margin:0;display:grid;place-items:center;min-height:220px;border:1px solid var(--ui-info-border);border-radius:16px;background:var(--ui-info);overflow:hidden}.foto-frontis-lightbox img{width:100%;max-height:68vh;object-fit:contain;background:var(--ui-info)}.foto-frontis-acciones{display:flex;justify-content:flex-end}@media(max-width:760px){.modal-contenido--foto-frontis{width:100%;padding:12px;border-radius:16px}.foto-frontis-lightbox{min-height:260px}.foto-frontis-lightbox img{max-height:62vh}.foto-frontis-acciones,.foto-frontis-acciones .boton{width:100%}}
 
@@ -274,7 +274,7 @@ grid-template-rows: auto auto 1fr auto;
 /* Facturacion: metodos de pago legibles en modo oscuro. */
 
 /* Ajustes exclusivos para tablet: no afectan celular ni escritorio amplio. */
-@media (min-width: 701px) and (max-width: 1024px) {
+@media (min-width: 761px) and (max-width: 1100px) {
 .panel__contenido {
 padding: 20px !important;
 }
@@ -473,7 +473,7 @@ background: #eef2f7;
 }
 
 .select-bonito__menu {
-z-index: 30000;
+z-index: var(--ui-z-dropdown);
 display: none;
 padding: 5px;
 overflow-x: hidden;
@@ -718,7 +718,7 @@ font-weight: 500;
 }
 
 .select-bonito__menu {
-z-index: 30000;
+z-index: var(--ui-z-dropdown);
 border-radius: var(--radius-md);
 box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
 }
@@ -794,7 +794,7 @@ min-height: 42px !important;
 
 
 /* Modal personal para cambio de contraseña, disponible en todos los roles. */
-.modal-contrasena { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:20px }
+.modal-contrasena { position:fixed; inset:0; z-index:var(--ui-z-modal); display:grid; place-items:center; padding:20px }
 .modal-contrasena__fondo { position:absolute; inset:0; border:0; background:rgba(15,23,42,.58) }
 .modal-contrasena__panel { position:relative; width:min(520px,100%); display:grid; gap:16px; padding:24px; border:1px solid var(--ui-info-border); border-radius:20px; background:var(--ui-surface); box-shadow:0 24px 70px rgba(15,23,42,.28) }
 .modal-contrasena__panel header,.modal-contrasena__panel footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
@@ -832,7 +832,6 @@ min-height: 42px !important;
   color: var(--ui-on-accent);
 }
 
-#panel-privado app-privado-proveedores-crud .dialogo-titulo > span,
 #panel-privado app-privado-clientes-crud .cliente-avatar--grande {
   border: 1px solid var(--ui-success-border);
   background: var(--ui-accent-soft);
@@ -887,7 +886,7 @@ min-height: 42px !important;
 #panel-privado app-privado-venta .boton-icono-accion--principal small {
   color: rgba(255,255,255,.82);
 }
-@media (max-width:600px) {
+@media (max-width:760px) {
 .modal-contrasena { padding:12px }
 .modal-contrasena__panel { padding:18px; border-radius:16px }
 .modal-contrasena__panel footer { display:grid; grid-template-columns:1fr }
@@ -899,11 +898,11 @@ app-privado-clientes-crud .cliente-detalle { width:min(680px,100%); max-height:c
 app-privado-clientes-crud .cliente-detalle__cabecera { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:22px; background:linear-gradient(135deg,var(--ui-accent-strong),var(--ui-accent-strong)); color:var(--ui-on-accent) }
 app-privado-clientes-crud .cliente-detalle__identidad { display:flex; align-items:center; gap:14px; min-width:0 }
 app-privado-clientes-crud .cliente-avatar--grande { width:56px; height:56px; flex:0 0 56px; border:3px solid rgba(255,255,255,.34); background:var(--ui-warning); color:var(--ui-accent); font-size:.9rem }
-app-privado-clientes-crud .cliente-detalle__cabecera .pagina-cabecera__sobrelinea { color:var(--ui-accent) }
+app-privado-clientes-crud .cliente-detalle__cabecera .pagina-cabecera__sobrelinea { color:rgba(255,255,255,.76) }
 app-privado-clientes-crud .cliente-detalle__cabecera h3,
 app-privado-clientes-crud .cliente-detalle__cabecera p { margin:0 }
 app-privado-clientes-crud .cliente-detalle__cabecera h3 { margin-top:3px; color:var(--ui-on-accent); font-size:1.3rem }
-app-privado-clientes-crud .cliente-detalle__cabecera p { margin-top:4px; color:var(--ui-accent); font-size:.78rem }
+app-privado-clientes-crud .cliente-detalle__cabecera p { margin-top:4px; color:rgba(255,255,255,.8); font-size:.78rem }
 app-privado-clientes-crud .cliente-detalle__cuerpo { display:grid; gap:17px; padding:22px }
 app-privado-clientes-crud .cliente-detalle__estado { display:flex; align-items:center; gap:11px; padding:13px 14px; border:1px solid var(--ui-success-border); border-radius:12px; background:var(--ui-accent-soft); color:var(--ui-accent) }
 app-privado-clientes-crud .cliente-detalle__estado>app-icon { width:22px; height:22px }
@@ -919,7 +918,7 @@ app-privado-clientes-crud .cliente-detalle__grid dd { margin:0; color:var(--ui-t
 app-privado-clientes-crud .cliente-detalle__ancho { grid-column:1/-1 }
 app-privado-clientes-crud .cliente-detalle__pie { display:flex; justify-content:flex-end; gap:10px; padding:16px 22px; border-top:1px solid var(--ui-border); background:var(--ui-surface) }
 app-privado-clientes-crud .cliente-detalle__pie .boton--principal { background:var(--ui-accent-strong); color:var(--ui-on-accent) }
-@media(max-width:700px) {
+@media(max-width:760px) {
   app-privado-clientes-crud .cliente-detalle__grid { grid-template-columns:1fr }
   app-privado-clientes-crud .cliente-detalle__ancho { grid-column:auto }
 }

@@ -108,7 +108,7 @@ interface DropdownPosicion {
   imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
   templateUrl: './otros-productos-ventas-diarias.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./otros-productos-ventas-diarias.css', './otros-productos-ventas-diarias-ajustes.css']
+  styleUrl: './otros-productos-ventas-diarias.css'
 })
 export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   @ViewChild('buscadorDropdown') buscadorDropdown?: ElementRef<HTMLInputElement>;
@@ -139,8 +139,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   private stockDisponiblePorProducto = new Map<number, number>();
   private filaAdvertenciaStock: number | null = null;
   private readonly panelMargin = 8;
+  private readonly panelMinWidth = 240;
   private readonly panelMaxHeight = 320;
-  private readonly panelMinHeight = 150;
+  private readonly panelMinHeight = 96;
+  private readonly panelChromeHeight = 60;
   private triggerDropdownActivo: HTMLElement | null = null;
   private mensajeTimer: ReturnType<typeof setTimeout> | null = null;
   presentacionesHuevo = [
@@ -756,16 +758,21 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     const espacioArriba = rect.top - this.panelMargin;
 
     const abrirHaciaArriba = espacioAbajo < 220 && espacioArriba > espacioAbajo;
+    const espacioDireccion = abrirHaciaArriba ? espacioArriba : espacioAbajo;
     const maxHeightDisponible = Math.max(
       this.panelMinHeight,
-      Math.min(this.panelMaxHeight, abrirHaciaArriba ? espacioArriba : espacioAbajo)
+      Math.min(this.panelMaxHeight, espacioDireccion - this.panelChromeHeight)
     );
 
-    const width = Math.min(rect.width, viewportWidth - this.panelMargin * 2);
+    const width = Math.min(
+      Math.max(rect.width, this.panelMinWidth),
+      viewportWidth - this.panelMargin * 2
+    );
     const left = Math.min(Math.max(this.panelMargin, rect.left), viewportWidth - width - this.panelMargin);
+    const panelHeight = maxHeightDisponible + this.panelChromeHeight;
     const top = abrirHaciaArriba
-      ? Math.max(this.panelMargin, rect.top - maxHeightDisponible - this.panelMargin)
-      : Math.min(viewportHeight - maxHeightDisponible - this.panelMargin, rect.bottom + this.panelMargin);
+      ? Math.max(this.panelMargin, rect.top - panelHeight - this.panelMargin)
+      : Math.min(viewportHeight - panelHeight - this.panelMargin, rect.bottom + this.panelMargin);
 
     this.dropdownAbrirHaciaArriba = abrirHaciaArriba;
     this.dropdownPosicion = {

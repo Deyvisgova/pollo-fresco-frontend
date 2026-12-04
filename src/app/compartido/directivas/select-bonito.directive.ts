@@ -210,13 +210,23 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
   private posicionarMenu(): void {
     if (!this.trigger || !this.menu) return;
     const rect = this.trigger.getBoundingClientRect();
+    const margen = 8;
+    const anchoDisponible = Math.max(0, window.innerWidth - margen * 2);
+    const ancho = Math.min(Math.max(rect.width, 200), anchoDisponible);
+    const izquierda = Math.min(
+      Math.max(margen, rect.left),
+      window.innerWidth - ancho - margen,
+    );
     const espacioAbajo = window.innerHeight - rect.bottom;
-    const maximo = Math.min(320, Math.max(160, window.innerHeight - 24));
+    const espacioArriba = rect.top;
+    const abrirAbajo = espacioAbajo >= 190 || espacioArriba < espacioAbajo;
+    const espacioDisponible = abrirAbajo ? espacioAbajo : espacioArriba;
+    const maximo = Math.min(320, Math.max(120, espacioDisponible - 12));
     this.menu.style.position = 'fixed';
-    this.menu.style.left = `${Math.max(8, rect.left)}px`;
-    this.menu.style.width = `${Math.min(rect.width, window.innerWidth - 16)}px`;
+    this.menu.style.left = `${izquierda}px`;
+    this.menu.style.width = `${ancho}px`;
     this.menu.style.maxHeight = `${maximo}px`;
-    if (espacioAbajo >= 190 || rect.top < espacioAbajo) {
+    if (abrirAbajo) {
       this.menu.style.top = `${rect.bottom + 6}px`;
       this.menu.style.bottom = 'auto';
     } else {

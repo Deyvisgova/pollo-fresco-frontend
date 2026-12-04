@@ -915,10 +915,18 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   eliminarLineaDetalle(index: number): void {
-    if (this.detalles.length === 1) {
+    if (index < 0 || index >= this.detalles.length) {
       return;
     }
+
     this.detalles.splice(index, 1);
+
+    // Mantiene sincronizada la fila donde se insertará el siguiente producto.
+    if (this.indiceFilaPreferida === index) {
+      this.indiceFilaPreferida = null;
+    } else if (this.indiceFilaPreferida !== null && this.indiceFilaPreferida > index) {
+      this.indiceFilaPreferida--;
+    }
   }
 
   private resolverFilaObjetivoParaProducto(): number {

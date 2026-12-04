@@ -260,7 +260,7 @@
 .auditoria-item small { display: flex; align-items: center; gap: 5px; color: var(--ui-text-muted); font-size: .59rem; }
 .auditoria-item small i { width: 3px; height: 3px; border-radius: 50%; background: var(--ui-surface-raised); }
 
-.modal-fondo { position: fixed; inset: 0; z-index: 22000; display: grid; place-items: center; padding: 16px; background: rgba(12,34,27,.64); backdrop-filter: blur(3px); }
+.modal-fondo { position: fixed; inset: 0; z-index: var(--ui-z-modal); display: grid; place-items: center; padding: 16px; background: rgba(12,34,27,.64); backdrop-filter: blur(3px); }
 .modal-anulacion { position: relative; width: min(440px,100%); display: grid; gap: 11px; padding: 22px; border: 1px solid rgba(255,255,255,.45); border-top: 4px solid var(--ui-danger-border); border-radius: 17px; background: var(--ui-surface); box-shadow: 0 30px 85px rgba(6,27,20,.31); animation: modal-entrada .2s ease-out; }
 .modal-anulacion__cerrar { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ui-danger-soft); color: var(--ui-danger); cursor: pointer; }
 .modal-anulacion__icono { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto; border-radius: 50%; background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 1.35rem; }
@@ -289,7 +289,7 @@
   .operaciones-layout { grid-template-columns: 225px minmax(0,1fr); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .fondos-selector__grid { grid-template-columns: 1fr; }
   .metricas-detalle { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .operaciones-layout { grid-template-columns: 1fr; }
@@ -302,7 +302,7 @@
   .operaciones-menu__grupo button:hover { transform: translateY(-1px); }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .gastos-page { gap: 12px; padding: 0; }
   .gastos-hero { align-items: flex-start; flex-direction: column; padding: 16px; }
   .gastos-hero__estado { align-self: flex-start; }
@@ -329,7 +329,7 @@
   .cierre-card > div:nth-child(n+3) { grid-column: 2; }
 }
 
-@media (max-width: 470px) {
+@media (max-width: 760px) {
   .gastos-hero__identidad { align-items: flex-start; }
   .gastos-hero__icono { width: 42px; height: 42px; }
   .consulta-panel__controles { grid-template-columns: 1fr; }

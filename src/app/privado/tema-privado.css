@@ -39,6 +39,15 @@
   --ui-focus: #2563eb;
   --ui-shadow-rgb: 15 23 42;
   --ui-shadow: 0 12px 30px rgb(var(--ui-shadow-rgb) / .09);
+  --ui-touch-target: 44px;
+  --ui-z-sidebar: 1000;
+  --ui-z-topbar: 1010;
+  --ui-z-popover: 15000;
+  --ui-z-modal: 20000;
+  --ui-z-modal-nested: 22000;
+  --ui-z-dropdown: 30000;
+  --ui-z-confirmation: 32000;
+  --ui-z-critical: 33000;
 
   /* Compatibilidad temporal con nombres consumidos por el layout. */
   --app-bg: var(--ui-page);
@@ -58,6 +67,218 @@
 
   color: var(--ui-text);
   background: var(--ui-page);
+}
+
+/*
+ * Contratos compartidos de interacción.
+ * Evitan que cada módulo invente focos, alturas táctiles o scroll de modales.
+ */
+#panel-privado :is(button, a[href], [role="button"], input, select, textarea):focus-visible {
+  outline: 3px solid rgb(37 99 235 / .28);
+  outline-offset: 2px;
+}
+
+/* Los calendarios y selects portaleados deben quedar sobre los modales, sin superar confirmaciones. */
+body .cdk-overlay-container {
+  z-index: var(--ui-z-dropdown);
+}
+
+#panel-privado :is(.clientes-buscador, .buscador-proveedor, .barra__busqueda, .buscador-entrega) input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+}
+
+#panel-privado input:is(.invalido, .campo--invalido) {
+  border-color: var(--ui-danger-border);
+  background: var(--ui-danger-soft);
+  box-shadow: 0 0 0 3px rgb(217 91 75 / .12);
+}
+
+#panel-privado :is(
+  .modal__contenido,
+  .modal-nota__contenido,
+  .modal-documento__contenido,
+  .modal__panel,
+  .modal-contenido:not(.modal-contenido--cuenta-cliente),
+  .modal-contrasena__panel,
+  .modal-error-usuario__contenido,
+  .confirmacion-borrador__tarjeta,
+  .detalle-proveedor,
+  .confirmacion-sistema__panel
+) {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+ * Modal compartido de Cliente y Proveedor.
+ * Es la única fuente visual para Clientes, Pedidos y Proveedores: las hojas
+ * de cada pantalla conservan solamente la distribución de su formulario.
+ */
+#panel-privado :is(.cliente-modal, .proveedor-modal) {
+  border: 1px solid var(--ui-border);
+  border-top: 0;
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--ui-accent-strong);
+  color: var(--ui-on-accent);
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo > div {
+  min-width: 0;
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo h3 {
+  margin: 0;
+  color: var(--ui-on-accent) !important;
+  font-size: 1.14rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo p {
+  margin: 4px 0 0;
+  color: var(--ui-on-accent) !important;
+  font-size: .82rem;
+  font-weight: 550;
+  line-height: 1.35;
+  opacity: .9;
+  overflow-wrap: anywhere;
+}
+
+#panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 11px;
+  background: rgb(255 255 255 / .14);
+  color: var(--ui-on-accent);
+  box-shadow: none;
+}
+
+#panel-privado :is(.cliente-modal__cerrar, .proveedor-modal__cabecera .modal-cerrar) {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / .26);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .1);
+  color: var(--ui-on-accent);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color .16s ease, transform .16s ease;
+}
+
+#panel-privado :is(.cliente-modal__cerrar, .proveedor-modal__cabecera .modal-cerrar):hover {
+  background: rgb(255 255 255 / .2);
+  transform: rotate(4deg);
+}
+
+@media (max-width: 760px) {
+  #panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) {
+    padding: 13px 14px;
+  }
+
+  #panel-privado :is(.cliente-modal__cabecera, .proveedor-modal__cabecera) .dialogo-titulo > span {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 1100px) {
+  #panel-privado :is(button, [role="button"], a.boton, a.btn, a.accion) {
+    min-height: var(--ui-touch-target);
+    touch-action: manipulation;
+  }
+
+  #panel-privado :is(
+    .accion,
+    .icono,
+    .icono-btn,
+    .accion-icono,
+    .lote-accion-icono,
+    .accion-producto,
+    .accion-fila,
+    .boton-icono,
+    .boton--cerrar,
+    .modal__cerrar,
+    .cliente-modal__cerrar,
+    .voucher-cabecera__cerrar
+  ) {
+    min-width: var(--ui-touch-target) !important;
+    min-height: var(--ui-touch-target) !important;
+  }
+
+  /* Piso legible para textos auxiliares que antes bajaban hasta 7.7 px. */
+  #panel-privado app-privado-inicio :is(
+    .indicador-principal small,
+    .indicador-principal p,
+    .indicador small,
+    .indicador p,
+    .estado,
+    .panel__cabecera p,
+    .ventas-resumen small,
+    .grafico__valor,
+    .grafico__item small,
+    .prioridades__lista small,
+    .prioridades__lista > a > span:last-child,
+    .prioridades__lista > a > b,
+    .cobranza__datos small,
+    .estado-cobranza,
+    .dona small,
+    .origen__lista small,
+    .pedidos-estado small,
+    .delivery-lista small,
+    .delivery-lista p,
+    .productos__grid small
+  ),
+  #panel-privado app-privado-mantenimiento :is(
+    .mantenimiento-nav b,
+    .verificado,
+    .respaldo-card__datos > small,
+    .respaldo-card__tamano small,
+    .tabla-contenedor th,
+    .etiqueta,
+    .estado-accion
+  ),
+  #panel-privado app-privado-reportes :is(.estado-chip, .etiqueta),
+  #panel-privado app-privado-gastos :is(.estado-chip, .movimiento-card__titulo > span, .auditoria-item > div > div span) {
+    font-size: .625rem;
+    line-height: 1.35;
+  }
 }
 
 #panel-privado[data-tema="oscuro"],
@@ -120,8 +341,58 @@ body.tema-privado-oscuro {
   background: var(--ui-page);
 }
 
+/*
+ * Contrato unico para tablas privadas.
+ * El contenedor se reconoce porque tiene una tabla responsive como hija directa.
+ * Escritorio/tablet horizontal: scroll interno visible. Celular/tablet vertical: tarjetas.
+ */
+#panel-privado :where(div):has(> .tabla-movil-tarjetas) {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (min-width: 1101px) {
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas) {
+    display: block;
+    padding-bottom: 8px;
+    overflow-x: scroll !important;
+    contain: inline-size;
+    overscroll-behavior-inline: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-text-muted) var(--ui-accent-soft);
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas) > .tabla-movil-tarjetas {
+    max-width: none !important;
+  }
+
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas)::-webkit-scrollbar {
+    height: 10px;
+  }
+
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas)::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: var(--ui-accent-soft);
+  }
+
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas)::-webkit-scrollbar-thumb {
+    border: 2px solid var(--ui-accent-soft);
+    border-radius: 999px;
+    background: var(--ui-text-muted);
+  }
+}
+
 /* Contrato responsive compartido: en tablet y celular las tablas pasan a tarjetas legibles. */
 @media (max-width: 1100px) {
+  #panel-privado :where(div):has(> .tabla-movil-tarjetas) {
+    overflow: visible !important;
+  }
+
   #panel-privado .tabla-movil-tarjetas {
     display: block !important;
     width: 100% !important;
@@ -143,6 +414,7 @@ body.tema-privado-oscuro {
   }
 
   #panel-privado .tabla-movil-tarjetas tr {
+    position: relative;
     display: block !important;
     width: 100% !important;
     overflow: hidden;
@@ -229,6 +501,49 @@ body.tema-privado-oscuro {
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
+  }
+
+  /* En movil las acciones son el pie visible de cada tarjeta, sin anchos heredados de escritorio. */
+  #panel-privado .tabla-movil-tarjetas td[data-label='Acciones'] {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 11px 12px 12px !important;
+    overflow: visible !important;
+    background: var(--ui-surface-soft) !important;
+    text-align: left !important;
+  }
+
+  #panel-privado .tabla-movil-tarjetas td[data-label='Acciones']::before {
+    content: attr(data-label) !important;
+    display: block !important;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-bottom: 1px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  #panel-privado .tabla-movil-tarjetas td[data-label='Acciones'] > div {
+    display: flex !important;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Área táctil uniforme para acciones en tablet y celular. */
+  #panel-privado .tabla-movil-tarjetas td[data-label='Acciones'] :is(button, a) {
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
 
   #panel-privado .tabla-movil-tarjetas :is(button, a, input, select) { max-width: 100%; }

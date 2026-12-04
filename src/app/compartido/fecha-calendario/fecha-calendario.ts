@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
+import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostListener,
   Input,
   booleanAttribute,
@@ -20,7 +20,7 @@ interface DiaCalendario {
 @Component({
   selector: 'app-fecha-calendario',
   standalone: true,
-  imports: [CommonModule, IconoLucideComponent],
+  imports: [CommonModule, OverlayModule, IconoLucideComponent],
   templateUrl: './fecha-calendario.html',
   styleUrl: './fecha-calendario.css',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -40,11 +40,15 @@ export class FechaCalendarioComponent implements ControlValueAccessor {
   valor = '';
   abierto = false;
   calendarioVista = this.fechaAFecha(this.hoyLima());
+  readonly posicionesPopover: ConnectedPosition[] = [
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 },
+  ];
   private deshabilitadoPorFormulario = false;
   private alCambiar: (valor: string) => void = () => undefined;
   private alTocar: () => void = () => undefined;
-
-  constructor(private readonly elemento: ElementRef<HTMLElement>) {}
 
   get estaDeshabilitado(): boolean {
     return this.disabled || this.deshabilitadoPorFormulario;
@@ -132,9 +136,8 @@ export class FechaCalendarioComponent implements ControlValueAccessor {
     if (deshabilitado) this.abierto = false;
   }
 
-  @HostListener('document:click', ['$event'])
-  cerrarAlPulsarFuera(evento: MouseEvent): void {
-    if (!this.elemento.nativeElement.contains(evento.target as Node)) this.abierto = false;
+  cerrarPopover(): void {
+    this.abierto = false;
   }
 
   @HostListener('document:keydown.escape')

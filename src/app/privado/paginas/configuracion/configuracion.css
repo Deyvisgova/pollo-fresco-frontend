@@ -524,13 +524,13 @@
   }
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1100px) {
   .formulario__columnas-principales {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1100px) {
   .formulario__grid--ubicacion,
   .formulario__grid--credenciales {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -545,7 +545,7 @@
   }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .configuracion__encabezado,
   .formulario__grupo-titulo,
   .formulario__acciones {

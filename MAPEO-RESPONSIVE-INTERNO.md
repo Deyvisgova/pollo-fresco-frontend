@@ -3,9 +3,9 @@
 ## Criterio común
 
 - Escritorio, más de 1180 px: menú lateral fijo y tablas completas.
-- Tablet, de 701 a 1180 px: menú lateral superpuesto para liberar el contenido.
+- Tablet, de 761 a 1180 px: menú lateral superpuesto para liberar el contenido.
 - Tablet y celular, hasta 1100 px: tablas administrativas convertidas en tarjetas con sus etiquetas.
-- Celular, hasta 700/760 px según el módulo: formularios, filtros, botones y modales en una columna.
+- Celular, hasta 760 px: formularios, filtros, botones y modales en una columna.
 
 ## Base compartida aplicada
 
