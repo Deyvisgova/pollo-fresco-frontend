@@ -1,8 +1,10 @@
 <section class="seccion">
-  <div class="seccion__encabezado">
-    <h2>{{ usuarioEsDelivery() ? 'Delivery' : 'Pedidos' }}</h2>
-    <p>Gestion integral de pedidos delivery.</p>
-  </div>
+  @if (subpaginaActiva !== 'delivery') {
+    <div class="seccion__encabezado">
+      <h2>Pedidos</h2>
+      <p>Gestion integral de pedidos delivery.</p>
+    </div>
+  }
 
   @if (!usuarioEsDelivery()) {
     <div class="tabs-vista">
@@ -19,16 +21,23 @@
     </div>
   }
 
-  @if (mensajeError) {
+  @if (mensajeError && subpaginaActiva !== 'delivery') {
     <p class="mensaje-error">{{ mensajeError }}</p>
   }
 
   @if (subpaginaActiva === 'registrar') {
     <div class="registro-pedido-limpio">
       <article class="registro-pedido-panel">
-        <div class="registro-pedido-titulo">
-          <h4>Registrar pedido</h4>
-          <span class="nota">Inicio: <strong>PENDIENTE</strong></span>
+        <div class="registro-pedido-titulo registro-pedido-titulo--principal">
+          <div class="registro-pedido-identidad">
+            <span class="registro-pedido-identidad__icono"><app-icon name="clipboard-list"></app-icon></span>
+            <div>
+              <small>NUEVA VENTA</small>
+              <h3>Registrar pedido</h3>
+              <p>Selecciona al cliente y agrega los productos de su pedido.</p>
+            </div>
+          </div>
+          <span class="nota"><small>Estado inicial</small><strong>Pendiente</strong></span>
         </div>
         <div class="registro-cliente-zona">
           <label class="registro-pedido-campo registro-pedido-tipo">
@@ -71,8 +80,11 @@
           <span>DNI: {{ clienteSeleccionado.dni || 'S/D' }}</span>
         </div>
       }
-      <div class="registro-pedido-titulo">
-        <h4>Detalle del pedido</h4>
+      <div class="registro-pedido-titulo registro-pedido-titulo--detalle">
+        <div>
+          <span class="registro-pedido-titulo__icono"><app-icon name="package"></app-icon></span>
+          <div><small>PRODUCTOS</small><h4>Detalle del pedido</h4></div>
+        </div>
         <div class="acciones-detalle">
           <div class="buscador-producto">
             <label for="productoBusqueda">Producto</label>
@@ -385,55 +397,82 @@
 }
 
 @if (subpaginaActiva === 'delivery') {
-  <div class="contenido-delivery contenido-delivery--movil">
-    <article class="tarjeta tarjetas-delivery tarjetas-delivery--movil">
-      <div class="tarjeta__titulo delivery-header">
-        <div>
-          <h4>{{ vistaDeliveryActiva === 'hoy' ? 'Entregas de hoy' : 'Cobros atrasados' }}</h4>
-          <p>{{ vistaDeliveryActiva === 'hoy' ? 'Pedidos visibles solo durante el dia actual.' : 'Pagos de clientes que deben de dias anteriores.' }}</p>
+  <div class="contenido-delivery">
+    <article class="delivery-panel">
+      <header class="delivery-cabecera">
+        <div class="delivery-cabecera__texto">
+          <span class="delivery-cabecera__icono" aria-hidden="true"><app-icon name="truck"></app-icon></span>
+          <div>
+            <span class="delivery-eyebrow">Operación de reparto</span>
+            <h3>{{ vistaDeliveryActiva === 'hoy' ? (filtroEstadoDelivery === 'pendientes' ? 'Entregas pendientes' : filtroEstadoDelivery === 'entregados' ? 'Entregados hoy' : 'Entregas no realizadas') : 'Cobros atrasados' }}</h3>
+            <p>{{ vistaDeliveryActiva === 'hoy' ? 'Organiza la ruta, contacta al cliente y registra cada entrega.' : 'Revisa y cobra saldos pendientes de entregas anteriores.' }}</p>
+          </div>
         </div>
-        @if (vistaDeliveryActiva === 'hoy') {
-          <input type="text" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()" placeholder="Buscar cliente o referencia..." />
-        }
-        @if (vistaDeliveryActiva === 'cobros') {
-          <input type="text" [(ngModel)]="filtroCobrosAtrasados" placeholder="Buscar cliente, referencia o producto..." />
-        }
-      </div>
-      <div class="delivery-switch">
-        <button type="button" [class.activo]="vistaDeliveryActiva === 'hoy'" (click)="cambiarVistaDelivery('hoy')">Entregas de hoy</button>
-        <button type="button" [class.activo]="vistaDeliveryActiva === 'cobros'" (click)="cambiarVistaDelivery('cobros')">
-          Cobros atrasados
-          @if (cobrosAtrasadosDelivery.length) {
-            <span>{{ cobrosAtrasadosDelivery.length }}</span>
+        <label class="delivery-buscador">
+          <app-icon name="search"></app-icon>
+          @if (vistaDeliveryActiva === 'hoy') {
+            <input type="search" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()" placeholder="Buscar cliente o referencia" aria-label="Buscar entrega" />
+          } @else {
+            <input type="search" [(ngModel)]="filtroCobrosAtrasados" placeholder="Buscar cliente, pedido o producto" aria-label="Buscar cobro atrasado" />
           }
+        </label>
+      </header>
+
+      @if (vistaDeliveryActiva === 'hoy') {
+        <nav class="delivery-resumen" aria-label="Filtrar entregas por estado">
+          <button type="button" class="delivery-resumen__item delivery-resumen__item--pendiente" [class.activo]="filtroEstadoDelivery === 'pendientes'" [attr.aria-pressed]="filtroEstadoDelivery === 'pendientes'" (click)="cambiarFiltroEstadoDelivery('pendientes')">
+            <span><app-icon name="clock"></app-icon></span>
+            <div><small>Pendientes</small><strong>{{ contarPedidosPendientesDelivery() }}</strong></div>
+          </button>
+          <button type="button" class="delivery-resumen__item delivery-resumen__item--entregado" [class.activo]="filtroEstadoDelivery === 'entregados'" [attr.aria-pressed]="filtroEstadoDelivery === 'entregados'" (click)="cambiarFiltroEstadoDelivery('entregados')">
+            <span><app-icon name="check"></app-icon></span>
+            <div><small>Entregados hoy</small><strong>{{ contarPedidosEntregadosDelivery() }}</strong></div>
+          </button>
+          <button type="button" class="delivery-resumen__item delivery-resumen__item--incidencia" [class.activo]="filtroEstadoDelivery === 'no-entregados'" [attr.aria-pressed]="filtroEstadoDelivery === 'no-entregados'" (click)="cambiarFiltroEstadoDelivery('no-entregados')">
+            <span><app-icon name="circle-alert"></app-icon></span>
+            <div><small>No entregados</small><strong>{{ contarPedidosNoEntregadosDelivery() }}</strong></div>
+          </button>
+        </nav>
+      }
+
+      <div class="delivery-controles">
+        <button type="button" class="delivery-cobros-acceso" (click)="cambiarVistaDelivery(vistaDeliveryActiva === 'hoy' ? 'cobros' : 'hoy')">
+          <app-icon [name]="vistaDeliveryActiva === 'hoy' ? 'receipt-text' : 'arrow-left'"></app-icon>
+          <span>{{ vistaDeliveryActiva === 'hoy' ? 'Cobros atrasados' : 'Volver a entregas' }}</span>
+          @if (vistaDeliveryActiva === 'hoy' && cobrosAtrasadosDelivery.length) { <b>{{ cobrosAtrasadosDelivery.length }}</b> }
         </button>
       </div>
-      @if (vistaDeliveryActiva === 'hoy') {
+
+      @if (vistaDeliveryActiva === 'hoy' && filtroEstadoDelivery === 'pendientes') {
         <div class="delivery-ruta-toolbar">
-          <button
-            type="button"
-            class="boton boton--primario"
-            [disabled]="!pedidosRutaDelivery().length"
-            (click)="abrirMapaDelivery()"
-            >
-            Mapa de ruta
+          <div>
+            <span class="delivery-ruta-toolbar__icono"><app-icon name="map-pin"></app-icon></span>
+            <p><strong>Ruta del día</strong><small>{{ pedidosRutaDelivery().length }} pedido(s) listos para organizar</small></p>
+          </div>
+          <button type="button" class="boton boton--primario" [disabled]="!pedidosRutaDelivery().length" (click)="abrirMapaDelivery()">
+            <app-icon name="map-pin"></app-icon>Ver mapa de ruta
           </button>
-          <span>{{ pedidosRutaDelivery().length }} pedido(s) pendientes para ruta</span>
         </div>
       }
+
       @if (vistaDeliveryActiva === 'cobros' && cobrosAtrasadosFiltrados().length) {
         <section class="delivery-bloque delivery-bloque--cobros">
-          <p class="delivery-bloque__ayuda">Clientes que pagan de dias anteriores. Se muestra el detalle exacto de lo entregado.</p>
-          <div class="delivery-grid delivery-grid--movil">
-            @for (cuenta of cobrosAtrasadosFiltrados(); track cuenta) {
-              <article class="delivery-card delivery-card--movil delivery-card--cobro">
+          <header class="delivery-bloque__cabecera">
+            <div><span class="delivery-bloque__punto"></span><h4>Cuentas pendientes</h4></div>
+            <small>Detalle exacto de lo entregado y lo que falta cobrar.</small>
+          </header>
+          <div class="delivery-grid">
+            @for (cuenta of cobrosAtrasadosFiltrados(); track cuenta.cliente.cliente_id) {
+              <article class="delivery-card delivery-card--cobro">
                 <div class="delivery-card__cabecera">
-                  <h5>{{ obtenerNombreCliente(cuenta.cliente) }}</h5>
-                  <strong class="badge badge--warning">Debe S/ {{ cuenta.saldo_pendiente | number: '1.2-2' }}</strong>
+                  <div><span class="delivery-card__avatar"><app-icon name="user"></app-icon></span><h5>{{ obtenerNombreCliente(cuenta.cliente) }}</h5></div>
+                  <strong class="delivery-card__monto">S/ {{ cuenta.saldo_pendiente | number: '1.2-2' }}</strong>
                 </div>
-                <div class="delivery-card__fila"><span>Pedidos</span><strong>{{ cuenta.cantidad_pedidos_pendientes }}</strong></div>
-                <div class="delivery-card__fila"><span>Deuda antigua</span><strong>{{ obtenerFechaHoraCorta(cuenta.fecha_deuda_mas_antigua) }}</strong></div>
-                @for (pedido of cuenta.pedidos; track pedido) {
+                <div class="delivery-card__datos">
+                  <div><span>Pedidos pendientes</span><strong>{{ cuenta.cantidad_pedidos_pendientes }}</strong></div>
+                  <div><span>Deuda más antigua</span><strong>{{ obtenerFechaHoraCorta(cuenta.fecha_deuda_mas_antigua) }}</strong></div>
+                </div>
+                @for (pedido of cuenta.pedidos; track pedido.pedido_id) {
                   <div class="cobro-pedido">
                     <div class="cobro-pedido__cabecera">
                       <strong>Pedido #{{ pedido.pedido_id }}</strong>
@@ -449,9 +488,9 @@
                       <span>Total S/ {{ pedido.total | number: '1.2-2' }}</span>
                       <strong>Saldo S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</strong>
                     </div>
-                    <div class="delivery-card__acciones delivery-card__acciones--movil">
-                      <button type="button" (click)="abrirDetallePedido(pedido)">Detalle</button>
-                      <button type="button" (click)="abrirRegistroPagoCuenta(pedido)">Registrar pago</button>
+                    <div class="delivery-card__acciones delivery-card__acciones--cobro">
+                      <button type="button" class="delivery-accion delivery-accion--secundaria" (click)="abrirDetallePedido(pedido)"><app-icon name="eye"></app-icon>Detalle</button>
+                      <button type="button" class="delivery-accion delivery-accion--primaria" (click)="abrirRegistroPagoCuenta(pedido)"><app-icon name="receipt-text"></app-icon>Registrar pago</button>
                     </div>
                   </div>
                 }
@@ -461,56 +500,46 @@
         </section>
       }
       @if (vistaDeliveryActiva === 'cobros' && !cargando && cobrosAtrasadosFiltrados().length === 0) {
-        <p class="tabla__sin-resultados">
-          No hay cobros atrasados pendientes.
-        </p>
+        <div class="delivery-vacio"><span><app-icon name="check"></app-icon></span><strong>Todo está al día</strong><p>No hay cobros atrasados pendientes.</p></div>
       }
+
       @if (vistaDeliveryActiva === 'hoy') {
-        @if (pedidosPendientesDelivery().length) {
+        @if (filtroEstadoDelivery === 'pendientes' && pedidosPendientesDelivery().length) {
           <section class="delivery-bloque">
-            <h5>Pendientes</h5>
-            <div class="delivery-grid delivery-grid--movil">
-              @for (pedido of pedidosPendientesDelivery(); track pedido) {
-                <div class="delivery-card delivery-card--movil" (click)="seleccionarPedido(pedido)">
+            <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>Pendientes por entregar</h4></div><small>{{ pedidosPendientesDelivery().length }} pedido(s)</small></header>
+            <div class="delivery-grid">
+              @for (pedido of pedidosPendientesDelivery(); track pedido.pedido_id) {
+                <article class="delivery-card" (click)="seleccionarPedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
-                    <h5>Pedido {{ obtenerNumeroVisualPedido(pedido) }}</h5>
+                    <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
                     <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
                   </div>
-                  <div class="delivery-card__fila"><span>Cliente</span><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong></div>
-                  <div class="delivery-card__fila"><span>Direccion</span><strong>{{ pedido.cliente.direccion || pedido.cliente.direccion_fiscal || 'Sin direccion' }}</strong></div>
-                  <div class="delivery-card__fila"><span>Referencia</span><strong>{{ pedido.cliente.referencias || 'Sin referencia' }}</strong></div>
-                  <div class="delivery-card__fila"><span>Por cobrar</span><strong>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</strong></div>
+                  <div class="delivery-card__cliente"><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong><span>{{ pedido.cliente.celular || 'Sin celular registrado' }}</span></div>
+                  <div class="delivery-card__direccion"><app-icon name="map-pin"></app-icon><div><small>Dirección</small><strong>{{ pedido.cliente.direccion || pedido.cliente.direccion_fiscal || 'Sin dirección' }}</strong><span>{{ pedido.cliente.referencias || 'Sin referencia' }}</span></div></div>
+                  <div class="delivery-card__saldo"><span>Por cobrar</span><strong>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</strong></div>
                   <ng-container *ngTemplateOutlet="accesosDirectosDelivery; context: { pedido: pedido }"></ng-container>
-                  <div class="delivery-card__acciones delivery-card__acciones--movil">
+                  <div class="delivery-card__acciones delivery-card__acciones--estado">
                     @if (pedidoDisponibleParaGestion(pedido)) {
-                      <button type="button" (click)="$event.stopPropagation(); abrirRegistroPagoCuenta(pedido)">Pago</button>
-                    }
-                    @if (pedidoDisponibleParaGestion(pedido)) {
-                      <button type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 2)">Entregado</button>
-                    }
-                    @if (pedidoDisponibleParaGestion(pedido)) {
-                      <button type="button" (click)="$event.stopPropagation(); cambiarEstadoDelivery(pedido, 5)">No entregado</button>
+                      <button type="button" class="delivery-accion delivery-accion--primaria delivery-accion--gestionar" (click)="$event.stopPropagation(); seleccionarPedido(pedido)"><app-icon name="clipboard-list"></app-icon>Gestionar entrega</button>
                     }
                   </div>
-                </div>
+                </article>
               }
             </div>
           </section>
         }
-        @if (pedidosEntregadosDelivery().length) {
-          <section class="delivery-bloque">
-            <h5>Entregados hoy</h5>
-            <div class="delivery-grid delivery-grid--movil">
-              @for (pedido of pedidosEntregadosDelivery(); track pedido) {
-                <div class="delivery-card delivery-card--movil delivery-card--entregado" (click)="abrirDetallePedido(pedido)">
+        @if (filtroEstadoDelivery === 'entregados' && pedidosEntregadosDelivery().length) {
+          <section class="delivery-bloque delivery-bloque--completado">
+            <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>Entregados hoy</h4></div><small>{{ pedidosEntregadosDelivery().length }} completado(s)</small></header>
+            <div class="delivery-grid">
+              @for (pedido of pedidosEntregadosDelivery(); track pedido.pedido_id) {
+                <article class="delivery-card delivery-card--entregado" (click)="abrirDetallePedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
-                    <h5>Pedido {{ obtenerNumeroVisualPedido(pedido) }}</h5>
+                    <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
                     <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
                   </div>
-                  <div class="delivery-card__fila"><span>Cliente</span><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong></div>
-                  <div class="delivery-card__fila delivery-card__fila--pago">
-                    <span>Pago</span>
-                    <div class="delivery-pago-resumen">
+                  <div class="delivery-card__cliente"><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong><span>Entrega completada</span></div>
+                  <div class="delivery-pago-resumen">
                       <strong class="badge" [ngClass]="obtenerClaseBadgePago(pedido)">
                         {{ obtenerEtiquetaEstadoPago(pedido) === 'PARCIAL' ? 'PAGO PARCIAL' : obtenerEtiquetaEstadoPago(pedido) }}
                       </strong>
@@ -524,38 +553,35 @@
                           Pendiente <b>S/ {{ obtenerSaldoPendiente(pedido) | number: '1.2-2' }}</b>
                         </small>
                       }
-                    </div>
                   </div>
                   <ng-container *ngTemplateOutlet="accesosDirectosDelivery; context: { pedido: pedido }"></ng-container>
-                </div>
+                </article>
               }
             </div>
           </section>
         }
-        @if (pedidosNoEntregadosDelivery().length) {
-          <section class="delivery-bloque">
-            <h5>No entregados</h5>
-            <div class="delivery-grid delivery-grid--movil">
-              @for (pedido of pedidosNoEntregadosDelivery(); track pedido) {
-                <div class="delivery-card delivery-card--movil delivery-card--no-entregado" (click)="abrirDetallePedido(pedido)">
+        @if (filtroEstadoDelivery === 'no-entregados' && pedidosNoEntregadosDelivery().length) {
+          <section class="delivery-bloque delivery-bloque--incidencia">
+            <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>No entregados</h4></div><small>{{ pedidosNoEntregadosDelivery().length }} incidencia(s)</small></header>
+            <div class="delivery-grid">
+              @for (pedido of pedidosNoEntregadosDelivery(); track pedido.pedido_id) {
+                <article class="delivery-card delivery-card--no-entregado" (click)="abrirDetallePedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
-                    <h5>Pedido {{ obtenerNumeroVisualPedido(pedido) }}</h5>
+                    <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
                     <strong class="badge" [ngClass]="obtenerClaseBadgeEstado(pedido.estado_id)">{{ obtenerEtiquetaEstado(pedido.estado_id) }}</strong>
                   </div>
-                  <div class="delivery-card__fila"><span>Cliente</span><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong></div>
+                  <div class="delivery-card__cliente"><strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos || '' }}</strong><span>No se pudo completar la entrega</span></div>
                   @if (pedido.motivo_cancelacion) {
-                    <div class="delivery-card__fila"><span>Motivo</span><strong>{{ pedido.motivo_cancelacion }}</strong></div>
+                    <div class="delivery-card__motivo"><span>Motivo</span><strong>{{ pedido.motivo_cancelacion }}</strong></div>
                   }
                   <ng-container *ngTemplateOutlet="accesosDirectosDelivery; context: { pedido: pedido }"></ng-container>
-                </div>
+                </article>
               }
             </div>
           </section>
         }
-        @if (!cargando && pedidosFiltrados.length === 0) {
-          <p class="tabla__sin-resultados">
-            No hay pedidos visibles para hoy en la vista delivery.
-          </p>
+        @if (!cargando && pedidosCategoriaActivaDelivery().length === 0) {
+          <div class="delivery-vacio"><span><app-icon name="truck"></app-icon></span><strong>Sin resultados en esta categoría</strong><p>No hay pedidos que coincidan con el filtro y la búsqueda actual.</p></div>
         }
       }
     </article>
@@ -623,18 +649,20 @@
 }
 
 <ng-template #accesosDirectosDelivery let-pedido="pedido">
-  <div class="delivery-card__acciones delivery-card__acciones--movil">
+  <div class="delivery-accesos" aria-label="Accesos rápidos del pedido">
     <button type="button" class="delivery-accion-icono" title="Abrir ruta en Google Maps" aria-label="Abrir ruta en Google Maps" (click)="$event.stopPropagation(); abrirUbicacionPedido(pedido)">
       <app-icon name="map-pin"></app-icon>
+      <span>Ruta</span>
     </button>
     <button type="button" class="delivery-accion-icono" title="Ver foto del frontis" aria-label="Ver foto del frontis" (click)="$event.stopPropagation(); verFotoFrontis(pedido)">
       <app-icon name="image"></app-icon>
+      <span>Frontis</span>
     </button>
-    <button type="button" title="Enviar WhatsApp" aria-label="Enviar WhatsApp" (click)="$event.stopPropagation(); abrirWhatsapp(pedido)">
+    <button type="button" class="delivery-accion-icono" title="Enviar WhatsApp" aria-label="Enviar WhatsApp" (click)="$event.stopPropagation(); abrirWhatsapp(pedido)">
       <app-icon name="message-circle"></app-icon>
       <span>WhatsApp</span>
     </button>
-    <button type="button" title="Llamar cliente" aria-label="Llamar cliente" (click)="$event.stopPropagation(); llamarCliente(pedido)">
+    <button type="button" class="delivery-accion-icono" title="Llamar cliente" aria-label="Llamar cliente" (click)="$event.stopPropagation(); llamarCliente(pedido)">
       <app-icon name="phone"></app-icon>
       <span>Llamar</span>
     </button>
@@ -860,20 +888,23 @@
 
 
 @if (pedidoSeleccionado) {
-  <div class="modal-fondo" (click)="cerrarModalGestion()">
-    <article class="modal-contenido modal-contenido--gestion" (click)="$event.stopPropagation()">
-      <header class="tarjeta__encabezado tarjeta__encabezado--acciones">
-        <h4>Gestion de entrega A Pedido #{{ obtenerNumeroVisualPedido(pedidoSeleccionado) }}</h4>
-        <button type="button" class="boton boton--secundario" (click)="cerrarModalGestion()">Cerrar</button>
+  <div class="modal-fondo modal-fondo--gestion" (click)="cerrarModalGestion()">
+    <article class="modal-contenido modal-contenido--gestion" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="titulo-gestion-pedido">
+      <header class="gestion-cabecera">
+        <div class="gestion-cabecera__titulo">
+          <span><app-icon name="clipboard-list"></app-icon></span>
+          <div><small>GESTIÓN DE ENTREGA</small><h3 id="titulo-gestion-pedido">Pedido #{{ obtenerNumeroVisualPedido(pedidoSeleccionado) }}</h3><p>Actualiza el estado, registra el pago y confirma el domicilio.</p></div>
+        </div>
+        <button type="button" class="gestion-cabecera__cerrar" (click)="cerrarModalGestion()" aria-label="Cerrar gestión"><app-icon name="x"></app-icon></button>
       </header>
       <div class="gestion-layout">
         <div class="gestion-layout__principal">
-          <section class="bloque">
-            <h5>Estado del pedido</h5>
+          <section class="bloque bloque--estado">
+            <header class="bloque__titulo"><span><app-icon name="truck"></app-icon></span><div><small>SEGUIMIENTO</small><h4>Estado del pedido</h4></div></header>
             <div class="formulario-grid formulario-grid--comprobante">
               <div class="campo">
                 <label>Estado</label>
-                <select [(ngModel)]="estadoDestino">
+                <select [(ngModel)]="estadoDestino" (ngModelChange)="alCambiarEstadoDestino()">
                   <option [ngValue]="2">ENTREGADO</option>
                   <option [ngValue]="5">NO ENTREGADO</option>
                   <option [ngValue]="3">CANCELADO</option>
@@ -887,36 +918,39 @@
               }
             </div>
           </section>
-          <section class="bloque">
-            <h5>Control de pagos</h5>
+          <section class="bloque bloque--pago">
+            <header class="bloque__titulo bloque__titulo--acciones gestion-pago__cabecera">
+              <div><span><app-icon name="wallet"></app-icon></span><div><small>COBRANZA</small><h4>Control de pagos</h4></div></div>
+              <button type="button" class="boton boton--primario gestion-pago__guardar" [disabled]="guardandoGestion" (click)="guardarEstadoYPago()">
+                <app-icon name="save"></app-icon>
+                {{ guardandoGestion ? 'Guardando...' : (estadoDestino === 3 || estadoDestino === 5 ? 'Guardar estado' : 'Guardar estado y pago') }}
+              </button>
+            </header>
             <div class="formulario-grid formulario-grid--comprobante">
-              <div class="campo">
-                <label>Monto recibido del cliente</label>
-                <input type="number" min="0" step="0.01" [(ngModel)]="montoRecibido" />
-                @if (montoRecibido !== null && montoRecibido > 0) {
-                  @if (calcularSaldoPendiente() > 0) {
-                    <small>Queda pendiente: S/ {{ calcularSaldoPendiente() | number: '1.2-2' }}</small>
+                <div class="campo">
+                  <label>Monto recibido del cliente</label>
+                  <input type="number" min="0" step="0.01" [(ngModel)]="montoRecibido" [disabled]="estadoDestino === 3 || estadoDestino === 5" />
+                  @if (montoRecibido !== null && montoRecibido > 0) {
+                    @if (calcularSaldoPendiente() > 0) {
+                      <small>Queda pendiente: S/ {{ calcularSaldoPendiente() | number: '1.2-2' }}</small>
+                    }
+                    @if (calcularVuelto() > 0) {
+                      <small>Dar vuelto: S/ {{ calcularVuelto() | number: '1.2-2' }}</small>
+                    }
+                    @if (calcularSaldoPendiente() === 0 && calcularVuelto() === 0) {
+                      <small>Pago exacto.</small>
+                    }
                   }
-                  @if (calcularVuelto() > 0) {
-                    <small>Dar vuelto: S/ {{ calcularVuelto() | number: '1.2-2' }}</small>
-                  }
-                  @if (calcularSaldoPendiente() === 0 && calcularVuelto() === 0) {
-                    <small>Pago exacto.</small>
-                  }
-                }
-              </div>
-              <div class="campo">
-                <label>Fecha y hora de pago</label>
-                <input type="text" [ngModel]="fechaHoraPagoActual" readonly disabled />
-              </div>
+                </div>
+                <div class="campo">
+                  <label>Fecha y hora de pago</label>
+                  <input type="text" [ngModel]="fechaHoraPagoActual" readonly disabled />
+                </div>
             </div>
-            <button type="button" class="boton boton--primario" [disabled]="guardandoGestion" (click)="guardarEstadoYPago()">
-              {{ guardandoGestion ? 'Guardando...' : 'Guardar estado y pago' }}
-            </button>
           </section>
         </div>
         <aside class="gestion-layout__detalle bloque">
-          <h5>Detalle del pedido</h5>
+          <header class="bloque__titulo"><span><app-icon name="package"></app-icon></span><div><small>RESUMEN</small><h4>Detalle del pedido</h4></div></header>
           @if (pedidoSeleccionado?.detalles?.length) {
             <div class="detalle-pedido">
               @for (detalle of pedidoSeleccionado?.detalles; track detalle) {
@@ -936,18 +970,33 @@
           }
         </aside>
       </div>
-      <section class="bloque">
-        <h5>Ficha de domicilio</h5>
+      <section class="bloque bloque--domicilio">
+        <header class="bloque__titulo bloque__titulo--acciones">
+          <div><span><app-icon name="map-pin"></app-icon></span><div><small>EVIDENCIA DE ENTREGA</small><h4>Ficha de domicilio</h4></div></div>
+          @if (evidenciaTieneCoordenadas || evidenciaTieneFoto) {
+            <button type="button" class="boton boton--actualizar" [class.activo]="evidenciaEdicionHabilitada" (click)="alternarActualizacionEvidencia()">
+              <app-icon [name]="evidenciaEdicionHabilitada ? 'x' : 'refresh-cw'"></app-icon>
+              {{ evidenciaEdicionHabilitada ? 'Cancelar actualización' : 'Actualizar evidencia' }}
+            </button>
+          }
+        </header>
+        @if (!evidenciaTieneCoordenadas || !evidenciaTieneFoto || evidenciaEdicionHabilitada) {
+          <div class="evidencia-estado">
+          <span [class.completo]="evidenciaTieneCoordenadas"><app-icon [name]="evidenciaTieneCoordenadas ? 'circle-check' : 'map-pin'"></app-icon>{{ evidenciaTieneCoordenadas ? 'GPS guardado' : 'GPS pendiente' }}</span>
+          <span [class.completo]="evidenciaTieneFoto"><app-icon [name]="evidenciaTieneFoto ? 'circle-check' : 'camera'"></app-icon>{{ evidenciaTieneFoto ? 'Foto guardada' : 'Foto pendiente' }}</span>
+        </div>
         <div class="acciones-ubicacion">
-          <button type="button" class="boton boton--secundario boton-icono-delivery" title="Capturar GPS" aria-label="Capturar GPS" (click)="capturarUbicacionActual()">
+          <button type="button" class="boton boton--secundario boton-icono-delivery" [disabled]="!puedeEditarCoordenadas()" [title]="evidenciaTieneCoordenadas && !evidenciaEdicionHabilitada ? 'Activa Actualizar evidencia para reemplazar el GPS' : 'Capturar GPS'" (click)="capturarUbicacionActual()">
             <app-icon name="crosshair"></app-icon>
+            <span>{{ evidenciaTieneCoordenadas ? 'Recapturar GPS' : 'Agregar GPS' }}</span>
           </button>
-          <button type="button" class="boton boton--secundario" [disabled]="comprimiendoFotoFrontis || guardandoUbicacion" (click)="frontisInput.click()">
+          <button type="button" class="boton boton--secundario" [disabled]="!puedeEditarFotoFrontis() || comprimiendoFotoFrontis || guardandoUbicacion" (click)="frontisInput.click()">
             @if (comprimiendoFotoFrontis || guardandoUbicacion) {
               <span>Guardando frontis...</span>
             }
             @if (!comprimiendoFotoFrontis && !guardandoUbicacion) {
               <app-icon name="camera"></app-icon>
+              <span>{{ evidenciaTieneFoto ? 'Reemplazar foto' : 'Agregar foto' }}</span>
             }
           </button>
           <input #frontisInput type="file" accept="image/*" capture="environment" hidden (change)="manejarFotoFrontis($event)" />
@@ -955,15 +1004,15 @@
         <div class="formulario-grid formulario-grid--comprobante">
           <div class="campo">
             <label>Latitud</label>
-            <input type="number" step="0.00000001" [(ngModel)]="latitud" />
+            <input type="number" step="0.00000001" [(ngModel)]="latitud" [readOnly]="!puedeEditarCoordenadas()" />
           </div>
           <div class="campo">
             <label>Longitud</label>
-            <input type="number" step="0.00000001" [(ngModel)]="longitud" />
+            <input type="number" step="0.00000001" [(ngModel)]="longitud" [readOnly]="!puedeEditarCoordenadas()" />
           </div>
           <div class="campo campo--doble">
             <label>URL foto frontis</label>
-            <input type="text" [(ngModel)]="fotoFrontisUrl" />
+            <input type="text" [(ngModel)]="fotoFrontisUrl" [readOnly]="!puedeEditarFotoFrontis()" />
             @if (comprimiendoFotoFrontis) {
               <small>Optimizando foto para ahorrar espacio...</small>
             }
@@ -977,8 +1026,10 @@
           </div>
         </div>
         <button type="button" class="boton boton--primario" [disabled]="guardandoUbicacion || comprimiendoFotoFrontis" (click)="guardarUbicacionEvidencia()">
+          <app-icon name="save"></app-icon>
           {{ comprimiendoFotoFrontis ? 'Optimizando foto...' : (guardandoUbicacion ? 'Guardando...' : 'Guardar ficha de domicilio') }}
-        </button>
+          </button>
+        }
       </section>
     </article>
   </div>

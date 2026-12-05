@@ -37,6 +37,7 @@
   --ui-info-border: #bfdbfe;
   --ui-on-accent: #ffffff;
   --ui-focus: #2563eb;
+  --ui-focus-ring: rgb(37 99 235 / .24);
   --ui-shadow-rgb: 15 23 42;
   --ui-shadow: 0 12px 30px rgb(var(--ui-shadow-rgb) / .09);
   --ui-touch-target: 44px;
@@ -74,7 +75,7 @@
  * Evitan que cada módulo invente focos, alturas táctiles o scroll de modales.
  */
 #panel-privado :is(button, a[href], [role="button"], input, select, textarea):focus-visible {
-  outline: 3px solid rgb(37 99 235 / .28);
+  outline: 3px solid var(--ui-focus-ring);
   outline-offset: 2px;
 }
 
@@ -83,7 +84,7 @@ body .cdk-overlay-container {
   z-index: var(--ui-z-dropdown);
 }
 
-#panel-privado :is(.clientes-buscador, .buscador-proveedor, .barra__busqueda, .buscador-entrega) input {
+#panel-privado :is(.clientes-buscador, .buscador-proveedor, .barra__busqueda, .buscador-entrega, .delivery-buscador) input {
   appearance: none;
   width: 100%;
   height: 100%;
@@ -294,10 +295,10 @@ body.tema-privado-oscuro {
   --ui-text: #e9eef7;
   --ui-text-muted: #a9b8cf;
   --ui-text-soft: #8194af;
-  --ui-accent: #69a7f2;
-  --ui-accent-strong: #2467ad;
-  --ui-accent-hover: #2f7bc4;
-  --ui-accent-soft: #1b3b64;
+  --ui-accent: #65d2aa;
+  --ui-accent-strong: #14785e;
+  --ui-accent-hover: #1a8c6d;
+  --ui-accent-soft: #12372f;
   --ui-success: #64d8b0;
   --ui-success-strong: #18745a;
   --ui-success-soft: #12362f;
@@ -316,6 +317,7 @@ body.tema-privado-oscuro {
   --ui-info-border: #3b6594;
   --ui-on-accent: #ffffff;
   --ui-focus: #75b2ff;
+  --ui-focus-ring: rgb(117 178 255 / .28);
   --ui-shadow-rgb: 0 6 18;
   --ui-shadow: 0 16px 40px rgb(var(--ui-shadow-rgb) / .38);
 
@@ -645,7 +647,7 @@ body.tema-privado-oscuro :is(.select-bonito__opcion:hover, .mat-mdc-option:hover
 #panel-privado[data-tema="oscuro"] .select-bonito__trigger:focus-visible,
 #panel-privado[data-tema="oscuro"] .select-bonito__trigger--abierto {
   border-color: var(--ui-focus);
-  box-shadow: 0 0 0 3px rgb(117 178 255 / .18);
+  box-shadow: 0 0 0 3px var(--ui-focus-ring);
 }
 
 #panel-privado[data-tema="oscuro"] :is(input, textarea, select):disabled,
