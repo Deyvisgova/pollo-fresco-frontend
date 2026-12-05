@@ -119,6 +119,12 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     }
   }
 
+  convertirNombreNuevoAMayusculas(valor: string): void {
+    if (!this.modoEdicion) {
+      this.formulario.nombre = valor.toLocaleUpperCase('es-PE');
+    }
+  }
+
   async eliminarProducto(producto: ProductoRegistro): Promise<void> {
     const confirmacion = await this.confirmacionServicio.confirmar({
       titulo: 'Eliminar producto',
@@ -169,7 +175,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
   }
 
   private crearProducto(): void {
-    const nombre = this.formulario.nombre.trim();
+    const nombre = this.formulario.nombre.trim().toLocaleUpperCase('es-PE');
     if (!nombre) {
       this.mensajeError = 'El nombre del producto es obligatorio.';
       return;

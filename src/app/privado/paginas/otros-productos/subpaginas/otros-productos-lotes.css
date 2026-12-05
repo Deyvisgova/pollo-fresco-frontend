@@ -12,6 +12,10 @@
 .modal__contenido--lote .modal__grid--valores{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .modal__contenido--lote :is(.modal__grid input,.modal__grid select,.selector-proveedor__boton,.selector-producto__boton){min-height:38px}
 .modal__contenido--lote .selector-producto__menu{top:auto;bottom:calc(100% + 6px);max-height:min(230px,calc(100vh - 120px));overflow:hidden}
+.modal__contenido--lote .selector-producto__buscador{position:relative;display:flex;align-items:center;background:#fff;border:1px solid var(--ui-border);border-radius:9px;color:var(--ui-text-muted)}
+.modal__contenido--lote .selector-producto__buscador app-icon{position:absolute;left:11px;z-index:1;width:16px;height:16px;pointer-events:none}
+.modal__contenido--lote .selector-producto__buscador input{min-height:38px;padding-left:36px;border:0;background:transparent;color:var(--ui-text)}
+.modal__contenido--lote .selector-producto__buscador:focus-within{border-color:var(--ui-success-border);box-shadow:0 0 0 3px rgba(21,149,112,.12)}
 .modal__contenido--lote .selector-producto__lista{max-height:164px;overscroll-behavior:contain}
 .modal__contenido--lote .modal__acciones{padding-top:2px}
 @media(max-width:760px){.modal__contenido--lote{width:100%;gap:10px;padding:14px}.modal__contenido--lote .modal__grid--datos,.modal__selectores,.modal__contenido--lote .modal__grid--valores{grid-template-columns:1fr}}

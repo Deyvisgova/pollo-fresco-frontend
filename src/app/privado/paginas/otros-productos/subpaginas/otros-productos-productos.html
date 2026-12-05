@@ -101,6 +101,7 @@
           <input
             type="text"
             [(ngModel)]="formulario.nombre"
+            (ngModelChange)="convertirNombreNuevoAMayusculas($event)"
             maxlength="80"
             placeholder="Ej: Pollo entero, pavita o mollejitas"
             />

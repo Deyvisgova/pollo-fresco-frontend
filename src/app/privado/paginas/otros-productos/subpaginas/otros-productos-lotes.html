@@ -186,11 +186,15 @@
                 </button>
                 @if (dropdownProductoAbierto) {
                   <div class="selector-producto__menu">
-                    <input
-                      type="text"
-                      placeholder="Buscar producto..."
-                      [(ngModel)]="filtroProducto"
-                      />
+                    <div class="selector-producto__buscador">
+                      <app-icon name="search" aria-hidden="true"></app-icon>
+                      <input
+                        type="search"
+                        placeholder="Buscar producto..."
+                        aria-label="Buscar producto"
+                        [(ngModel)]="filtroProducto"
+                        />
+                    </div>
                       <div class="selector-producto__lista">
                         @for (producto of productosFiltrados; track producto) {
                           <button
@@ -296,6 +300,8 @@
                   <input
                     type="text"
                     [(ngModel)]="nuevoProducto"
+                     (ngModelChange)="convertirNuevoProductoAMayusculas($event)"
+                     maxlength="80"
                     placeholder="Ej: Huevo jumbo"
                     />
                   </label>

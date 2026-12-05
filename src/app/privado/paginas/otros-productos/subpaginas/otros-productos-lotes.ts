@@ -193,8 +193,12 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     this.mostrarModalProducto = false;
   }
 
+  convertirNuevoProductoAMayusculas(valor: string): void {
+    this.nuevoProducto = valor.toLocaleUpperCase('es-PE');
+  }
+
   guardarProducto(): void {
-    const nombre = this.nuevoProducto.trim();
+    const nombre = this.nuevoProducto.trim().toLocaleUpperCase('es-PE');
     if (!nombre) {
       return;
     }
