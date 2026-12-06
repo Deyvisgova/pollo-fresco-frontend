@@ -163,6 +163,7 @@ interface LoteApi {
 
 interface EstadoVentaDiariaPedidoApi {
   filas: Array<{
+    venta_op_diaria_id: number;
     producto_id: number;
     cantidad: number;
     precio: number;
@@ -2745,6 +2746,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
                 ),
             )
             .map((fila) => ({
+              venta_op_diaria_id: fila.venta_op_diaria_id,
               producto_id: Number(fila.producto_id),
               cantidad: Number(fila.cantidad ?? 0),
               precio: Number(fila.precio ?? 0),
@@ -2756,11 +2758,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
             }));
 
           const filasCombinadas = [...filasSinPedidoActual, ...filas];
+          const idsPedidoActual = filasAbiertas
+            .filter((fila) => Number(fila.pedido_id ?? 0) === pedidoId && (fila.origen ?? '') === 'PEDIDO_DELIVERY')
+            .map((fila) => fila.venta_op_diaria_id);
 
           this.http
             .put(
               '/api/otros-productos/ventas-diarias',
-              { fecha, filas: filasCombinadas },
+              { fecha, filas: filasCombinadas, eliminar_ids: idsPedidoActual },
               { headers },
             )
             .subscribe({

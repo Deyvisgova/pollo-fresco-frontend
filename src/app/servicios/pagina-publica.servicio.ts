@@ -31,12 +31,11 @@ export interface PaginaPublicaContenido {
 }
 
 export interface CmsMultimedia { cms_multimedia_id: number; tipo: 'imagen'|'video'; categoria: string; nombre_original: string; texto_alternativo?: string; url: string; tamano?: number; ancho?: number|null; alto?: number|null; mime?: string; }
-export interface CmsOferta { cms_oferta_id?: number; producto_id?: number|null; titulo: string; descripcion?: string; precio_normal?: number|null; precio_promocional?: number|null; cms_multimedia_id?: number|null; inicia_en?: string|null; finaliza_en?: string|null; activa: boolean; orden?: number; }
+export interface CmsOferta { cms_oferta_id?: number; cms_catalogo_publico_id?: number|null; titulo: string; descripcion?: string; precio_normal?: number|null; precio_promocional?: number|null; cms_multimedia_id?: number|null; inicia_en?: string|null; finaliza_en?: string|null; activa: boolean; orden?: number; }
 export interface CmsOfertaPublica extends CmsOferta { imagen_url?: string|null; }
-export interface CmsProducto { producto_id: number; nombre: string; activo: boolean|number; grupo_venta: string; }
 export interface CmsCatalogoProducto { cms_catalogo_publico_id: number; nombre: string; categoria: string; precio_referencia: number|null; descripcion: string|null; cms_multimedia_id: number|null; visible: boolean|number; orden: number; imagen_url?: string|null; }
 export interface CmsVersion { cms_version_id: number; numero: number; publicado_en: string; }
-export interface CmsEstado { borrador: PaginaPublicaContenido; publicado: PaginaPublicaContenido; tiene_cambios: boolean; publicado_en?: string|null; versiones: CmsVersion[]; multimedia: CmsMultimedia[]; ofertas: CmsOferta[]; productos: CmsProducto[]; catalogo_publico: CmsCatalogoProducto[]; }
+export interface CmsEstado { borrador: PaginaPublicaContenido; publicado: PaginaPublicaContenido; tiene_cambios: boolean; publicado_en?: string|null; versiones: CmsVersion[]; multimedia: CmsMultimedia[]; ofertas: CmsOferta[]; catalogo_publico: CmsCatalogoProducto[]; }
 
 export const PAGINA_PUBLICA_BASE: PaginaPublicaContenido = {
   titulo_portada: 'Pollo fresco, directo del mercado a tu cocina',

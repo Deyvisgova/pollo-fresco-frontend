@@ -259,7 +259,7 @@
           <div class="image-spec"><span class="image-spec__icon"><app-icono-lucide nombre="tags"/></span><div><strong>Ofertas · 1200 × 750 px</strong><small>Proporción 8:5 · ideal para campañas y combos</small></div><em>Adaptación automática</em></div>
           <section class="panel grid">
             <label class="ancho">Título<input [(ngModel)]="nuevaOferta.titulo"></label>
-            <label>Producto relacionado<select [(ngModel)]="nuevaOferta.producto_id"><option [ngValue]="null">Oferta general</option>@for (p of productos; track p.producto_id) { <option [ngValue]="p.producto_id">{{p.nombre}}</option> }</select></label>
+            <label>Producto público relacionado<select [(ngModel)]="nuevaOferta.cms_catalogo_publico_id"><option [ngValue]="null">Oferta general</option>@for (p of catalogoPublico; track p.cms_catalogo_publico_id) { <option [ngValue]="p.cms_catalogo_publico_id">{{p.nombre}}</option> }</select></label>
             <label>Imagen<select [(ngModel)]="nuevaOferta.cms_multimedia_id"><option [ngValue]="null">Sin imagen</option>@for (a of imagenes; track a.cms_multimedia_id) { <option [ngValue]="a.cms_multimedia_id">{{a.nombre_original}}</option> }</select></label>
             <label class="archivo archivo--imagen ancho"><app-icono-lucide nombre="upload"/><span><strong>Subir imagen para esta oferta</strong><small>Se guardará exactamente en 1200 × 750 px.</small></span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="subirOferta($event)"></label>
             <label>Precio normal<input type="number" min="0" step="0.01" [(ngModel)]="nuevaOferta.precio_normal"></label>
@@ -271,7 +271,7 @@
             <button class="btn btn--primario" (click)="guardarOferta(nuevaOferta)">{{nuevaOferta.cms_oferta_id?'Actualizar':'Crear'}} oferta</button>
           </section>
           @for (o of ofertas; track o.cms_oferta_id) {
-            <article class="fila"><div><strong>{{o.titulo}}</strong><small>{{nombreProducto(o.producto_id)}} · {{o.activa?'Activa':'Inactiva'}}</small></div>@if (o.precio_promocional) { <span>S/ {{o.precio_promocional}}</span> }<div><button class="link" (click)="editarOferta(o)">Editar</button><button class="link peligro" (click)="eliminarOferta(o)">Eliminar</button></div></article>
+            <article class="fila"><div><strong>{{o.titulo}}</strong><small>{{nombreProductoPublico(o.cms_catalogo_publico_id)}} · {{o.activa?'Activa':'Inactiva'}}</small></div>@if (o.precio_promocional) { <span>S/ {{o.precio_promocional}}</span> }<div><button class="link" (click)="editarOferta(o)">Editar</button><button class="link peligro" (click)="eliminarOferta(o)">Eliminar</button></div></article>
           }
         }
 

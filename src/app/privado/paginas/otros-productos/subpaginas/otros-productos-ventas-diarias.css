@@ -22,3 +22,62 @@
 .accion-fila--limpiar app-icon{width:17px;height:17px}
 .accion-fila--limpiar:hover:not(:disabled){box-shadow:0 5px 12px rgba(22,167,160,.18)}
 @media(max-width:760px){.seccion__tabla td.col-acciones{display:grid}.seccion__acciones-fila{justify-content:flex-end}}
+
+/* Estado, totales y acciones del flujo diario. */
+.boton:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.boton:hover:disabled{transform:none}
+.seccion__tabla--ventas th:last-child,.seccion__tabla--ventas td.col-acciones{width:96px}
+.seccion__tabla--historial .tabla-historial{min-width:920px}
+.seccion__tabla--historial th:last-child,.seccion__tabla--historial td.col-acciones-historial{width:210px}
+.seccion__tabla--historial td.col-acciones-historial{display:table-cell;vertical-align:middle}
+.origen-automatico{display:inline-flex;padding:5px 8px;border-radius:999px;background:var(--ui-info-soft);color:var(--ui-info);font-size:.65rem;font-weight:800}
+.seccion__totales{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));width:min(100%,360px)}
+@media(max-width:1100px){.seccion__totales{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.seccion__totales{grid-template-columns:1fr}}
+
+/* Detalle del cierre: tabla administrativa y resumen visual. */
+.modal{backdrop-filter:blur(3px);animation:modal-fondo .18s ease-out}
+.modal__contenido--detalle{width:min(980px,100%);gap:18px;padding:22px;border-top-color:var(--ui-success-border);background:var(--ui-surface);overflow:hidden}
+.modal__encabezado{align-items:center}
+.modal__titulo{min-width:0;display:flex;align-items:center;gap:12px}
+.modal__titulo-icono{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--ui-success-border);border-radius:12px;background:var(--ui-success-soft);color:var(--ui-accent);font-size:1.18rem}
+.modal__titulo h3{font-size:1.25rem;letter-spacing:-.02em}
+.modal__titulo p{margin:4px 0 0;color:var(--ui-text-muted);font-size:.75rem}
+.modal__cerrar{flex:0 0 auto}
+.modal__cerrar app-icono-lucide{font-size:1rem}
+.modal__tabla{padding:12px;overflow:auto;background:var(--ui-accent-soft);scrollbar-color:var(--ui-text-muted) transparent;scrollbar-width:thin}
+.modal__tabla .modal__tabla-grid{min-width:740px;border-spacing:0 10px;table-layout:auto}
+.modal__tabla-grid th{height:42px;padding:10px 14px!important}
+.modal__tabla-grid th>span{display:inline-flex;align-items:center;gap:7px}
+.modal__tabla-grid th app-icono-lucide{color:var(--ui-accent);font-size:.9rem}
+.modal__tabla-grid th:first-child{width:30%}
+.modal__tabla-grid th:nth-child(2){width:12%}
+.modal__tabla-grid th:nth-child(3){width:12%}
+.modal__tabla-grid th:nth-child(4),.modal__tabla-grid th:nth-child(5){width:14%}
+.modal__tabla-grid th:last-child{width:18%}
+.modal__tabla-grid td{height:58px;padding:11px 14px!important}
+.modal__tabla-grid tbody tr{animation:detalle-fila .28s ease-out backwards}
+.modal__tabla-grid tbody tr:nth-child(2){animation-delay:.04s}
+.modal__tabla-grid tbody tr:nth-child(3){animation-delay:.08s}
+.modal__tabla-grid tbody tr:hover{transform:translateY(-1px);filter:drop-shadow(0 7px 14px rgba(18,86,61,.09))}
+.modal__producto{display:flex;align-items:center;gap:9px;font-weight:750}
+.modal__producto-icono{width:30px;height:30px;display:grid;place-items:center;flex:0 0 auto;border-radius:8px;background:var(--ui-success-soft);color:var(--ui-accent)}
+.modal__producto-icono app-icono-lucide{font-size:.9rem}
+.modal__tabla-grid .col-numero{text-align:right;font-variant-numeric:tabular-nums}
+.modal__importe{color:var(--ui-accent);font-weight:850}
+.modal__tipo{width:max-content;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-text-muted);font-size:.68rem;font-weight:800;text-transform:capitalize}
+.modal__tipo--huevos{background:var(--ui-warning-soft);color:var(--ui-warning)}
+.modal__tipo--congelado{background:var(--ui-info-soft);color:var(--ui-info)}
+.modal__totales{display:grid;grid-template-columns:repeat(2,minmax(190px,240px));justify-content:end;gap:10px}
+.modal__total{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--ui-border);border-radius:11px;background:var(--ui-accent-soft);transition:transform .18s ease,box-shadow .18s ease}
+.modal__total:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(18,86,61,.08)}
+.modal__total-icono{width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;border-radius:9px;font-size:1rem}
+.modal__total--huevos .modal__total-icono{background:var(--ui-warning-soft);color:var(--ui-warning)}
+.modal__total--congelados .modal__total-icono{background:var(--ui-info-soft);color:var(--ui-info)}
+.modal__total small,.modal__total strong{display:block}
+.modal__total small{color:var(--ui-text-muted);font-size:.67rem;font-weight:700}
+.modal__total strong{margin-top:2px;color:var(--ui-accent);font-size:.96rem;font-variant-numeric:tabular-nums}
+@keyframes modal-fondo{from{opacity:0}to{opacity:1}}
+@keyframes detalle-fila{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.modal__contenido--detalle{padding:16px}.modal__encabezado{align-items:flex-start}.modal__titulo-icono{width:38px;height:38px}.modal__titulo h3{font-size:1.05rem}.modal__cerrar span{display:none}.modal__cerrar{width:38px;padding:0}.modal__totales{grid-template-columns:1fr 1fr;width:100%}}
+@media(max-width:520px){.modal__totales{grid-template-columns:1fr}.modal__titulo p{font-size:.68rem}}

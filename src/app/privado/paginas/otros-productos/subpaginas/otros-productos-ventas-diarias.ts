@@ -7,28 +7,32 @@ import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
 
+type GrupoVenta = 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
+
 interface Producto {
   id: number;
   nombre: string;
-  grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  grupo_venta: GrupoVenta;
   stockDisponible: number;
 }
 
 interface ProductoApi {
   id: number;
   nombre: string;
-  grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  grupo_venta: GrupoVenta;
   stock_disponible?: number | string;
 }
 
 type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
 
 interface VentaDiariaItem {
+  clientKey: string;
   ventaId: number | null;
   fechaHora: string;
+  usuarioNombre: string;
   productoId: number | null;
   productoNombre: string;
-  grupoVenta: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
+  grupoVenta: GrupoVenta | null;
   pedidoId: number | null;
   origen: string | null;
   filtroProducto: string;
@@ -47,7 +51,7 @@ interface VentaCerradaItem {
   cantidad: number;
   precio: number;
   total: number;
-  categoria: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  categoria: GrupoVenta;
 }
 
 interface CierreHistorico {
@@ -55,7 +59,6 @@ interface CierreHistorico {
   cerrado_en: string | null;
   total_huevos: number;
   total_congelados: number;
-  total_general: number;
   items: VentaCerradaItem[];
 }
 
@@ -66,10 +69,11 @@ interface EstadoVentaApi {
     venta_op_diaria_id: number;
     producto_id: number;
     producto_nombre: string;
-    grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+    grupo_venta: GrupoVenta;
     cantidad: number;
     precio: number;
     fecha_hora: string;
+    usuario_nombre?: string | null;
     cerrado_en: string | null;
     pedido_id?: number | null;
     origen?: string | null;
@@ -82,7 +86,6 @@ interface EstadoVentaApi {
     cerrado_en: string | null;
     total_huevos: number;
     total_congelados: number;
-    total_general: number;
     items: Array<{
       venta_op_diaria_id: number;
       fecha_hora: string;
@@ -90,9 +93,14 @@ interface EstadoVentaApi {
       cantidad: number;
       precio: number;
       total: number;
-      grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+      grupo_venta: GrupoVenta;
     }>;
   }>;
+}
+
+interface GuardadoVentaApi {
+  message: string;
+  filas: Array<{ client_key: string | null; venta_op_diaria_id: number }>;
 }
 
 interface DropdownPosicion {
@@ -135,6 +143,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   cierreDetalle: CierreHistorico | null = null;
 
   private readonly guardado$ = new Subject<void>();
+  private readonly idsEliminados = new Set<number>();
+  private readonly clavesEliminadas = new Set<string>();
+  private guardadoPendiente = false;
+  private cierrePendiente = false;
   private productoIdsConLote = new Set<number>();
   private stockDisponiblePorProducto = new Map<number, number>();
   private filaAdvertenciaStock: number | null = null;
@@ -228,10 +240,16 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     }, 0);
   }
 
+  get puedeCerrarDia(): boolean {
+    return !this.cerrado && this.ventas.some((fila) => fila.productoId && this.parseNumero(fila.cantidad) > 0);
+  }
+
   crearFilaVacia(fechaHora: string): VentaDiariaItem {
     return {
+      clientKey: this.generarClaveLocal(),
       ventaId: null,
       fechaHora,
+      usuarioNombre: this.usuarioActual,
       productoId: null,
       productoNombre: '',
       grupoVenta: null,
@@ -265,6 +283,11 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   }
 
   quitarFila(index: number): void {
+    const fila = this.ventas[index];
+    if (!fila || this.esFilaAutomatica(fila)) {
+      return;
+    }
+    this.registrarEliminacion(fila);
     this.ventas = this.ventas.filter((_, i) => i !== index);
 
     if (this.activeDropdownIndex !== null && (this.activeDropdownIndex === index || this.activeDropdownIndex >= this.ventas.length)) {
@@ -283,6 +306,11 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   }
 
   limpiarFila(index: number): void {
+    const fila = this.ventas[index];
+    if (!fila || this.esFilaAutomatica(fila)) {
+      return;
+    }
+    this.registrarEliminacion(fila);
     const fechaHoraActualFila = this.ventas[index]?.fechaHora || this.obtenerFechaHoraLocalInput();
     this.ventas[index] = this.crearFilaVacia(fechaHoraActualFila);
     this.ventas = [...this.ventas];
@@ -488,6 +516,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     return venta.grupoVenta === 'HUEVOS';
   }
 
+  esFilaAutomatica(venta: VentaDiariaItem): boolean {
+    return venta.origen === 'PEDIDO_DELIVERY';
+  }
+
   factorPresentacion(presentacion: PresentacionHuevo): number {
     return this.presentacionesHuevo.find((item) => item.id === presentacion)?.factor ?? 1;
   }
@@ -506,6 +538,19 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
     if (this.cerrado) {
       this.notificarError('El dia ya esta cerrado. Debes reabrir el dia para editar.');
+      return;
+    }
+
+    if (!this.puedeCerrarDia) {
+      this.notificarError('Agrega al menos una venta válida antes de cerrar el día.');
+      return;
+    }
+
+    if (this.guardando || this.guardadoPendiente) {
+      this.cierrePendiente = true;
+      if (!this.guardando) {
+        this.guardarBorrador();
+      }
       return;
     }
 
@@ -828,8 +873,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         const filasIncompletasLocales = this.ventas.filter((fila) => !fila.productoId || this.parseNumero(fila.cantidad) <= 0);
         const filasAbiertas = (estado.filas ?? []).filter((item) => !item.cerrado_en);
         const filas = filasAbiertas.map((item) => ({
+          clientKey: `db-${item.venta_op_diaria_id}`,
           ventaId: item.venta_op_diaria_id,
           fechaHora: this.formatearFechaHoraInput(item.fecha_hora),
+          usuarioNombre: item.usuario_nombre?.trim() || this.usuarioActual,
           productoId: item.producto_id,
           productoNombre: item.producto_nombre,
           grupoVenta: item.grupo_venta,
@@ -847,14 +894,15 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         }
 
         const filasCombinadas = [...filas, ...filasIncompletasLocales.filter((fila) => !fila.ventaId)];
-        this.ventas = filasCombinadas;
+        if (this.obtenerFirmaVentas(this.ventas) !== this.obtenerFirmaVentas(filasCombinadas)) {
+          this.ventas = filasCombinadas;
+        }
         this.cerrado = filasAbiertas.length === 0 && (estado.filas ?? []).some((item) => !!item.cerrado_en);
         this.cierresHistoricos = (estado.cierres ?? []).map((cierre) => ({
           fecha: cierre.fecha,
           cerrado_en: cierre.cerrado_en,
           total_huevos: Number(cierre.total_huevos ?? 0),
           total_congelados: Number(cierre.total_congelados ?? 0),
-          total_general: Number(cierre.total_general ?? 0),
           items: (cierre.items ?? []).map((item) => ({
             ventaOpDiariaId: item.venta_op_diaria_id,
             fechaHora: item.fecha_hora,
@@ -869,18 +917,18 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         this.filaAdvertenciaStock = null;
         this.ventas.forEach((_, index) => this.actualizarAdvertenciaStock(index));
       },
-      error: () => {
-        this.fechaHoraActual = this.obtenerFechaHoraLocalInput();
-        this.fechaHoy = this.fechaHoraActual.slice(0, 10);
-        this.ventas = [];
+      error: (error) => {
+        this.notificarError(error?.error?.message || 'No se pudo cargar Ventas diarias. Revisa la conexión e intenta nuevamente.');
       }
     });
   }
 
   private guardarBorrador(): void {
-    if (this.cerrado) {
+    if (this.cerrado || this.guardando) {
       return;
     }
+
+    this.guardadoPendiente = false;
 
     const filasSinLote = this.ventas.filter((fila) => fila.productoId && !this.tieneLoteRegistrado(fila.productoId));
     if (filasSinLote.length > 0) {
@@ -891,6 +939,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     const filasValidas = this.ventas
       .filter((fila) => fila.productoId && this.parseNumero(fila.cantidad) > 0 && this.parseNumero(fila.precio) >= 0)
       .map((fila) => ({
+        venta_op_diaria_id: fila.ventaId,
+        client_key: fila.clientKey,
         producto_id: fila.productoId,
         cantidad: this.cantidadBaseFila(fila),
         precio: this.parseNumero(fila.precio),
@@ -901,22 +951,57 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         origen: fila.origen
       }));
 
+    const idsEliminarEnviados = Array.from(this.idsEliminados);
+    if (filasValidas.length === 0 && idsEliminarEnviados.length === 0) {
+      if (this.cierrePendiente) {
+        this.cierrePendiente = false;
+        this.notificarError('Agrega al menos una venta válida antes de cerrar el día.');
+      }
+      return;
+    }
+
     this.guardando = true;
     const headers = this.obtenerHeaders();
-    this.http.put('/api/otros-productos/ventas-diarias', {
+    this.http.put<GuardadoVentaApi>('/api/otros-productos/ventas-diarias', {
       fecha: this.fechaHoy,
-      filas: filasValidas
+      filas: filasValidas,
+      eliminar_ids: idsEliminarEnviados
     }, { headers }).subscribe({
-      next: () => {
+      next: (respuesta) => {
+        const idsPorClave = new Map((respuesta.filas ?? []).filter((fila) => fila.client_key).map((fila) => [fila.client_key as string, fila.venta_op_diaria_id]));
+        this.ventas = this.ventas.map((fila) => ({
+          ...fila,
+          ventaId: fila.ventaId ?? idsPorClave.get(fila.clientKey) ?? null
+        }));
+        for (const clave of this.clavesEliminadas) {
+          const id = idsPorClave.get(clave);
+          if (id) {
+            this.idsEliminados.add(id);
+            this.clavesEliminadas.delete(clave);
+            this.guardadoPendiente = true;
+          }
+        }
+        idsEliminarEnviados.forEach((id) => this.idsEliminados.delete(id));
         this.guardando = false;
+        if (this.guardadoPendiente) {
+          setTimeout(() => this.guardarBorrador());
+          return;
+        }
+        if (this.cierrePendiente) {
+          this.cierrePendiente = false;
+          this.cerrarDia();
+        }
       },
-      error: () => {
+      error: (error) => {
         this.guardando = false;
+        this.cierrePendiente = false;
+        this.notificarError(error?.error?.message || 'No se pudo guardar el borrador. Tus cambios siguen en pantalla.');
       }
     });
   }
 
   private programarGuardado(): void {
+    this.guardadoPendiente = true;
     this.guardado$.next();
   }
 
@@ -924,10 +1009,32 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   private iniciarSincronizacionAutomatica(): void {
     this.syncIntervalId = setInterval(() => {
       this.cargarProductos();
-      if (!this.dropdownAbierto && !this.guardando) {
+      if (!this.dropdownAbierto && !this.guardando && !this.guardadoPendiente && !this.usuarioEstaEditandoFila()) {
         this.cargarEstadoFecha();
       }
     }, 60000);
+  }
+
+  private obtenerFirmaVentas(filas: VentaDiariaItem[]): string {
+    return JSON.stringify(filas.map((fila) => [
+      fila.ventaId,
+      fila.clientKey,
+      fila.fechaHora,
+      fila.usuarioNombre,
+      fila.productoId,
+      fila.productoNombre,
+      fila.grupoVenta,
+      fila.pedidoId,
+      fila.origen,
+      fila.presentacionVenta,
+      fila.cantidad,
+      fila.precio
+    ]));
+  }
+
+  private usuarioEstaEditandoFila(): boolean {
+    const elementoActivo = document.activeElement as HTMLElement | null;
+    return !!elementoActivo?.closest('.seccion__tabla--ventas');
   }
 
   private enfocarFilaNueva(index: number): void {
@@ -993,6 +1100,23 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
   private tieneLoteRegistrado(productoId: number): boolean {
     return this.productoIdsConLote.has(productoId);
+  }
+
+  private registrarEliminacion(fila: VentaDiariaItem): void {
+    if (fila.ventaId) {
+      this.idsEliminados.add(fila.ventaId);
+      return;
+    }
+    if (this.guardando) {
+      this.clavesEliminadas.add(fila.clientKey);
+    }
+  }
+
+  private generarClaveLocal(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `venta-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 
   private obtenerNombreUsuario(): string {

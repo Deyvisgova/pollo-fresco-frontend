@@ -6,7 +6,9 @@
     </div>
     @if (!esVendedor) {
       <div class="seccion__acciones">
-        <button type="button" class="boton boton--primario" (click)="cerrarDia()">Cerrar dia</button>
+        <button type="button" class="boton boton--primario" (click)="cerrarDia()" [disabled]="!puedeCerrarDia || guardando">
+          {{ cerrado ? 'Día cerrado' : guardando ? 'Guardando...' : 'Cerrar día' }}
+        </button>
       </div>
     }
   </header>
@@ -15,7 +17,7 @@
     <p class="seccion__error">{{ mensajeError }}</p>
   }
 
-  <div class="seccion__tabla">
+  <div class="seccion__tabla seccion__tabla--ventas">
     <table class="tabla-movil-tarjetas">
       <thead>
         <tr>
@@ -29,7 +31,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (venta of ventas; track venta; let i = $index) {
+        @for (venta of ventas; track venta.ventaId ?? venta.clientKey; let i = $index) {
           <tr #filaVenta>
             <td data-label="Fecha y hora">
               <div class="fecha-usuario">
@@ -44,7 +46,7 @@
                 </div>
               </td>
               <td data-label="Nombre usuario">
-                <span class="fecha-usuario__nombre" title="Nombre del usuario">{{ usuarioActual }}</span>
+                <span class="fecha-usuario__nombre" title="Nombre del usuario">{{ venta.usuarioNombre }}</span>
               </td>
               <td data-label="Productos">
                 <div class="selector-producto">
@@ -57,7 +59,7 @@
                     [attr.aria-expanded]="dropdownAbiertoEnFila(i)"
                     [attr.aria-controls]="dropdownAbiertoEnFila(i) ? 'producto-dropdown-panel' : null"
                     aria-haspopup="listbox"
-                    [disabled]="cerrado"
+                    [disabled]="cerrado || esFilaAutomatica(venta)"
                     >
                     <span class="selector-producto__texto">
                       {{ venta.productoNombre || 'Selecciona producto' }}
@@ -71,7 +73,7 @@
                   <select
                     [(ngModel)]="venta.presentacionVenta"
                     (ngModelChange)="actualizarCampoNumerico(i, 'cantidad', venta.cantidad)"
-                    [disabled]="cerrado"
+                    [disabled]="cerrado || esFilaAutomatica(venta)"
                     >
                     @for (presentacion of presentacionesHuevo; track presentacion) {
                       <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
@@ -92,7 +94,7 @@
                     (blur)="normalizarCampoNumerico(i, 'cantidad')"
                     name="cantidad-{{ i }}"
                     autocomplete="off"
-                    [disabled]="cerrado"
+                    [disabled]="cerrado || esFilaAutomatica(venta)"
                     />
                     @if (esFilaHuevos(venta)) {
                       <small class="stock-advertencia">Descuenta {{ cantidadBaseFila(venta) | number : '1.0-2' }} huevos</small>
@@ -112,7 +114,7 @@
                     (blur)="normalizarCampoNumerico(i, 'precio')"
                     name="precio-{{ i }}"
                     autocomplete="off"
-                    [disabled]="cerrado"
+                    [disabled]="cerrado || esFilaAutomatica(venta)"
                     />
                     @if (esFilaHuevos(venta)) {
                       <small class="stock-advertencia">Precio total libre</small>
@@ -120,8 +122,12 @@
                   </td>
                   <td data-label="Acciones" class="col-acciones">
                     <div class="seccion__acciones-fila">
-                      <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(i)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
-                      <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(i)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
+                      @if (esFilaAutomatica(venta)) {
+                        <span class="origen-automatico">Pedido</span>
+                      } @else {
+                        <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(i)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
+                        <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(i)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
+                      }
                     </div>
                   </td>
                 </tr>
@@ -200,31 +206,31 @@
             <div class="seccion__cierre-encabezado">
               <strong>Historial de cierres</strong>
             </div>
-            <div class="seccion__tabla">
-              <table class="tabla-movil-tarjetas">
+            <div class="seccion__tabla seccion__tabla--historial">
+              <table class="tabla-movil-tarjetas tabla-historial">
                 <thead>
                   <tr>
                     <th>Fecha</th>
                     <th>Hora cierre</th>
                     <th>Total Huevos</th>
                     <th>Total Congelados</th>
-                    <th>Total General</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (cierre of cierresHistoricos; track cierre) {
+                  @for (cierre of cierresHistoricos; track cierre.fecha) {
                     <tr>
                       <td data-label="Fecha">{{ formatearFechaDMY(cierre.fecha) }}</td>
                       <td data-label="Hora cierre">{{ formatearHora(cierre.cerrado_en) }}</td>
                       <td data-label="Total Huevos">S/ {{ cierre.total_huevos | number : '1.2-2' }}</td>
                       <td data-label="Total Congelados">S/ {{ cierre.total_congelados | number : '1.2-2' }}</td>
-                      <td data-label="Total General">S/ {{ cierre.total_general | number : '1.2-2' }}</td>
-                      <td data-label="Acciones" class="seccion__acciones-fila">
-                        @if (puedeReabrirDia(cierre)) {
-                          <button type="button" class="boton boton--texto" (click)="reabrirDia(cierre.fecha)">Reabrir dia</button>
-                        }
-                        <button type="button" class="boton boton--texto" (click)="abrirDetalle(cierre)">Detalle</button>
+                      <td data-label="Acciones" class="col-acciones-historial">
+                        <div class="seccion__acciones-fila">
+                          @if (puedeReabrirDia(cierre)) {
+                            <button type="button" class="boton boton--texto" (click)="reabrirDia(cierre.fecha)">Reabrir día</button>
+                          }
+                          <button type="button" class="boton boton--texto" (click)="abrirDetalle(cierre)">Detalle</button>
+                        </div>
                       </td>
                     </tr>
                   }
@@ -236,43 +242,63 @@
       </section>
 
       @if (modalDetalleAbierto && cierreDetalle) {
-        <div class="modal">
-          <div class="modal__contenido">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle-cierre">
+          <div class="modal__contenido modal__contenido--detalle">
             <header class="modal__encabezado">
-              <div>
-                <h3>Detalle del cierre {{ tituloCierre(cierreDetalle) }}</h3>
+              <div class="modal__titulo">
+                <span class="modal__titulo-icono"><app-icono-lucide nombre="receipt-text" /></span>
+                <div>
+                  <h3 id="titulo-detalle-cierre">Detalle del cierre</h3>
+                  <p>{{ tituloCierre(cierreDetalle) }} · Resumen de productos vendidos</p>
+                </div>
               </div>
-              <button type="button" class="boton boton--texto" (click)="cerrarModalDetalle()">Cerrar</button>
+              <button type="button" class="boton boton--texto modal__cerrar" (click)="cerrarModalDetalle()" aria-label="Cerrar detalle">
+                <app-icono-lucide nombre="x" />
+                <span>Cerrar</span>
+              </button>
             </header>
-            <div class="seccion__tabla">
-              <table class="tabla-movil-tarjetas">
+            <div class="seccion__tabla modal__tabla">
+              <table class="tabla-movil-tarjetas modal__tabla-grid">
                 <thead>
                   <tr>
-                    <th>Producto</th>
-                    <th>Hora</th>
-                    <th>Cantidad</th>
-                    <th>Precio</th>
-                    <th>Total</th>
+                    <th><span><app-icono-lucide nombre="package" /> Producto</span></th>
+                    <th><span><app-icono-lucide nombre="clock" /> Hora</span></th>
+                    <th class="col-numero">Cantidad</th>
+                    <th class="col-numero">Precio</th>
+                    <th class="col-numero">Total</th>
                     <th>Tipo</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (item of cierreDetalle.items; track item) {
+                  @for (item of cierreDetalle.items; track item.ventaOpDiariaId) {
                     <tr>
-                      <td data-label="Producto">{{ item.productoNombre }}</td>
+                      <td data-label="Producto">
+                        <span class="modal__producto"><span class="modal__producto-icono"><app-icono-lucide nombre="package" /></span>{{ item.productoNombre }}</span>
+                      </td>
                       <td data-label="Hora">{{ formatearHora(item.fechaHora) }}</td>
-                      <td data-label="Cantidad">{{ item.cantidad | number : '1.0-2' }}</td>
-                      <td data-label="Precio">S/ {{ item.precio | number : '1.2-2' }}</td>
-                      <td data-label="Total">S/ {{ item.total | number : '1.2-2' }}</td>
-                      <td data-label="Tipo">{{ item.categoria }}</td>
+                      <td data-label="Cantidad" class="col-numero">{{ item.cantidad | number : '1.0-2' }}</td>
+                      <td data-label="Precio" class="col-numero">S/ {{ item.precio | number : '1.2-2' }}</td>
+                      <td data-label="Total" class="col-numero modal__importe">S/ {{ item.total | number : '1.2-2' }}</td>
+                      <td data-label="Tipo">
+                        <span class="modal__tipo" [class.modal__tipo--huevos]="item.categoria === 'HUEVOS'" [class.modal__tipo--congelado]="item.categoria === 'CONGELADO'">
+                          <app-icono-lucide [nombre]="item.categoria === 'HUEVOS' ? 'egg' : 'snowflake'" />
+                          {{ item.categoria === 'HUEVOS' ? 'Huevos' : 'Congelado' }}
+                        </span>
+                      </td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
             <div class="modal__totales">
-              <strong>Total Huevos: S/ {{ cierreDetalle.total_huevos | number : '1.2-2' }}</strong>
-              <strong>Total Congelados: S/ {{ cierreDetalle.total_congelados | number : '1.2-2' }}</strong>
+              <article class="modal__total modal__total--huevos">
+                <span class="modal__total-icono"><app-icono-lucide nombre="egg" /></span>
+                <span><small>Total Huevos</small><strong>S/ {{ cierreDetalle.total_huevos | number : '1.2-2' }}</strong></span>
+              </article>
+              <article class="modal__total modal__total--congelados">
+                <span class="modal__total-icono"><app-icono-lucide nombre="snowflake" /></span>
+                <span><small>Total Congelados</small><strong>S/ {{ cierreDetalle.total_congelados | number : '1.2-2' }}</strong></span>
+              </article>
             </div>
           </div>
         </div>

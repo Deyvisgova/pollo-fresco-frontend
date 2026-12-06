@@ -45,6 +45,7 @@ interface LoteVentaDiariaApi {
 
 interface EstadoVentaDiariaApi {
   filas: Array<{
+    venta_op_diaria_id: number;
     producto_id: number;
     cantidad: number;
     precio: number;
@@ -56,6 +57,7 @@ interface EstadoVentaDiariaApi {
 }
 
 interface FilaVentaDiariaPayload {
+  venta_op_diaria_id?: number | null;
   producto_id: number;
   cantidad: number;
   precio: number;
@@ -824,6 +826,7 @@ export class PrivadoVenta implements OnInit {
 
                   const filasCombinadas: FilaVentaDiariaPayload[] = [
                     ...filasAbiertas.map((fila) => ({
+                      venta_op_diaria_id: fila.venta_op_diaria_id,
                       producto_id: fila.producto_id,
                       cantidad: Number(fila.cantidad ?? 0),
                       precio: Number(fila.precio ?? 0),
