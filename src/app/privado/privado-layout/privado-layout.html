@@ -195,25 +195,34 @@
   </div>
 
   @if (confirmacionActiva(); as confirmacion) {
-    <div class="confirmacion-sistema" role="dialog" aria-modal="true">
+    <div class="confirmacion-sistema" role="dialog" aria-modal="true" aria-labelledby="confirmacion-sistema-titulo" aria-describedby="confirmacion-sistema-mensaje">
       <button class="confirmacion-sistema__fondo" type="button" aria-label="Cancelar" (click)="cancelarConfirmacion()"></button>
       <section class="confirmacion-sistema__panel" [class.confirmacion-sistema__panel--peligro]="confirmacion.tipo === 'peligro'" [class.confirmacion-sistema__panel--advertencia]="confirmacion.tipo === 'advertencia'">
+        <button class="confirmacion-sistema__cerrar" type="button" aria-label="Cerrar confirmación" (click)="cancelarConfirmacion()"><app-icon name="x"></app-icon></button>
         <div class="confirmacion-sistema__icono" aria-hidden="true">
-          <app-icon [name]="confirmacion.tipo === 'peligro' ? 'trash-2' : confirmacion.tipo === 'advertencia' ? 'history' : 'circle-alert'"></app-icon>
+          <app-icon [name]="confirmacion.icono"></app-icon>
         </div>
         <div class="confirmacion-sistema__contenido">
-          <h3>{{ confirmacion.titulo }}</h3>
-          <p>{{ confirmacion.mensaje }}</p>
+          <span class="confirmacion-sistema__eyebrow">Confirmación requerida</span>
+          <h3 id="confirmacion-sistema-titulo">{{ confirmacion.titulo }}</h3>
+          <p id="confirmacion-sistema-mensaje">{{ confirmacion.mensaje }}</p>
           @if (confirmacion.detalle) {
             <small>{{ confirmacion.detalle }}</small>
           }
         </div>
+        @if (confirmacion.campoTexto; as campo) {
+          <label class="confirmacion-sistema__campo">
+            <span>{{ campo.etiqueta }}</span>
+            <textarea rows="3" [value]="textoConfirmacion()" (input)="actualizarTextoConfirmacion($any($event.target).value)" [attr.maxlength]="campo.maxLength ?? 500" [placeholder]="campo.placeholder ?? ''"></textarea>
+            <small>{{ textoConfirmacion().length }}/{{ campo.maxLength ?? 500 }}</small>
+          </label>
+        }
         <div class="confirmacion-sistema__acciones">
           <button class="boton boton--suave" type="button" (click)="cancelarConfirmacion()">
-            {{ confirmacion.textoCancelar }}
+            <app-icon name="x"></app-icon>{{ confirmacion.textoCancelar }}
           </button>
-          <button class="boton" [class.boton--peligro-solido]="confirmacion.tipo === 'peligro'" [class.boton--confirmar]="confirmacion.tipo !== 'peligro'" type="button" (click)="aceptarConfirmacion()">
-            {{ confirmacion.textoConfirmar }}
+          <button class="boton" [class.boton--peligro-solido]="confirmacion.tipo === 'peligro'" [class.boton--confirmar]="confirmacion.tipo !== 'peligro'" type="button" [disabled]="!puedeAceptarConfirmacion" (click)="aceptarConfirmacion()">
+            <app-icon [name]="confirmacion.icono"></app-icon>{{ confirmacion.textoConfirmar }}
           </button>
         </div>
       </section>
@@ -237,12 +246,27 @@
         </label>
         <label>
           <span>Nueva contraseña</span>
-          <input type="password" name="nuevaContrasena" [(ngModel)]="nuevaContrasena" autocomplete="new-password" minlength="12" required />
-          <small>12 caracteres como mínimo, con mayúscula, minúscula, número y símbolo.</small>
+          <input type="password" name="nuevaContrasena" [(ngModel)]="nuevaContrasena" autocomplete="new-password" minlength="8" maxlength="128" required />
         </label>
+        <div class="requisitos-contrasena" aria-live="polite">
+          <strong>Tu contraseña debe incluir:</strong>
+          <div class="requisitos-contrasena__lista">
+            <span [class.cumplido]="seguridadNuevaContrasena.longitud"><i>✓</i> 8 caracteres mínimo</span>
+            <span [class.cumplido]="seguridadNuevaContrasena.mayuscula"><i>✓</i> Una mayúscula</span>
+            <span [class.cumplido]="seguridadNuevaContrasena.minuscula"><i>✓</i> Una minúscula</span>
+            <span [class.cumplido]="seguridadNuevaContrasena.numero"><i>✓</i> Un número</span>
+            <span [class.cumplido]="seguridadNuevaContrasena.simbolo"><i>✓</i> Un símbolo</span>
+          </div>
+        </div>
         <label>
           <span>Confirmar nueva contraseña</span>
-          <input type="password" name="confirmarContrasena" [(ngModel)]="confirmarContrasena" autocomplete="new-password" minlength="12" required />
+          <input type="password" name="confirmarContrasena" [(ngModel)]="confirmarContrasena" autocomplete="new-password" minlength="8" maxlength="128" required />
+          @if (confirmarContrasena) {
+            <small class="coincidencia-contrasena" [class.cumplido]="nuevasContrasenasCoinciden">
+              <i>{{ nuevasContrasenasCoinciden ? '✓' : '!' }}</i>
+              {{ nuevasContrasenasCoinciden ? 'Las contraseñas coinciden' : 'Las contraseñas no coinciden' }}
+            </small>
+          }
         </label>
         @if (errorContrasena) {
           <p class="modal-contrasena__mensaje modal-contrasena__mensaje--error">{{ errorContrasena }}</p>
@@ -252,7 +276,7 @@
         }
         <footer>
           <button type="button" class="modal-contrasena__boton modal-contrasena__boton--secundario" (click)="cerrarModalContrasena()">Cancelar</button>
-          <button type="submit" class="modal-contrasena__boton" [disabled]="guardandoContrasena || !contrasenaActual || !nuevaContrasena || !confirmarContrasena">
+          <button type="submit" class="modal-contrasena__boton" [disabled]="guardandoContrasena || !contrasenaActual || !nuevaContrasenaValida || !nuevasContrasenasCoinciden">
             {{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
           </button>
         </footer>

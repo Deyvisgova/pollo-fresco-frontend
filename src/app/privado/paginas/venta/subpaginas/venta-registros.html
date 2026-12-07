@@ -183,6 +183,9 @@
                     @if (puedeDarBaja(venta)) {
                       <button type="button" class="icono icono--baja" (click)="abrirBaja(venta)" title="Comunicar baja a SUNAT" aria-label="Comunicar baja a SUNAT"><app-icon name="ban"></app-icon></button>
                     }
+                    @if (puedeAnularInterno(venta)) {
+                      <button type="button" class="icono icono--baja" (click)="anularInterno(venta)" title="Anular antes de enviar a SUNAT" aria-label="Anular comprobante"><app-icon name="circle-x"></app-icon></button>
+                    }
                   </div>
                 </td>
               </tr>

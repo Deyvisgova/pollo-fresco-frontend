@@ -808,6 +808,16 @@ min-height: 42px !important;
 .modal-contrasena__mensaje { padding:11px 13px; border-radius:10px; font-weight:700 }
 .modal-contrasena__mensaje--error { background:var(--ui-danger-soft); color:var(--ui-danger) }
 .modal-contrasena__mensaje--ok { background:var(--ui-accent-soft); color:var(--ui-accent) }
+.requisitos-contrasena { display:grid; gap:9px; padding:12px 14px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-soft); color:var(--ui-text-muted) }
+.requisitos-contrasena strong { color:var(--ui-text); font-size:.78rem }
+.requisitos-contrasena__lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px }
+.requisitos-contrasena__lista span,.coincidencia-contrasena { display:flex; align-items:center; gap:7px; font-size:.75rem; transition:color .18s ease }
+.requisitos-contrasena__lista i,.coincidencia-contrasena i { width:20px; height:20px; display:grid; place-items:center; flex:0 0 20px; border:1px solid var(--ui-border); border-radius:50%; background:var(--ui-surface); color:transparent; font-size:.72rem; font-style:normal; font-weight:900; transition:background-color .18s ease,border-color .18s ease,color .18s ease }
+.requisitos-contrasena__lista .cumplido,.coincidencia-contrasena.cumplido { color:var(--ui-accent) }
+.requisitos-contrasena__lista .cumplido i,.coincidencia-contrasena.cumplido i { border-color:var(--ui-success-border); background:var(--ui-success-soft); color:var(--ui-accent) }
+.coincidencia-contrasena:not(.cumplido) { color:var(--ui-danger)!important }
+.coincidencia-contrasena:not(.cumplido) i { border-color:var(--ui-danger-border); background:var(--ui-danger-soft); color:var(--ui-danger) }
+@media(max-width:520px){.requisitos-contrasena__lista{grid-template-columns:1fr}}
 
 /* Controles privados: estados suaves y coherentes con la identidad verde. */
 #panel-privado app-fecha-calendario .fecha-calendario__trigger:hover:not(:disabled) .fecha-calendario__icono,

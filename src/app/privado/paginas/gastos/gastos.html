@@ -159,14 +159,4 @@
     </div>
   </section>
 
-  @if (movimientoParaAnular; as movimiento) {
-    <div class="modal-fondo" role="presentation" (click)="cerrarAnulacion()">
-      <section class="modal-anulacion" role="dialog" aria-modal="true" aria-labelledby="anularTitulo" (click)="$event.stopPropagation()">
-        <button type="button" class="modal-anulacion__cerrar" aria-label="Cerrar" (click)="cerrarAnulacion()"><app-icon name="x"></app-icon></button><span class="modal-anulacion__icono"><app-icon name="circle-alert"></app-icon></span><h3 id="anularTitulo">Anular {{ movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto' }}</h3><p>Esta acción conservará el registro para la trazabilidad, pero dejará de afectar los saldos.</p>
-        <div class="modal-anulacion__resumen"><span>{{ movimiento.titulo }}</span><strong>S/ {{ movimiento.monto | number:'1.2-2' }}</strong></div>
-        <label class="campo"><span>Motivo de la anulación <b>*</b></span><textarea rows="3" [(ngModel)]="motivoAnulacion" placeholder="Explica por qué se anula este movimiento"></textarea></label>
-        <footer><button type="button" class="boton boton--suave" (click)="cerrarAnulacion()" [disabled]="anulandoMovimiento">Volver</button><button type="button" class="boton boton--peligro" (click)="confirmarAnulacion()" [disabled]="anulandoMovimiento || !motivoAnulacion.trim()"><app-icon name="circle-x"></app-icon>{{ anulandoMovimiento ? 'Anulando…' : 'Confirmar anulación' }}</button></footer>
-      </section>
-    </div>
-  }
 </section>

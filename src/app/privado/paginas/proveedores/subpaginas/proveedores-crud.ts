@@ -280,12 +280,27 @@ export class PrivadoProveedoresCrud implements OnInit {
     this.proveedorSeleccionado = null;
   }
 
-  cambiarEstadoProveedor(proveedor: ProveedorApi): void {
+  async cambiarEstadoProveedor(proveedor: ProveedorApi): Promise<void> {
     if (this.esVendedor) {
       return;
     }
 
     const activo = !proveedor.activo;
+    const nombre = proveedor.nombre_empresa || `${proveedor.nombres} ${proveedor.apellidos ?? ''}`.trim();
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: activo ? 'Activar proveedor' : 'Inhabilitar proveedor',
+      mensaje: `¿Deseas ${activo ? 'activar' : 'inhabilitar'} a ${nombre}?`,
+      detalle: activo
+        ? 'El proveedor volverá a estar disponible para nuevas operaciones.'
+        : 'No aparecerá para nuevas operaciones, pero se conservará todo su historial.',
+      textoConfirmar: activo ? 'Sí, activar' : 'Sí, inhabilitar',
+      tipo: activo ? 'normal' : 'advertencia',
+      icono: 'power'
+    });
+    if (!confirmado) {
+      return;
+    }
+
     this.http.patch<ProveedorApi>(
       `/api/proveedores/${proveedor.proveedor_id}/estado`,
       { activo },
@@ -481,10 +496,13 @@ export class PrivadoProveedoresCrud implements OnInit {
     this.cargando = true;
     this.consultaError = '';
     const headers = this.obtenerHeaders();
-    const options: { headers: HttpHeaders; params?: Record<string, string> } = { headers };
+    const options: { headers: HttpHeaders; params: Record<string, string> } = {
+      headers,
+      params: { orden: 'recientes' }
+    };
 
     if (search && search.trim()) {
-      options.params = { search: search.trim() };
+      options.params['search'] = search.trim();
     }
 
     this.http.get<ProveedorApi[]>('/api/proveedores', options).subscribe({

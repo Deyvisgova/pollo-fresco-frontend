@@ -1,4 +1,4 @@
-﻿<section class="seccion">
+<section class="seccion">
   <div class="seccion__encabezado">
     <div class="seccion__presentacion">
       <span class="seccion__icono"><app-icon name="users"></app-icon></span>
@@ -288,7 +288,7 @@
                         Opcional: ingresa 9 dígitos o deja el campo vacío.
                       </small>
                     </div>
-                    <div class="campo">
+                    <div class="campo campo--password-principal">
                       <label for="password"><app-icon name="lock-keyhole"></app-icon>
                         {{ modoEdicion ? 'Nueva contraseña' : 'Contraseña' }}
                       </label>
@@ -299,9 +299,9 @@
                           [type]="mostrarPassword ? 'text' : 'password'"
                           [(ngModel)]="formulario.password"
                           [required]="!modoEdicion"
-                          minlength="12"
+                          minlength="8"
                           maxlength="128"
-                          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z\\d]).{12,}$"
+                          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s]).{8,}$"
                           #passwordField="ngModel"
                           />
                           <button
@@ -323,13 +323,17 @@
                         {{
                         modoEdicion
                         ? 'Dejar en blanco si no deseas cambiarla.'
-                        : 'Debe incluir 12 caracteres, mayúscula, minúscula, número y símbolo.'
+                        : 'Debe incluir 8 caracteres, mayúscula, minúscula, número y símbolo.'
                         }}
                       </small>
-                      @if (!passwordValida) {
-                        <small class="mensaje-error">
-                          Usa al menos 12 caracteres, mayúscula, minúscula, número y símbolo.
-                        </small>
+                      @if (!modoEdicion || formulario.password) {
+                        <div class="requisitos-password" aria-live="polite">
+                          <span [class.cumplido]="seguridadPassword.longitud"><i>✓</i> 8 caracteres mínimo</span>
+                          <span [class.cumplido]="seguridadPassword.mayuscula"><i>✓</i> Una mayúscula</span>
+                          <span [class.cumplido]="seguridadPassword.minuscula"><i>✓</i> Una minúscula</span>
+                          <span [class.cumplido]="seguridadPassword.numero"><i>✓</i> Un número</span>
+                          <span [class.cumplido]="seguridadPassword.simbolo"><i>✓</i> Un símbolo</span>
+                        </div>
                       }
                       @if (passwordField.invalid && passwordField.touched) {
                         <small class="mensaje-error">
@@ -337,7 +341,7 @@
                         </small>
                       }
                     </div>
-                    <div class="campo">
+                    <div class="campo campo--confirmacion-password">
                       <label for="confirmacion"><app-icon name="shield-check"></app-icon> Confirmar contraseña</label>
                       <div class="campo__password">
                         <input
@@ -346,7 +350,7 @@
                           [type]="mostrarConfirmacion ? 'text' : 'password'"
                           [(ngModel)]="formulario.password_confirmation"
                           [required]="!modoEdicion || formulario.password"
-                          minlength="12"
+                          minlength="8"
                           maxlength="128"
                           #confirmacionField="ngModel"
                           />
@@ -427,7 +431,7 @@
                     }
                     @if (!passwordValida) {
                       <small class="formulario__ayuda">
-                        La contraseña debe tener 12 caracteres, mayúscula, minúscula, número y símbolo.
+                        La contraseña debe tener 8 caracteres, mayúscula, minúscula, número y símbolo.
                       </small>
                     }
                   </form>

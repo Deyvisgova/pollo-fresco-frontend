@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 import { forkJoin } from 'rxjs';
 
 interface VentaGuardada {
@@ -87,7 +88,8 @@ export class PrivadoVentaRegistros implements OnInit {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly sesionServicio: SesionServicio
+    private readonly sesionServicio: SesionServicio,
+    private readonly confirmacion: ConfirmacionServicio
   ) {}
 
   ngOnInit(): void {
@@ -415,6 +417,37 @@ export class PrivadoVentaRegistros implements OnInit {
       && ['ACEPTADO', 'ACEPTADO_CON_OBSERVACIONES'].includes(venta.estado_sunat)
       && !this.bajas.some(baja => baja.comprobante_venta_id === venta.comprobante_venta_id
         && !['RECHAZADO', 'ERROR_ENVIO'].includes(baja.estado));
+  }
+
+  puedeAnularInterno(venta: VentaGuardada): boolean {
+    return ['factura', 'boleta', 'nota-venta'].includes(venta.tipo_comprobante)
+      && !['ACEPTADO', 'ACEPTADO_CON_OBSERVACIONES', 'BAJA_EN_PROCESO', 'ANULADO'].includes(venta.estado_sunat);
+  }
+
+  async anularInterno(venta: VentaGuardada): Promise<void> {
+    const aceptar = await this.confirmacion.confirmar({
+      titulo: 'Anular comprobante',
+      mensaje: `¿Deseas anular ${venta.serie}-${venta.numero}?`,
+      detalle: 'Si el día ya fue cerrado, el stock volverá exactamente a los lotes usados. El registro quedará visible como anulado.',
+      textoConfirmar: 'Sí, anular',
+      textoCancelar: 'Conservar',
+      tipo: 'peligro'
+    });
+    if (!aceptar) return;
+    this.operandoSunat = true;
+    this.error = '';
+    this.http.post(`/api/ventas/${venta.comprobante_venta_id}/anular`, {
+      motivo: 'ANULACIÓN ANTES DEL ENVÍO A SUNAT'
+    }, { headers: this.obtenerHeaders() }).subscribe({
+      next: () => {
+        this.operandoSunat = false;
+        this.cargarVentas();
+      },
+      error: (error) => {
+        this.operandoSunat = false;
+        this.error = error?.error?.message ?? 'No se pudo anular el comprobante.';
+      }
+    });
   }
 
   abrirNota(venta: VentaGuardada): void {

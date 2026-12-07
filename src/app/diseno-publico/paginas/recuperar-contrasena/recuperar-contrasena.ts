@@ -1,4 +1,5 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { evaluarSeguridadContrasena } from '../../../compartido/seguridad-contrasena';
 
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
@@ -47,7 +48,7 @@ export class RecuperarContrasena {
 
     this.formularioRestablecimiento = formBuilder.nonNullable.group({
       email: [email, [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(12), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
+      password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).+$/)]],
       password_confirmation: ['', [Validators.required]]
     });
   }
@@ -59,6 +60,10 @@ export class RecuperarContrasena {
   get passwordsCoinciden(): boolean {
     const datos = this.formularioRestablecimiento.getRawValue();
     return datos.password === datos.password_confirmation;
+  }
+
+  get seguridadContrasena() {
+    return evaluarSeguridadContrasena(this.formularioRestablecimiento.controls.password.value);
   }
 
   solicitarEnlace(): void {

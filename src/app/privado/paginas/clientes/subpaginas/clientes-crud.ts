@@ -483,7 +483,7 @@ export class PrivadoClientesCrud implements OnInit {
     const headers = this.obtenerHeaders();
     const options: { headers: HttpHeaders; params: Record<string, string> } = {
       headers,
-      params: { incluir_inactivos: '1' }
+      params: { incluir_inactivos: '1', orden: 'recientes' }
     };
 
     if (search && search.trim()) {

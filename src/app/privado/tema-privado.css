@@ -113,7 +113,6 @@ body .cdk-overlay-container {
   .modal-contenido:not(.modal-contenido--cuenta-cliente),
   .modal-contrasena__panel,
   .modal-error-usuario__contenido,
-  .confirmacion-borrador__tarjeta,
   .detalle-proveedor,
   .confirmacion-sistema__panel
 ) {

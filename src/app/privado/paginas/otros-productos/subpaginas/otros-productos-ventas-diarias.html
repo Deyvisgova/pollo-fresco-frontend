@@ -123,7 +123,7 @@
                   <td data-label="Acciones" class="col-acciones">
                     <div class="seccion__acciones-fila">
                       @if (esFilaAutomatica(venta)) {
-                        <span class="origen-automatico">Pedido</span>
+                        <span class="origen-automatico">{{ etiquetaOrigen(venta.origen) }}</span>
                       } @else {
                         <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(i)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
                         <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(i)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
@@ -267,6 +267,7 @@
                     <th class="col-numero">Precio</th>
                     <th class="col-numero">Total</th>
                     <th>Tipo</th>
+                    <th>Origen / estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -285,6 +286,7 @@
                           {{ item.categoria === 'HUEVOS' ? 'Huevos' : 'Congelado' }}
                         </span>
                       </td>
+                      <td data-label="Origen / estado"><span class="origen-automatico">{{ etiquetaOrigen(item.origen) }}</span> · {{ item.estado === 'ANULADA' ? 'Anulada' : 'Activa' }}@if (item.motivoAnulacion) {<small class="stock-advertencia">{{ item.motivoAnulacion }}</small>}</td>
                     </tr>
                   }
                 </tbody>

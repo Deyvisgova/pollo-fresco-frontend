@@ -112,7 +112,6 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
   private borradorLocalPendiente = false;
   private sincronizacionBorradorEnCurso = false;
   private borradoresCerradosLocalmente = new Set<string>();
-  borradorPorDescartar: { tarjeta: TarjetaProveedor; origen: OrigenBorrador } | null = null;
   private secuenciaBusquedaProveedor = 0;
 
   registros: RegistroEntrega[] = [];
@@ -355,20 +354,18 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     return [...origenes.values()];
   }
 
-  solicitarDescartarBorrador(tarjeta: TarjetaProveedor, origen: OrigenBorrador): void {
-    this.borradorPorDescartar = { tarjeta, origen };
-  }
-
-  cancelarDescartarBorrador(): void {
-    this.borradorPorDescartar = null;
-  }
-
-  confirmarDescartarBorrador(): void {
-    const seleccion = this.borradorPorDescartar;
-    if (!seleccion) {
+  async solicitarDescartarBorrador(tarjeta: TarjetaProveedor, origen: OrigenBorrador): Promise<void> {
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Descartar borrador',
+      mensaje: `¿Deseas descartar el borrador de ${this.nombreProveedor(tarjeta.proveedor)} enviado por ${origen.usuarioNombre}?`,
+      detalle: 'Se quitarán sus filas y no se guardarán en el historial de entregas.',
+      textoConfirmar: 'Sí, descartar',
+      tipo: 'peligro',
+      icono: 'trash-2'
+    });
+    if (!confirmado) {
       return;
     }
-    const { tarjeta, origen } = seleccion;
 
     tarjeta.guardando = true;
     tarjeta.error = '';
@@ -393,7 +390,6 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
           }
           tarjeta.guardando = false;
           this.guardarTarjetasEnStorage();
-          this.borradorPorDescartar = null;
         },
         error: () => {
           tarjeta.error = 'No se pudo descartar el borrador.';
@@ -412,13 +408,27 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     this.persistirTarjetas();
   }
 
-  eliminarLinea(proveedorId: number, indice: number, borradorUsuarioId?: number): void {
+  async eliminarLinea(proveedorId: number, indice: number, borradorUsuarioId?: number): Promise<void> {
     const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
       return;
     }
 
     const linea = tarjeta.lineas[indice];
+    if (!linea) {
+      return;
+    }
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Quitar fila de entrega',
+      mensaje: `¿Deseas quitar esta fila de ${this.nombreProveedor(tarjeta.proveedor)}?`,
+      detalle: linea.borradorUsuarioId ? 'También se retirará del borrador compartido del vendedor.' : 'Se perderán los datos escritos en esta fila.',
+      textoConfirmar: 'Sí, quitar',
+      tipo: 'peligro',
+      icono: 'trash-2'
+    });
+    if (!confirmado) {
+      return;
+    }
     if (
       !this.esVendedor &&
       linea?.borradorUsuarioId &&
@@ -549,9 +559,21 @@ export class PrivadoProveedoresRegistros implements OnInit, OnDestroy {
     });
   }
 
-  limpiarFormulario(proveedorId: number, borradorUsuarioId?: number): void {
+  async limpiarFormulario(proveedorId: number, borradorUsuarioId?: number): Promise<void> {
     const tarjeta = this.obtenerTarjeta(proveedorId, borradorUsuarioId);
     if (!tarjeta) {
+      return;
+    }
+
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Limpiar entrega',
+      mensaje: `¿Deseas limpiar todas las filas de ${this.nombreProveedor(tarjeta.proveedor)}?`,
+      detalle: 'Se perderán los datos que todavía no se hayan guardado.',
+      textoConfirmar: 'Sí, limpiar',
+      tipo: 'advertencia',
+      icono: 'rotate-ccw'
+    });
+    if (!confirmado) {
       return;
     }
 

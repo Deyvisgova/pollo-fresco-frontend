@@ -21,3 +21,15 @@
 .consulta-reniec__error{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--ui-danger-border);border-radius:8px;background:var(--ui-danger-soft);color:var(--ui-danger);font-size:.72rem}.consulta-reniec__error app-icon{flex:0 0 auto}
 .campo--switch{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 10px;padding:8px 10px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-surface)}.campo--switch>label:first-child{grid-column:1}.campo--switch .switch{grid-column:2;grid-row:1;justify-self:start}.campo--switch>small{grid-column:1/-1}.formulario__acciones{gap:8px;padding-top:10px}.formulario__acciones .boton{min-height:37px}
 @media(max-width:760px){.modal__contenedor{width:min(620px,100%)}.campo--roles{grid-column:auto}.campo--switch{grid-column:auto}}@media(prefers-reduced-motion:reduce){.campo,.campo input,.campo select,.campo>label app-icon{transition:none}.campo:hover,.campo input:focus,.campo select:focus,.campo:hover>label app-icon{transform:none}}
+
+.requisitos-password{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:9px 10px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-surface-soft)}
+.requisitos-password span{display:flex;align-items:center;gap:6px;color:var(--ui-text-muted);font-size:.63rem;transition:color .16s ease}
+.requisitos-password i{width:17px;height:17px;display:grid;place-items:center;flex:0 0 17px;border:1px solid var(--ui-border);border-radius:50%;background:var(--ui-surface);color:transparent;font-size:.62rem;font-style:normal;font-weight:900;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+.requisitos-password span.cumplido{color:var(--ui-accent)}
+.requisitos-password span.cumplido i{border-color:var(--ui-success-border);background:var(--ui-success-soft);color:var(--ui-accent)}
+@media(max-width:520px){.requisitos-password{grid-template-columns:1fr}}
+
+/* Compacta las filas de contraseña sin dejar espacios vacíos. */
+.campo--password-principal{grid-column:2;grid-row:4/span 2}
+.campo--confirmacion-password{grid-column:1;grid-row:5}
+@media(max-width:760px){.campo--password-principal,.campo--confirmacion-password{grid-column:auto;grid-row:auto}}

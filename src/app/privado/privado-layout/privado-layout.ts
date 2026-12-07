@@ -1,4 +1,5 @@
 import { IconoLucideComponent } from '../../compartido/icono-lucide/icono-lucide';
+import { contrasenaEsSegura, evaluarSeguridadContrasena } from '../../compartido/seguridad-contrasena';
 
 import { Component, HostListener, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -91,6 +92,7 @@ export class PrivadoLayout {
   readonly mostrarLogo;
   readonly nombreUsuario;
   readonly confirmacionActiva;
+  readonly textoConfirmacion;
 
   constructor(
     private readonly autenticacionServicio: AutenticacionServicio,
@@ -125,6 +127,7 @@ export class PrivadoLayout {
       return usuario?.name || usuario?.usuario || 'Usuario';
     });
     this.confirmacionActiva = this.confirmacionServicio.dialogo;
+    this.textoConfirmacion = this.confirmacionServicio.texto;
 
     this.sincronizarMenuVenta(this.router.url);
     this.redirigirDeliverySiCorresponde(this.router.url);
@@ -162,6 +165,16 @@ export class PrivadoLayout {
     }
   }
 
+  @HostListener('document:keydown.escape', ['$event'])
+  cancelarConfirmacionConEscape(evento: Event): void {
+    if (!this.confirmacionActiva()) {
+      return;
+    }
+    evento.preventDefault();
+    evento.stopPropagation();
+    this.cancelarConfirmacion();
+  }
+
   get rutaVentaActiva(): boolean {
     return this.esRutaVenta(this.router.url);
   }
@@ -172,6 +185,18 @@ export class PrivadoLayout {
 
   get esVendedor(): boolean {
     return this.usuarioEsVendedor();
+  }
+
+  get seguridadNuevaContrasena() {
+    return evaluarSeguridadContrasena(this.nuevaContrasena);
+  }
+
+  get nuevaContrasenaValida(): boolean {
+    return contrasenaEsSegura(this.nuevaContrasena);
+  }
+
+  get nuevasContrasenasCoinciden(): boolean {
+    return Boolean(this.confirmarContrasena) && this.nuevaContrasena === this.confirmarContrasena;
   }
 
   toggleVentaMenu(): void {
@@ -232,8 +257,8 @@ export class PrivadoLayout {
       this.errorContrasena = 'Las contraseñas nuevas no coinciden.';
       return;
     }
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(this.nuevaContrasena)) {
-      this.errorContrasena = 'Usa al menos 12 caracteres, mayúscula, minúscula, número y símbolo.';
+    if (!contrasenaEsSegura(this.nuevaContrasena)) {
+      this.errorContrasena = 'La contraseña debe cumplir todos los requisitos de seguridad.';
       return;
     }
 
@@ -279,6 +304,15 @@ export class PrivadoLayout {
 
   aceptarConfirmacion(): void {
     this.confirmacionServicio.aceptar();
+  }
+
+  actualizarTextoConfirmacion(valor: string): void {
+    this.confirmacionServicio.actualizarTexto(valor);
+  }
+
+  get puedeAceptarConfirmacion(): boolean {
+    const campo = this.confirmacionActiva()?.campoTexto;
+    return !campo?.requerido || Boolean(this.textoConfirmacion().trim());
   }
 
   cancelarConfirmacion(): void {

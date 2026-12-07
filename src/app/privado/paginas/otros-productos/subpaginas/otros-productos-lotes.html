@@ -105,56 +105,86 @@
 </section>
 
 @if (mostrarModal) {
-  <div class="modal">
+  <div class="modal modal--lote" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-lote">
     <div class="modal__contenido modal__contenido--lote">
       <header class="modal__encabezado">
-        <div>
-          <h3>Nuevo lote</h3>
-          <p>Completa primero los datos del lote y luego el detalle del lote.</p>
+        <div class="modal__titulo">
+          <span class="modal__titulo-icono" aria-hidden="true">
+            <app-icon name="package"></app-icon>
+          </span>
+          <div>
+            <h3 id="titulo-modal-lote">{{ loteEnEdicion ? 'Editar lote' : 'Nuevo lote' }}</h3>
+            <p>Registra el ingreso y define el precio de venta del producto.</p>
+          </div>
         </div>
-        <button class="boton boton--texto" (click)="cerrarModal()">Cerrar</button>
+        <button type="button" class="modal__cerrar" (click)="cerrarModal()" title="Cerrar" aria-label="Cerrar formulario">
+          <app-icon name="x"></app-icon>
+        </button>
       </header>
-      <h4 class="modal__subtitulo">Datos de lote</h4>
-      <div class="modal__grid modal__grid--datos">
-        <label>
-          Lote (correlativo por producto)
-          <input
-            type="text"
-            [value]="loteForm.productoId ? siguienteNumeroLote(loteForm.productoId) : 'Pendiente'"
-            disabled
-            />
-          </label>
-          <label>
-            Fecha ingreso
-            <app-fecha-calendario [(ngModel)]="loteForm.fechaIngreso"></app-fecha-calendario>
-          </label>
-          <label>
-            Codigo comprobante
-            <input type="text" [(ngModel)]="loteForm.codigoComprobante" placeholder="Ej: F001-000123" />
-          </label>
-        </div>
-        <h4 class="modal__subtitulo">Detalle de lote</h4>
-        <div class="modal__selectores">
-        <div class="modal__selector">
-          <div class="selector-proveedor">
-            <label>Proveedor</label>
-            <button
-              type="button"
-              class="selector-proveedor__boton"
-              (click)="toggleDropdownProveedor()"
-              >
-              <span
-                >{{ nombreProveedorSeleccionado || 'Buscar proveedor...' }}</span
-                >
-                <span class="selector-proveedor__icono">v</span>
-              </button>
-              @if (dropdownProveedorAbierto) {
-                <div class="selector-proveedor__menu">
-                  <input
-                    type="text"
-                    placeholder="Buscar proveedor..."
-                    [(ngModel)]="filtroProveedor"
-                    />
+
+      <div class="modal__cuerpo">
+        <section class="modal__seccion" aria-labelledby="datos-lote">
+          <div class="modal__seccion-titulo">
+            <span><app-icon name="clipboard-list"></app-icon></span>
+            <div>
+              <h4 id="datos-lote">Datos del lote</h4>
+              <p>Información que identifica este ingreso.</p>
+            </div>
+          </div>
+          <div class="modal__grid modal__grid--datos">
+            <label>
+              <span class="campo__etiqueta">Lote correlativo</span>
+              <input
+                type="text"
+                [value]="loteForm.productoId ? siguienteNumeroLote(loteForm.productoId) : 'Pendiente'"
+                disabled
+                />
+            </label>
+            <label>
+              <span class="campo__etiqueta">Fecha de ingreso</span>
+              <app-fecha-calendario [(ngModel)]="loteForm.fechaIngreso"></app-fecha-calendario>
+            </label>
+            <label>
+              <span class="campo__etiqueta">Código de comprobante</span>
+              <input type="text" [(ngModel)]="loteForm.codigoComprobante" placeholder="Ej. F001-000123" />
+            </label>
+          </div>
+        </section>
+
+        <section class="modal__seccion" aria-labelledby="detalle-lote">
+          <div class="modal__seccion-titulo">
+            <span><app-icon name="warehouse"></app-icon></span>
+            <div>
+              <h4 id="detalle-lote">Detalle del producto</h4>
+              <p>Selecciona proveedor, producto y valores de compra.</p>
+            </div>
+          </div>
+
+          <div class="modal__selectores">
+            <div class="modal__selector">
+              <div class="selector-proveedor">
+                <label>Proveedor</label>
+                <button
+                  type="button"
+                  class="selector-proveedor__boton"
+                  [attr.aria-expanded]="dropdownProveedorAbierto"
+                  (click)="toggleDropdownProveedor()"
+                  >
+                  <span class="selector__icono" aria-hidden="true"><app-icon name="warehouse"></app-icon></span>
+                  <span class="selector__valor">{{ nombreProveedorSeleccionado || 'Seleccionar proveedor' }}</span>
+                  <app-icon class="selector__flecha" name="chevron-down" aria-hidden="true"></app-icon>
+                </button>
+                @if (dropdownProveedorAbierto) {
+                  <div class="selector-proveedor__menu">
+                    <div class="selector__buscador">
+                      <app-icon name="search" aria-hidden="true"></app-icon>
+                      <input
+                        type="search"
+                        placeholder="Buscar proveedor..."
+                        aria-label="Buscar proveedor"
+                        [(ngModel)]="filtroProveedor"
+                        />
+                    </div>
                     <div class="selector-proveedor__lista">
                       @for (proveedor of proveedoresFiltrados; track proveedor) {
                         <button
@@ -166,27 +196,30 @@
                         </button>
                       }
                       @if (proveedoresFiltrados.length === 0) {
-                        <p>No hay proveedores</p>
+                        <p class="selector__vacio">No hay proveedores coincidentes.</p>
                       }
                     </div>
                   </div>
                 }
               </div>
             </div>
-            <div class="modal__selector">
+
+            <div class="modal__selector modal__selector--producto">
               <div class="selector-producto">
                 <label>Producto</label>
                 <button
                   type="button"
                   class="selector-producto__boton"
+                  [attr.aria-expanded]="dropdownProductoAbierto"
                   (click)="toggleDropdownProducto()"
                   >
-                  <span>{{ nombreProductoSeleccionado || 'Buscar producto...' }}</span>
-                  <span class="selector-producto__icono">v</span>
+                  <span class="selector__icono" aria-hidden="true"><app-icon name="package"></app-icon></span>
+                  <span class="selector__valor">{{ nombreProductoSeleccionado || 'Seleccionar producto' }}</span>
+                  <app-icon class="selector__flecha" name="chevron-down" aria-hidden="true"></app-icon>
                 </button>
                 @if (dropdownProductoAbierto) {
                   <div class="selector-producto__menu">
-                    <div class="selector-producto__buscador">
+                    <div class="selector__buscador">
                       <app-icon name="search" aria-hidden="true"></app-icon>
                       <input
                         type="search"
@@ -195,94 +228,121 @@
                         [(ngModel)]="filtroProducto"
                         />
                     </div>
-                      <div class="selector-producto__lista">
-                        @for (producto of productosFiltrados; track producto) {
-                          <button
-                            type="button"
-                            class="selector-producto__item"
-                            (click)="seleccionarProductoId(producto)"
-                            >
-                            {{ producto.nombre }}
-                          </button>
-                        }
-                        @if (productosFiltrados.length === 0) {
-                          <p>No hay productos</p>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-                <button class="boton boton--secundario" (click)="abrirModalProducto()">
-                  + Nuevo producto
-                </button>
-              </div>
-              </div>
-              <div class="modal__grid modal__grid--valores">
-                @if (!loteEsHuevos) {
-                  <label class="modal__cantidad">
-                    Cantidad
-                    <input type="number" [(ngModel)]="loteForm.cantidad" placeholder="0" />
-                  </label>
-                }
-                @if (loteEsHuevos) {
-                  <label>
-                    Presentacion de ingreso
-                    <select [(ngModel)]="loteForm.presentacionIngreso" (ngModelChange)="actualizarCantidadBaseHuevos()">
-                      @for (presentacion of presentacionesHuevo; track presentacion) {
-                        <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+                    <div class="selector-producto__lista">
+                      @for (producto of productosFiltrados; track producto) {
+                        <button
+                          type="button"
+                          class="selector-producto__item"
+                          (click)="seleccionarProductoId(producto)"
+                          >
+                          {{ producto.nombre }}
+                        </button>
                       }
-                    </select>
-                  </label>
-                }
-                @if (loteEsHuevos) {
-                  <label class="modal__cantidad">
-                    Cantidad comprada
-                    <input type="number" [(ngModel)]="loteForm.cantidadPresentacion" (ngModelChange)="actualizarCantidadBaseHuevos()" placeholder="0" />
-                  </label>
-                }
-                @if (loteEsHuevos) {
-                  <label>
-                    Stock calculado
-                    <input type="text" [value]="(loteForm.cantidad || 0) + ' huevos'" disabled />
-                  </label>
-                }
-                @if (!loteEsHuevos) {
-                  <label>
-                    Costo por unidad/kg (S/)
-                    <input type="number" [(ngModel)]="loteForm.costoKilo" placeholder="0.00" />
-                  </label>
-                }
-                @if (loteEsHuevos) {
-                  <label>
-                    Costo total compra (S/)
-                    <input type="number" [(ngModel)]="loteForm.costoTotalHuevos" (ngModelChange)="actualizarCantidadBaseHuevos()" placeholder="0.00" />
-                    @if (costoUnitarioCalculadoHuevos !== null) {
-                      <small>
-                        Costo unitario exacto: S/ {{ costoUnitarioCalculadoHuevos | number : '1.2-6' }}
-                      </small>
-                    }
-                  </label>
-                }
-                @if (!loteEsHuevos) {
-                  <label>
-                    Precio de venta (S/)
-                    <input type="number" [(ngModel)]="loteForm.precioVenta" placeholder="0.00" />
-                  </label>
+                      @if (productosFiltrados.length === 0) {
+                        <p class="selector__vacio">No hay productos coincidentes.</p>
+                      }
+                    </div>
+                  </div>
                 }
               </div>
-              @if (mensajeError) {
-                <p class="modal__error">{{ mensajeError }}</p>
-              }
-              <div class="modal__acciones">
-                <button class="boton boton--primario" (click)="guardarLote()">
-                  {{ loteEnEdicion ? 'Actualizar lote' : 'Guardar lote' }}
-                </button>
-              </div>
+              <button type="button" class="boton boton--nuevo-producto" (click)="abrirModalProducto()">
+                <app-icon name="plus"></app-icon>
+                Nuevo producto
+              </button>
             </div>
           </div>
-        }
 
-        @if (mostrarModalProducto) {
+          <div class="modal__grid modal__grid--valores">
+            @if (!loteEsHuevos) {
+              <label class="modal__cantidad">
+                <span class="campo__etiqueta">Cantidad</span>
+                <input type="number" [(ngModel)]="loteForm.cantidad" min="0" placeholder="0" />
+              </label>
+            }
+            @if (loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Presentación de ingreso</span>
+                <select [(ngModel)]="loteForm.presentacionIngreso" (ngModelChange)="actualizarCantidadBaseHuevos()">
+                  @for (presentacion of presentacionesHuevo; track presentacion) {
+                    <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @if (loteEsHuevos) {
+              <label class="modal__cantidad">
+                <span class="campo__etiqueta">Cantidad comprada</span>
+                <input type="number" [(ngModel)]="loteForm.cantidadPresentacion" min="0" (ngModelChange)="actualizarCantidadBaseHuevos()" placeholder="0" />
+              </label>
+            }
+            @if (loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Stock calculado</span>
+                <input type="text" [value]="(loteForm.cantidad || 0) + ' huevos'" disabled />
+              </label>
+            }
+            @if (!loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Costo por unidad/kg (S/)</span>
+                <input type="number" [(ngModel)]="loteForm.costoKilo" min="0" step="0.01" placeholder="0.00" />
+              </label>
+            }
+            @if (loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Costo total de compra (S/)</span>
+                <input type="number" [(ngModel)]="loteForm.costoTotalHuevos" min="0" step="0.01" (ngModelChange)="actualizarCantidadBaseHuevos()" placeholder="0.00" />
+                @if (costoUnitarioCalculadoHuevos !== null) {
+                  <small class="campo__ayuda">Costo unitario: S/ {{ costoUnitarioCalculadoHuevos | number : '1.2-6' }}</small>
+                }
+              </label>
+            }
+            <label>
+              <span class="campo__etiqueta">Precio de venta (S/)</span>
+              <input type="number" [(ngModel)]="loteForm.precioVenta" min="0" step="0.01" placeholder="0.00" />
+            </label>
+          </div>
+
+          @if (productoSeleccionado) {
+            <div class="precio-referencia" [class.precio-referencia--alerta]="precioVentaDebajoDelMinimo">
+              <div>
+                <span>Precio actual</span>
+                <strong>{{ precioVentaActualProducto === null ? 'Sin precio anterior' : ('S/ ' + (precioVentaActualProducto | number : '1.2-2')) }}</strong>
+              </div>
+              <div>
+                <span>Stock anterior</span>
+                <strong>{{ stockAnteriorProducto | number : '1.0-2' }}</strong>
+              </div>
+              <div>
+                <span>Precio mínimo sin pérdida</span>
+                <strong>{{ precioMinimoSinPerdida === null ? 'Completa cantidad y costo' : ('S/ ' + (precioMinimoSinPerdida | number : '1.2-2')) }}</strong>
+              </div>
+              @if (precioMinimoSinPerdida !== null) {
+                <button type="button" (click)="usarPrecioMinimo()">Usar mínimo</button>
+              }
+            </div>
+          }
+        </section>
+
+        @if (mensajeError) {
+          <p class="modal__error">
+            <app-icon name="circle-alert"></app-icon>
+            <span>{{ mensajeError }}</span>
+          </p>
+        }
+      </div>
+
+      <footer class="modal__acciones">
+        <button type="button" class="boton boton--cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button type="button" class="boton boton--primario" (click)="guardarLote()">
+          <app-icon name="save"></app-icon>
+          {{ loteEnEdicion ? 'Actualizar lote' : 'Guardar lote' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (mostrarModalProducto) {
           <div class="modal">
             <div class="modal__contenido">
               <header class="modal__encabezado">

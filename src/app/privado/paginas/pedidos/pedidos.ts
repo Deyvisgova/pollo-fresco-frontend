@@ -1,4 +1,5 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
+import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { CommonModule } from '@angular/common';
 import {
@@ -318,6 +319,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     private readonly http: HttpClient,
     private readonly sesionServicio: SesionServicio,
     private readonly router: Router,
+    private readonly confirmacionServicio: ConfirmacionServicio,
   ) {}
 
   ngOnInit(): void {
@@ -544,8 +546,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           coincidePedido
         );
       });
-      this.pedidosFiltrados = this.cuentasFiltradas.flatMap(
-        (cuenta) => cuenta.pedidos ?? [],
+      this.pedidosFiltrados = this.ordenarPedidosMasRecientes(
+        this.cuentasFiltradas.flatMap((cuenta) => cuenta.pedidos ?? []),
       );
       return;
     }
@@ -558,7 +560,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       ? new Date(`${this.filtroFechaHastaRegistros}T23:59:59`)
       : null;
 
-    this.pedidosFiltrados = this.pedidos.filter((pedido) => {
+    this.pedidosFiltrados = this.ordenarPedidosMasRecientes(this.pedidos.filter((pedido) => {
       // Fuente principal del nombre mostrado en la tabla y tarjetas del pedido.
       const nombreCliente =
         `${pedido.cliente?.nombres ?? ''} ${pedido.cliente?.apellidos ?? ''}`
@@ -636,6 +638,19 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         coincideFechaDesde &&
         coincideFechaHasta
       );
+    }));
+  }
+
+  private ordenarPedidosMasRecientes(pedidos: PedidoDelivery[]): PedidoDelivery[] {
+    return [...pedidos].sort((a, b) => {
+      const fechaA = a.fecha_hora_creacion ? new Date(a.fecha_hora_creacion).getTime() : 0;
+      const fechaB = b.fecha_hora_creacion ? new Date(b.fecha_hora_creacion).getTime() : 0;
+
+      if (fechaA !== fechaB) {
+        return fechaB - fechaA;
+      }
+
+      return Number(b.pedido_id ?? 0) - Number(a.pedido_id ?? 0);
     });
   }
 
@@ -939,8 +954,21 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  eliminarLineaDetalle(index: number): void {
+  async eliminarLineaDetalle(index: number): Promise<void> {
     if (index < 0 || index >= this.detalles.length) {
+      return;
+    }
+
+    const detalle = this.detalles[index];
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Quitar producto',
+      mensaje: `¿Deseas quitar ${detalle.descripcion || 'este producto'} del pedido?`,
+      detalle: 'La cantidad y el importe de esta línea dejarán de formar parte del pedido.',
+      textoConfirmar: 'Sí, quitar',
+      tipo: 'peligro',
+      icono: 'trash-2'
+    });
+    if (!confirmado) {
       return;
     }
 
@@ -1094,10 +1122,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       mesa: null,
       fecha_hora_creacion: this.fechaHoraCreacion,
       detalles: detallesValidos.map((item) => ({
+        producto_id: item.productoId,
         cantidad: this.cantidadBaseDetalle(item),
         unidad: this.esDetalleHuevos(item) ? 'UND' : item.unidad,
         descripcion: this.descripcionDetallePedido(item),
         precio_unitario: this.precioUnitarioDetalle(item),
+        presentacion_venta: this.esDetalleHuevos(item) ? (item.presentacionVenta ?? 'UNIDAD') : null,
+        cantidad_presentacion: this.esDetalleHuevos(item) ? Number(item.cantidad ?? 0) : null,
+        factor_conversion: this.esDetalleHuevos(item) ? this.factorPresentacion(item.presentacionVenta) : null,
       })),
     };
 
@@ -1107,12 +1139,9 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       })
       .subscribe({
         next: (pedidoCreado) => {
-          this.enviarFilasAVentasDiarias(
-            detallesValidos,
-            pedidoCreado.pedido_id,
-          );
           this.guardandoPedido = false;
           this.reiniciarFormularioPedido();
+          this.cargarStockDisponible();
           this.cargarPedidos('vendedor');
         },
         error: (error) => {
@@ -1500,10 +1529,24 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  cambiarEstadoDelivery(pedido: PedidoDelivery, estadoId: 2 | 5): void {
+  async cambiarEstadoDelivery(pedido: PedidoDelivery, estadoId: 2 | 5): Promise<void> {
     if (!this.pedidoDisponibleParaGestion(pedido)) {
       this.mensajeError = 'Este pedido está asignado a otro delivery.';
       return;
+    }
+
+    if (estadoId === 5) {
+      const confirmado = await this.confirmacionServicio.confirmar({
+        titulo: 'Marcar como no entregado',
+        mensaje: `¿Deseas marcar el pedido #${pedido.pedido_id} como no entregado?`,
+        detalle: 'No se registrará un cobro y el administrador podrá revisar la incidencia.',
+        textoConfirmar: 'Sí, marcar',
+        tipo: 'advertencia',
+        icono: 'circle-alert'
+      });
+      if (!confirmado) {
+        return;
+      }
     }
 
     const motivo = estadoId === 5 ? 'No entregado por delivery' : null;
@@ -1531,6 +1574,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
               : 'Pedido marcado como no entregado.',
             'success',
           );
+          this.cargarStockDisponible();
           this.recargarVistaActual();
         },
         error: (error) => {
@@ -1709,7 +1753,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  guardarEstadoYPago(): void {
+  async guardarEstadoYPago(): Promise<void> {
     if (!this.pedidoSeleccionado) {
       return;
     }
@@ -1725,6 +1769,21 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       this.mensajeError =
         'Un pedido cancelado o no entregado no puede registrar un pago.';
       return;
+    }
+
+    if (estadoSinCobro) {
+      const cancelado = this.estadoDestino === 3;
+      const confirmado = await this.confirmacionServicio.confirmar({
+        titulo: cancelado ? 'Cancelar pedido' : 'Marcar como no entregado',
+        mensaje: `¿Deseas ${cancelado ? 'cancelar' : 'marcar como no entregado'} el pedido #${this.pedidoSeleccionado.pedido_id}?`,
+        detalle: 'No se registrará ningún cobro y el cambio quedará guardado en el historial.',
+        textoConfirmar: cancelado ? 'Sí, cancelar pedido' : 'Sí, marcar',
+        tipo: cancelado ? 'peligro' : 'advertencia',
+        icono: cancelado ? 'circle-x' : 'circle-alert'
+      });
+      if (!confirmado) {
+        return;
+      }
     }
 
     const saldo = this.obtenerSaldoPendiente(this.pedidoSeleccionado);

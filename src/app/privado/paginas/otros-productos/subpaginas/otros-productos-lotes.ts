@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 import { FechaCalendarioComponent } from '../../../../compartido/fecha-calendario/fecha-calendario';
+import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 
 interface LoteRegistro {
   compraLoteId: number;
@@ -129,7 +130,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly sesionServicio: SesionServicio
+    private readonly sesionServicio: SesionServicio,
+    private readonly confirmacionServicio: ConfirmacionServicio
   ) {}
 
   ngOnInit(): void {
@@ -215,7 +217,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
         next: (producto) => {
           this.productos = [...this.productos, producto];
           this.loteForm.productoId = producto.id;
-          this.filtroProducto = producto.nombre;
+          this.filtroProducto = '';
           this.cerrarModalProducto();
         },
         error: () => {
@@ -238,26 +240,39 @@ export class PrivadoOtrosProductosLotes implements OnInit {
   }
 
   toggleDropdownProducto(): void {
-    this.dropdownProductoAbierto = !this.dropdownProductoAbierto;
+    const abrir = !this.dropdownProductoAbierto;
+    this.dropdownProductoAbierto = abrir;
+    this.dropdownProveedorAbierto = false;
+    if (abrir) {
+      this.filtroProducto = '';
+    }
   }
 
   toggleDropdownProveedor(): void {
-    this.dropdownProveedorAbierto = !this.dropdownProveedorAbierto;
+    const abrir = !this.dropdownProveedorAbierto;
+    this.dropdownProveedorAbierto = abrir;
+    this.dropdownProductoAbierto = false;
+    if (abrir) {
+      this.filtroProveedor = '';
+    }
   }
 
   seleccionarProductoId(producto: Producto): void {
     this.loteForm.productoId = producto.id;
-    this.filtroProducto = producto.nombre;
+    this.filtroProducto = '';
     this.dropdownProductoAbierto = false;
     if (producto.grupo_venta === 'HUEVOS') {
       this.loteForm.presentacionIngreso = this.loteForm.presentacionIngreso || 'JAVA';
       this.actualizarCantidadBaseHuevos();
     }
+    if (!this.loteEnEdicion) {
+      this.loteForm.precioVenta = this.precioVentaActualProducto;
+    }
   }
 
   seleccionarProveedor(proveedor: ProveedorApi): void {
     this.loteForm.proveedorId = proveedor.proveedor_id;
-    this.filtroProveedor = this.formatearProveedor(proveedor);
+    this.filtroProveedor = '';
     this.dropdownProveedorAbierto = false;
   }
 
@@ -302,6 +317,63 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     return this.productoSeleccionado?.grupo_venta === 'HUEVOS';
   }
 
+  get precioVentaActualProducto(): number | null {
+    if (!this.loteForm.productoId) {
+      return null;
+    }
+    return this.lotes.find((lote) =>
+      lote.productoId === this.loteForm.productoId && lote.estado === 'ABIERTO'
+    )?.precioVenta ?? null;
+  }
+
+  get stockAnteriorProducto(): number {
+    return this.lotesAnterioresProducto.reduce((total, lote) => total + Number(lote.cantidad || 0), 0);
+  }
+
+  get precioMinimoSinPerdida(): number | null {
+    const cantidadNueva = Number(this.loteForm.cantidad ?? 0);
+    const costoUnitarioNuevo = Number(this.loteForm.costoKilo ?? 0);
+    const costoTotalNuevo = this.loteEsHuevos
+      ? Number(this.loteForm.costoTotalHuevos ?? 0)
+      : cantidadNueva * costoUnitarioNuevo;
+    if (!this.loteForm.productoId || cantidadNueva <= 0 || costoTotalNuevo < 0) {
+      return null;
+    }
+
+    const costoAnterior = this.lotesAnterioresProducto.reduce(
+      (total, lote) => total + Number(lote.cantidad || 0) * Number(lote.costoKilo || 0),
+      0
+    );
+    const cantidadTotal = this.stockAnteriorProducto + cantidadNueva;
+    if (cantidadTotal <= 0) {
+      return null;
+    }
+    return Math.ceil(((costoAnterior + costoTotalNuevo) / cantidadTotal) * 100) / 100;
+  }
+
+  get precioVentaDebajoDelMinimo(): boolean {
+    const minimo = this.precioMinimoSinPerdida;
+    const precio = Number(this.loteForm.precioVenta ?? 0);
+    return minimo !== null && precio + 0.0001 < minimo;
+  }
+
+  usarPrecioMinimo(): void {
+    if (this.precioMinimoSinPerdida !== null) {
+      this.loteForm.precioVenta = this.precioMinimoSinPerdida;
+    }
+  }
+
+  private get lotesAnterioresProducto(): LoteRegistro[] {
+    if (!this.loteForm.productoId) {
+      return [];
+    }
+    return this.lotes.filter((lote) =>
+      lote.productoId === this.loteForm.productoId
+      && lote.estado === 'ABIERTO'
+      && lote.compraLoteId !== this.loteEnEdicion?.compraLoteId
+    );
+  }
+
   presentacionesHuevo = [
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
@@ -338,7 +410,6 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       (cantidadPresentacion * this.factorPresentacion(this.loteForm.presentacionIngreso)).toFixed(2)
     );
     this.loteForm.costoKilo = this.costoUnitarioCalculadoHuevos;
-    this.loteForm.precioVenta = 0;
   }
 
   guardarLote(): void {
@@ -346,8 +417,12 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       this.actualizarCantidadBaseHuevos();
     }
 
-    if (!this.loteForm.productoId || !this.loteForm.cantidad || !this.loteForm.proveedorId || this.loteForm.costoKilo === null || this.loteForm.costoKilo < 0 || !this.loteForm.codigoComprobante.trim()) {
+    if (!this.loteForm.productoId || !this.loteForm.cantidad || !this.loteForm.proveedorId || this.loteForm.costoKilo === null || this.loteForm.costoKilo < 0 || this.loteForm.precioVenta === null || !this.loteForm.codigoComprobante.trim()) {
       this.mensajeError = 'Completa todos los campos obligatorios del lote y detalle.';
+      return;
+    }
+    if (this.precioVentaDebajoDelMinimo) {
+      this.mensajeError = `El precio de venta no puede ser menor a S/ ${(this.precioMinimoSinPerdida ?? 0).toFixed(2)} para evitar pérdidas.`;
       return;
     }
 
@@ -403,8 +478,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
         }
         this.cerrarModal();
       },
-      error: () => {
-        this.mensajeError = 'No pudimos guardar el lote. Revisa los datos e intenta nuevamente.';
+      error: (error) => {
+        this.mensajeError = error?.error?.message || 'No pudimos guardar el lote. Revisa los datos e intenta nuevamente.';
       }
     });
   }
@@ -416,8 +491,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
 
     this.loteEnEdicion = lote;
     this.mostrarModal = true;
-    this.filtroProducto = lote.nombre;
-    this.filtroProveedor = lote.proveedorNombre;
+    this.filtroProducto = '';
+    this.filtroProveedor = '';
     this.dropdownProductoAbierto = false;
     this.dropdownProveedorAbierto = false;
     this.loteForm = {
@@ -434,54 +509,37 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     };
   }
 
-  inhabilitarLote(lote: LoteRegistro): void {
+  async inhabilitarLote(lote: LoteRegistro): Promise<void> {
     if (lote.estado === 'CERRADO') {
       return;
     }
 
-    const swal = (window as unknown as { Swal?: { fire: (options: Record<string, unknown>) => Promise<{ isConfirmed: boolean }> } }).Swal;
-    if (!swal) {
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Inhabilitar lote',
+      mensaje: `¿Deseas inhabilitar el lote ${lote.numeroLote} de ${lote.nombre}?`,
+      detalle: 'Permanecerá en el historial, pero ya no podrá utilizarse ni editarse.',
+      textoConfirmar: 'Sí, inhabilitar',
+      tipo: 'advertencia',
+      icono: 'circle-alert'
+    });
+    if (!confirmado) {
       return;
     }
 
-    swal
-      .fire({
-        title: 'Inhabilitar lote',
-        text: 'El lote permanecerá en el historial, pero ya no podrá utilizarse ni editarse.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, inhabilitar',
-        cancelButtonText: 'Cancelar'
-      })
-      .then((resultado) => {
-        if (!resultado.isConfirmed) {
-          return;
+    const headers = this.obtenerHeaders();
+    this.http
+      .patch(`/api/otros-productos/lotes/${lote.compraLoteId}/inhabilitar`, {}, { headers })
+      .subscribe({
+        next: () => {
+          this.lotes = this.lotes.map((item) =>
+            item.compraLoteId === lote.compraLoteId
+              ? { ...item, estado: 'CERRADO' }
+              : item
+          );
+        },
+        error: () => {
+          this.mensajeError = 'No pudimos inhabilitar el lote. Intenta nuevamente.';
         }
-        const headers = this.obtenerHeaders();
-        this.http
-          .patch(`/api/otros-productos/lotes/${lote.compraLoteId}/inhabilitar`, {}, { headers })
-          .subscribe({
-            next: () => {
-              this.lotes = this.lotes.map((item) =>
-                item.compraLoteId === lote.compraLoteId
-                  ? { ...item, estado: 'CERRADO' }
-                  : item
-              );
-              swal.fire({
-                title: 'Inhabilitado',
-                text: 'El lote se inhabilitó y permanece disponible en el historial.',
-                icon: 'success',
-              });
-            },
-            error: () => {
-              this.mensajeError = 'No pudimos inhabilitar el lote. Intenta nuevamente.';
-              swal.fire({
-                title: 'Error',
-                text: 'No se pudo inhabilitar el lote.',
-                icon: 'error',
-              });
-            }
-          });
       });
   }
 

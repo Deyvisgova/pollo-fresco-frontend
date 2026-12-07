@@ -7,3 +7,8 @@
 /* El contenedor dibuja el unico foco visible; el input no hereda el foco global. */
 .campo__control input:focus,
 .campo__control input:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+
+.requisitos small{color:#74837d;transition:color .18s ease}
+.requisitos i{width:17px;height:17px;display:grid;place-items:center;flex:0 0 17px;border:1px solid #c7d7d0;border-radius:50%;background:#fff;color:transparent;font-size:.58rem;font-style:normal;font-weight:900;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.requisitos small.cumplido{color:#176f52;font-weight:800}
+.requisitos small.cumplido i{border-color:#8bc7ae;background:#dceee6;color:#176f52}

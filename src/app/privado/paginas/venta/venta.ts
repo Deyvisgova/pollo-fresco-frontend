@@ -8,6 +8,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
+import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { forkJoin } from 'rxjs';
 
 type TipoComprobante = 'factura' | 'boleta' | 'nota-venta';
@@ -66,6 +67,7 @@ interface FilaVentaDiariaPayload {
   origen?: string | null;
   presentacion_venta?: PresentacionHuevo | null;
   cantidad_presentacion?: number | null;
+  factor_conversion?: number | null;
 }
 
 interface MetodoPago {
@@ -191,7 +193,8 @@ export class PrivadoVenta implements OnInit {
     private readonly http: HttpClient,
     private readonly sesionServicio: SesionServicio,
     private readonly route: ActivatedRoute,
-    private readonly location: Location
+    private readonly location: Location,
+    private readonly confirmacionServicio: ConfirmacionServicio
   ) {}
 
   ngOnInit(): void {
@@ -432,7 +435,22 @@ export class PrivadoVenta implements OnInit {
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
-  eliminarDetalle(index: number): void {
+  async eliminarDetalle(index: number): Promise<void> {
+    const detalle = this.detalles[index];
+    if (!detalle) {
+      return;
+    }
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Quitar producto',
+      mensaje: `¿Deseas quitar ${detalle.descripcion || 'este producto'} de la venta?`,
+      detalle: 'La cantidad y el importe de esta línea dejarán de formar parte de la venta.',
+      textoConfirmar: 'Sí, quitar',
+      tipo: 'peligro',
+      icono: 'trash-2'
+    });
+    if (!confirmado) {
+      return;
+    }
     this.detalles = this.detalles.filter((_, i) => i !== index);
   }
 
@@ -483,7 +501,8 @@ export class PrivadoVenta implements OnInit {
         producto_id: item.productoId ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.trim().toLowerCase())?.id ?? null,
         grupo_venta: item.grupoVenta ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.trim().toLowerCase())?.grupo_venta ?? null,
         presentacion_venta: this.esDetalleHuevos(item) ? item.presentacionVenta ?? 'UNIDAD' : null,
-        cantidad_presentacion: this.esDetalleHuevos(item) ? Number(item.cantidad ?? 0) : null
+         cantidad_presentacion: this.esDetalleHuevos(item) ? Number(item.cantidad ?? 0) : null,
+         factor_conversion: this.esDetalleHuevos(item) ? this.factorPresentacion(item.presentacionVenta) : null
       }));
 
     if (!detallesValidos.length) {
@@ -522,9 +541,6 @@ export class PrivadoVenta implements OnInit {
         this.mostrarModalVoucher = true;
         if (!venta.serie.startsWith('NV') && !venta.serie.startsWith('B')) {
           this.enviarSunat();
-        }
-        if (this.pedidoOrigenId === null) {
-          this.sincronizarConVentasDiarias(detallesValidos);
         }
         this.limpiarFormularioVenta();
       },

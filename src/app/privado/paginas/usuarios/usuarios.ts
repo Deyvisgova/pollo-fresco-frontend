@@ -1,6 +1,7 @@
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
+import { contrasenaEsSegura, evaluarSeguridadContrasena } from '../../../compartido/seguridad-contrasena';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -290,10 +291,26 @@ export class PrivadoUsuarios implements OnInit {
     });
   }
 
-  cambiarEstado(usuario: UsuarioApi): void {
+  async cambiarEstado(usuario: UsuarioApi): Promise<void> {
+    const activar = !usuario.activo;
+    const nombre = `${usuario.nombres} ${usuario.apellidos ?? ''}`.trim() || usuario.usuario;
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: activar ? 'Activar usuario' : 'Inhabilitar usuario',
+      mensaje: `¿Deseas ${activar ? 'activar' : 'inhabilitar'} a ${nombre}?`,
+      detalle: activar
+        ? 'La persona recuperará el acceso al sistema según sus permisos.'
+        : 'La persona ya no podrá ingresar, pero su historial permanecerá registrado.',
+      textoConfirmar: activar ? 'Sí, activar' : 'Sí, inhabilitar',
+      tipo: activar ? 'normal' : 'advertencia',
+      icono: 'power'
+    });
+    if (!confirmado) {
+      return;
+    }
+
     const actualizado = {
       ...usuario,
-      activo: !usuario.activo
+      activo: activar
     };
     const payload = this.crearPayloadDesdeUsuario(actualizado);
 
@@ -363,7 +380,11 @@ export class PrivadoUsuarios implements OnInit {
     if (this.modoEdicion && !this.formulario.password) {
       return true;
     }
-    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(this.formulario.password);
+    return contrasenaEsSegura(this.formulario.password);
+  }
+
+  get seguridadPassword() {
+    return evaluarSeguridadContrasena(this.formulario.password);
   }
 
   get formularioValido(): boolean {

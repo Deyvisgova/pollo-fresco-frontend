@@ -296,7 +296,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     this.mensajeError = '';
     const headers = this.obtenerHeaders();
     this.http
-      .get<ProductoApi[]>('/api/otros-productos/productos?incluir_inactivos=1', { headers })
+      .get<ProductoApi[]>('/api/otros-productos/productos?incluir_inactivos=1&orden=recientes', { headers })
       .subscribe({
         next: (productos) => {
           this.productos = productos.map((producto) => ({

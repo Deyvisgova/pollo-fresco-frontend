@@ -6,6 +6,7 @@ import { Subject, debounceTime } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 
 type GrupoVenta = 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
 
@@ -34,10 +35,13 @@ interface VentaDiariaItem {
   productoNombre: string;
   grupoVenta: GrupoVenta | null;
   pedidoId: number | null;
+  comprobanteId: number | null;
   origen: string | null;
+  estado: 'ACTIVA' | 'ANULADA';
   filtroProducto: string;
   dropdownAbierto: boolean;
   cantidad: string;
+  cantidadReservada: number;
   precio: string;
   presentacionVenta: PresentacionHuevo;
 }
@@ -52,6 +56,9 @@ interface VentaCerradaItem {
   precio: number;
   total: number;
   categoria: GrupoVenta;
+  origen: string;
+  estado: 'ACTIVA' | 'ANULADA';
+  motivoAnulacion: string | null;
 }
 
 interface CierreHistorico {
@@ -76,7 +83,10 @@ interface EstadoVentaApi {
     usuario_nombre?: string | null;
     cerrado_en: string | null;
     pedido_id?: number | null;
+    comprobante_venta_id?: number | null;
     origen?: string | null;
+    estado?: 'ACTIVA' | 'ANULADA';
+    motivo_anulacion?: string | null;
     presentacion_venta?: PresentacionHuevo | null;
     cantidad_presentacion?: number | null;
     factor_conversion?: number | null;
@@ -94,6 +104,9 @@ interface EstadoVentaApi {
       precio: number;
       total: number;
       grupo_venta: GrupoVenta;
+      origen?: string | null;
+      estado?: 'ACTIVA' | 'ANULADA';
+      motivo_anulacion?: string | null;
     }>;
   }>;
 }
@@ -172,7 +185,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly sesionServicio: SesionServicio
+    private readonly sesionServicio: SesionServicio,
+    private readonly confirmacionServicio: ConfirmacionServicio
   ) {}
 
   ngOnInit(): void {
@@ -254,10 +268,13 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       productoNombre: '',
       grupoVenta: null,
       pedidoId: null,
-      origen: null,
+      comprobanteId: null,
+      origen: 'MANUAL',
+      estado: 'ACTIVA',
       filtroProducto: '',
       dropdownAbierto: false,
       cantidad: '',
+      cantidadReservada: 0,
       precio: '',
       presentacionVenta: 'UNIDAD'
     };
@@ -277,14 +294,25 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
   agregarFila(): void {
     const fechaHoraFila = this.obtenerFechaHoraLocalInput();
-    this.ventas = [...this.ventas, this.crearFilaVacia(fechaHoraFila)];
-    const indice = this.ventas.length - 1;
-    setTimeout(() => this.enfocarFilaNueva(indice));
+    this.cerrarDropdownProducto();
+    this.ventas = [this.crearFilaVacia(fechaHoraFila), ...this.ventas];
+    setTimeout(() => this.enfocarFilaNueva(0));
   }
 
-  quitarFila(index: number): void {
+  async quitarFila(index: number): Promise<void> {
     const fila = this.ventas[index];
     if (!fila || this.esFilaAutomatica(fila)) {
+      return;
+    }
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Quitar venta',
+      mensaje: `¿Deseas quitar ${fila.productoNombre || 'esta fila'} de Ventas diarias?`,
+      detalle: fila.ventaId ? 'La venta guardada se retirará y el stock se volverá a calcular.' : 'Se perderán los datos escritos en esta fila.',
+      textoConfirmar: 'Sí, quitar',
+      tipo: 'peligro',
+      icono: 'trash-2'
+    });
+    if (!confirmado) {
       return;
     }
     this.registrarEliminacion(fila);
@@ -305,9 +333,20 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     this.programarGuardado();
   }
 
-  limpiarFila(index: number): void {
+  async limpiarFila(index: number): Promise<void> {
     const fila = this.ventas[index];
     if (!fila || this.esFilaAutomatica(fila)) {
+      return;
+    }
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Limpiar fila',
+      mensaje: `¿Deseas limpiar los datos de ${fila.productoNombre || 'esta fila'}?`,
+      detalle: 'Se borrarán el producto, la cantidad y el precio ingresados.',
+      textoConfirmar: 'Sí, limpiar',
+      tipo: 'advertencia',
+      icono: 'rotate-ccw'
+    });
+    if (!confirmado) {
       return;
     }
     this.registrarEliminacion(fila);
@@ -334,13 +373,13 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       return null;
     }
 
-    const stockDisponible = this.stockDisponiblePorProducto.get(fila.productoId);
-    if (stockDisponible == null) {
+    if (!this.stockDisponiblePorProducto.has(fila.productoId)) {
       return null;
     }
 
+    const stockDisponible = this.stockDisponibleFormulario(fila.productoId);
     const totalEnFormulario = this.ventas.reduce((acc, item) => {
-      if (item.productoId !== fila.productoId) {
+      if (item.productoId !== fila.productoId || this.esFilaAutomatica(item)) {
         return acc;
       }
       return acc + this.cantidadBaseFila(item);
@@ -446,7 +485,14 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   }
 
   private stockDisponibleFormulario(productoId: number): number {
-    return this.stockDisponiblePorProducto.get(productoId) ?? 0;
+    const disponibleReal = this.stockDisponiblePorProducto.get(productoId) ?? 0;
+    const yaReservadoPorFilasEditables = this.ventas.reduce((total, fila) => {
+      if (fila.productoId !== productoId || this.esFilaAutomatica(fila)) {
+        return total;
+      }
+      return total + fila.cantidadReservada;
+    }, 0);
+    return disponibleReal + yaReservadoPorFilasEditables;
   }
   private actualizarAdvertenciaStock(index: number): void {
     const fila = this.ventas[index];
@@ -481,7 +527,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     if (campo === 'cantidad') {
       const stockDisponible = fila.productoId ? this.stockDisponibleFormulario(fila.productoId) : null;
       const totalProducto = fila.productoId
-        ? this.ventas.reduce((acc, item) => item.productoId === fila.productoId ? acc + this.cantidadBaseFila(item) : acc, 0)
+        ? this.ventas.reduce((acc, item) => item.productoId === fila.productoId && !this.esFilaAutomatica(item) ? acc + this.cantidadBaseFila(item) : acc, 0)
         : 0;
 
       if (stockDisponible !== null && totalProducto > stockDisponible) {
@@ -517,7 +563,11 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   }
 
   esFilaAutomatica(venta: VentaDiariaItem): boolean {
-    return venta.origen === 'PEDIDO_DELIVERY';
+    return !!venta.origen && venta.origen !== 'MANUAL';
+  }
+
+  etiquetaOrigen(origen: string | null): string {
+    return ({ PEDIDO_DELIVERY: 'Pedido', BOLETA: 'Boleta', FACTURA: 'Factura', MANUAL: 'Manual' } as Record<string, string>)[origen ?? 'MANUAL'] ?? 'Automática';
   }
 
   factorPresentacion(presentacion: PresentacionHuevo): number {
@@ -531,7 +581,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       : cantidad;
   }
 
-  cerrarDia(): void {
+  async cerrarDia(confirmadoPreviamente = false): Promise<void> {
     if (this.esVendedor) {
       return;
     }
@@ -544,6 +594,20 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     if (!this.puedeCerrarDia) {
       this.notificarError('Agrega al menos una venta válida antes de cerrar el día.');
       return;
+    }
+
+    if (!confirmadoPreviamente) {
+      const confirmado = await this.confirmacionServicio.confirmar({
+        titulo: 'Cerrar ventas del día',
+        mensaje: `¿Deseas cerrar las ventas del ${this.fechaHoy}?`,
+        detalle: 'El día quedará bloqueado para edición hasta que un administrador lo vuelva a abrir.',
+        textoConfirmar: 'Sí, cerrar día',
+        tipo: 'advertencia',
+        icono: 'circle-alert'
+      });
+      if (!confirmado) {
+        return;
+      }
     }
 
     if (this.guardando || this.guardadoPendiente) {
@@ -569,8 +633,20 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     });
   }
 
-  reabrirDia(fecha: string): void {
+  async reabrirDia(fecha: string): Promise<void> {
     if (this.esVendedor) {
+      return;
+    }
+
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Reabrir ventas del día',
+      mensaje: `¿Deseas reabrir las ventas del ${fecha}?`,
+      detalle: 'Los registros de esa fecha volverán a quedar disponibles para edición.',
+      textoConfirmar: 'Sí, reabrir',
+      tipo: 'advertencia',
+      icono: 'rotate-ccw'
+    });
+    if (!confirmado) {
       return;
     }
 
@@ -842,7 +918,9 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     const headers = this.obtenerHeaders();
     this.http.get<ProductoApi[]>('/api/otros-productos/productos', { headers }).subscribe({
       next: (productos) => {
-        this.productos = productos.map((producto) => ({
+        this.productos = productos
+          .filter((producto) => producto.grupo_venta === 'HUEVOS' || producto.grupo_venta === 'CONGELADO')
+          .map((producto) => ({
           id: producto.id,
           nombre: producto.nombre,
           grupo_venta: producto.grupo_venta,
@@ -881,11 +959,14 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
           productoNombre: item.producto_nombre,
           grupoVenta: item.grupo_venta,
           pedidoId: item.pedido_id ?? null,
+          comprobanteId: item.comprobante_venta_id ?? null,
           origen: item.origen ?? null,
+          estado: item.estado ?? 'ACTIVA',
           presentacionVenta: item.presentacion_venta ?? 'UNIDAD',
           filtroProducto: item.producto_nombre,
           dropdownAbierto: false,
           cantidad: String(item.grupo_venta === 'HUEVOS' ? (item.cantidad_presentacion ?? item.cantidad ?? '') : (item.cantidad ?? '')),
+          cantidadReservada: (!item.origen || item.origen === 'MANUAL') ? Number(item.cantidad ?? 0) : 0,
           precio: String(item.precio ?? '')
         }));
 
@@ -893,7 +974,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
           this.fechaHoraActual = filas[0].fechaHora || this.fechaHoraActual;
         }
 
-        const filasCombinadas = [...filas, ...filasIncompletasLocales.filter((fila) => !fila.ventaId)];
+        const filasCombinadas = [
+          ...filasIncompletasLocales.filter((fila) => !fila.ventaId),
+          ...filas
+        ];
         if (this.obtenerFirmaVentas(this.ventas) !== this.obtenerFirmaVentas(filasCombinadas)) {
           this.ventas = filasCombinadas;
         }
@@ -910,7 +994,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
             cantidad: Number(item.cantidad ?? 0),
             precio: Number(item.precio ?? 0),
             total: Number(item.total ?? 0),
-            categoria: item.grupo_venta ?? 'OTROS'
+            categoria: item.grupo_venta ?? 'OTROS',
+            origen: item.origen ?? 'MANUAL',
+            estado: item.estado ?? 'ACTIVA',
+            motivoAnulacion: item.motivo_anulacion ?? null
           }))
         }));
 
@@ -937,7 +1024,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     }
 
     const filasValidas = this.ventas
-      .filter((fila) => fila.productoId && this.parseNumero(fila.cantidad) > 0 && this.parseNumero(fila.precio) >= 0)
+      .filter((fila) => !this.esFilaAutomatica(fila) && fila.productoId && this.parseNumero(fila.cantidad) > 0 && this.parseNumero(fila.precio) >= 0)
       .map((fila) => ({
         venta_op_diaria_id: fila.ventaId,
         client_key: fila.clientKey,
@@ -947,8 +1034,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         presentacion_venta: fila.grupoVenta === 'HUEVOS' ? fila.presentacionVenta : null,
         cantidad_presentacion: fila.grupoVenta === 'HUEVOS' ? this.parseNumero(fila.cantidad) : null,
         fecha_hora: this.formatearFechaHoraApi(fila.fechaHora),
-        pedido_id: fila.pedidoId,
-        origen: fila.origen
+        pedido_id: null,
+        origen: 'MANUAL'
       }));
 
     const idsEliminarEnviados = Array.from(this.idsEliminados);
@@ -971,7 +1058,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         const idsPorClave = new Map((respuesta.filas ?? []).filter((fila) => fila.client_key).map((fila) => [fila.client_key as string, fila.venta_op_diaria_id]));
         this.ventas = this.ventas.map((fila) => ({
           ...fila,
-          ventaId: fila.ventaId ?? idsPorClave.get(fila.clientKey) ?? null
+          ventaId: fila.ventaId ?? idsPorClave.get(fila.clientKey) ?? null,
+          cantidadReservada: this.esFilaAutomatica(fila) ? 0 : this.cantidadBaseFila(fila)
         }));
         for (const clave of this.clavesEliminadas) {
           const id = idsPorClave.get(clave);
@@ -983,13 +1071,14 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         }
         idsEliminarEnviados.forEach((id) => this.idsEliminados.delete(id));
         this.guardando = false;
+        this.cargarProductos();
         if (this.guardadoPendiente) {
           setTimeout(() => this.guardarBorrador());
           return;
         }
         if (this.cierrePendiente) {
           this.cierrePendiente = false;
-          this.cerrarDia();
+          void this.cerrarDia(true);
         }
       },
       error: (error) => {
@@ -1025,7 +1114,9 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       fila.productoNombre,
       fila.grupoVenta,
       fila.pedidoId,
+      fila.comprobanteId,
       fila.origen,
+      fila.estado,
       fila.presentacionVenta,
       fila.cantidad,
       fila.precio

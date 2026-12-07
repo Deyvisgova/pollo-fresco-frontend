@@ -888,3 +888,20 @@
 .confirmacion-sistema__contenido small{background:var(--ui-surface-soft)}
 .confirmacion-sistema__acciones .boton--suave{border:1px solid var(--ui-border);background:var(--ui-surface);color:var(--ui-text)}
 .confirmacion-sistema__acciones .boton--peligro-solido{background:var(--ui-danger-strong);color:var(--ui-on-accent)}
+
+/* Confirmación única del sistema: clara, accesible y consistente en todas las acciones delicadas. */
+.confirmacion-sistema__cerrar{position:absolute;top:13px;right:13px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface);color:var(--ui-text-muted);cursor:pointer;transition:background-color .18s ease,color .18s ease,transform .18s ease}
+.confirmacion-sistema__cerrar:hover{background:var(--ui-surface-soft);color:var(--ui-text);transform:translateY(-1px)}
+.confirmacion-sistema__eyebrow{color:var(--ui-accent);font-size:.62rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.confirmacion-sistema__panel--advertencia .confirmacion-sistema__eyebrow{color:var(--ui-warning)}
+.confirmacion-sistema__panel--peligro .confirmacion-sistema__eyebrow{color:var(--ui-danger)}
+.confirmacion-sistema__campo{grid-column:1/-1;display:grid;gap:7px;padding:12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface-soft)}
+.confirmacion-sistema__campo>span{color:var(--ui-text);font-size:.72rem;font-weight:800}
+.confirmacion-sistema__campo textarea{width:100%;min-height:82px;resize:vertical;padding:10px 11px;border:1px solid var(--ui-border);border-radius:10px;outline:0;background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:.78rem;line-height:1.45}
+.confirmacion-sistema__campo textarea:focus{border-color:var(--ui-success-border);box-shadow:0 0 0 3px rgba(18,169,121,.11)}
+.confirmacion-sistema__campo>small{justify-self:end;color:var(--ui-text-muted);font-size:.62rem}
+.confirmacion-sistema__acciones .boton{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.confirmacion-sistema__acciones .boton:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.confirmacion-sistema__panel--peligro .confirmacion-sistema__contenido small{border:1px solid var(--ui-danger-border);background:var(--ui-danger-soft);color:var(--ui-danger)}
+.confirmacion-sistema__panel--advertencia .confirmacion-sistema__contenido small{border:1px solid var(--ui-warning-border);background:var(--ui-warning-soft);color:var(--ui-warning)}
+@media(max-width:760px){.confirmacion-sistema__cerrar{top:11px;right:11px}.confirmacion-sistema__contenido{padding-right:27px}.confirmacion-sistema__campo{padding:10px}.confirmacion-sistema__acciones .boton--suave{order:2}.confirmacion-sistema__acciones .boton--confirmar,.confirmacion-sistema__acciones .boton--peligro-solido{order:1}}

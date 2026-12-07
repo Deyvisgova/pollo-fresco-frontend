@@ -110,8 +110,6 @@ export class PrivadoGastos implements OnInit {
   anulandoMovimiento = false;
   mensajeError = '';
   mensajeOk = '';
-  movimientoParaAnular: MovimientoGasto | null = null;
-  motivoAnulacion = '';
 
   gastoForm = {
     fondo: 'POLLO_GALLINA' as FondoCodigo,
@@ -361,27 +359,27 @@ export class PrivadoGastos implements OnInit {
     });
   }
 
-  abrirAnulacion(movimiento: MovimientoGasto): void {
+  async abrirAnulacion(movimiento: MovimientoGasto): Promise<void> {
     if (movimiento.tipo === 'COMPRA') {
       this.mensajeError = 'Las compras se corrigen desde su modulo de origen.';
       return;
     }
 
-    this.movimientoParaAnular = movimiento;
-    this.motivoAnulacion = '';
-  }
-
-  cerrarAnulacion(): void {
-    if (this.anulandoMovimiento) return;
-    this.movimientoParaAnular = null;
-    this.motivoAnulacion = '';
-  }
-
-  confirmarAnulacion(): void {
-    const movimiento = this.movimientoParaAnular;
-    const motivo = this.motivoAnulacion.trim();
-    if (!movimiento || !motivo) {
-      this.mensajeError = 'Escribe el motivo de la anulación.';
+    const motivo = await this.confirmacionServicio.solicitarTexto({
+      titulo: `Anular ${movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto'}`,
+      mensaje: `¿Deseas anular “${movimiento.titulo}” por S/ ${Number(movimiento.monto).toFixed(2)}?`,
+      detalle: 'El registro se conservará para trazabilidad, pero dejará de afectar los saldos.',
+      textoConfirmar: 'Confirmar anulación',
+      tipo: 'peligro',
+      icono: 'circle-x',
+      campoTexto: {
+        etiqueta: 'Motivo de la anulación',
+        placeholder: 'Explica por qué se anula este movimiento',
+        requerido: true,
+        maxLength: 300
+      }
+    });
+    if (!motivo) {
       return;
     }
 
@@ -395,8 +393,6 @@ export class PrivadoGastos implements OnInit {
     this.http.patch(url, { motivo }, { headers: this.obtenerHeaders() }).subscribe({
       next: () => {
         this.anulandoMovimiento = false;
-        this.movimientoParaAnular = null;
-        this.motivoAnulacion = '';
         this.mensajeOk = `${etiqueta === 'capital' ? 'Capital' : 'Gasto'} anulado correctamente.`;
         this.cargarResumen();
       },

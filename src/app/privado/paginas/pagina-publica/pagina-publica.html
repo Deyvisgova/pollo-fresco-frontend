@@ -76,7 +76,7 @@
               </div>
               <div class="grid">
                 <label class="archivo archivo--imagen ancho"><app-icono-lucide nombre="upload"/><span><strong>Cargar imagen principal</strong><small>JPG, PNG, WebP o AVIF. Se conserva el archivo completo, sin recorte, deformación ni márgenes añadidos.</small></span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="subirImagenInicio($event)"></label>
-                @if (form.imagen_inicio_url) { <button class="link peligro ancho" type="button" (click)="form.imagen_inicio_url='';modificado()">Quitar imagen</button> }
+                @if (form.imagen_inicio_url) { <button class="link peligro ancho" type="button" (click)="quitarImagenInicio()">Quitar imagen</button> }
               </div>
             </article>
           </section>
