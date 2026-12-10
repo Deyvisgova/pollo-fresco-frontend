@@ -114,6 +114,13 @@
               <option value="OTROS">Otros</option>
             </select>
           </label>
+          @if (formulario.grupoVenta === 'CONGELADO') {
+            <label>
+              Precio fijo por kg (S/)
+              <input type="number" [(ngModel)]="formulario.precioVentaKg" min="0" step="0.01" placeholder="Ej: 18.50" />
+              <small class="campo__ayuda">Se usará automáticamente en ventas y comprobantes.</small>
+            </label>
+          }
           <label class="modal__switch">
             <span>Estado</span>
             <select [(ngModel)]="formulario.activo">

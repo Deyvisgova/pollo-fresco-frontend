@@ -13,6 +13,8 @@ interface LoteRegistro {
   numeroLote: number;
   nombre: string;
   productoId: number;
+  clasificacionHuevoId: number | null;
+  clasificacionHuevoNombre: string | null;
   cantidad: number;
   presentacionIngreso: PresentacionHuevo | null;
   cantidadPresentacion: number | null;
@@ -34,12 +36,14 @@ interface Producto {
   id: number;
   nombre: string;
   grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precio_venta_kg: number | null;
 }
 
 interface ProductoApi {
   id: number;
   nombre: string;
   grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precio_venta_kg: number | null;
 }
 
 interface LoteApi {
@@ -49,6 +53,8 @@ interface LoteApi {
   producto_id: number;
   producto_nombre: string;
   cantidad: number;
+  clasificacion_huevo_id: number | null;
+  clasificacion_huevo_nombre: string | null;
   presentacion_ingreso: PresentacionHuevo | null;
   cantidad_presentacion: number | null;
   factor_conversion: number | null;
@@ -70,12 +76,14 @@ interface LoteForm {
   fechaIngreso: string;
   codigoComprobante: string;
   productoId: number | null;
+  clasificacionHuevoId: number | null;
   cantidad: number | null;
   presentacionIngreso: PresentacionHuevo;
   cantidadPresentacion: number | null;
   costoTotalHuevos: number | null;
   costoKilo: number | null;
   precioVenta: number | null;
+  preciosPresentacion: Record<PresentacionHuevo, number | null>;
   proveedorId: number | null;
 }
 
@@ -102,8 +110,14 @@ export class PrivadoOtrosProductosLotes implements OnInit {
   mostrarModal = false;
   mostrarModalProducto = false;
   filtro = '';
+  filtroEstado: 'TODOS' | 'ABIERTO' | 'CERRADO' = 'TODOS';
+  filtroFechaDesde = '';
+  filtroFechaHasta = '';
+  paginaActual = 1;
+  readonly lotesPorPagina = 10;
   nuevoProducto = '';
   nuevoProductoGrupoVenta: 'HUEVOS' | 'CONGELADO' | 'OTROS' = 'HUEVOS';
+  nuevoProductoPrecioKg: number | null = null;
   filtroProducto = '';
   dropdownProductoAbierto = false;
   filtroProveedor = '';
@@ -111,22 +125,43 @@ export class PrivadoOtrosProductosLotes implements OnInit {
   mensajeError = '';
   productos: Producto[] = [];
   proveedores: ProveedorApi[] = [];
+  clasificacionesHuevo: Array<{ id: number; codigo: string; nombre: string; precios_presentacion?: Record<string, number | string | null> }> = [];
   loteEnEdicion: LoteRegistro | null = null;
 
   loteForm: LoteForm = {
     fechaIngreso: this.obtenerFechaLocalISO(),
     codigoComprobante: '',
     productoId: null,
+    clasificacionHuevoId: null,
     cantidad: null,
     presentacionIngreso: 'JAVA',
     cantidadPresentacion: null,
     costoTotalHuevos: null,
     costoKilo: null,
     precioVenta: null,
+    preciosPresentacion: this.preciosPresentacionVacios(),
     proveedorId: null
   };
 
   lotes: LoteRegistro[] = [];
+
+  readonly presentacionesPrecioHuevo = [
+    { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
+    { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
+    { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    { id: 'MEDIA_JAVA' as PresentacionHuevo, etiqueta: 'Media java', factor: 180 },
+    { id: 'JAVA' as PresentacionHuevo, etiqueta: 'Java', factor: 360 },
+  ];
+
+  preciosPresentacionVacios(): Record<PresentacionHuevo, number | null> {
+    return {
+      UNIDAD: null,
+      MEDIO_CASILLERO: null,
+      CASILLERO: null,
+      MEDIA_JAVA: null,
+      JAVA: null,
+    };
+  }
 
   constructor(
     private readonly http: HttpClient,
@@ -142,12 +177,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
 
   get lotesFiltrados(): LoteRegistro[] {
     const valor = this.filtro.trim().toLowerCase();
-    if (!valor) {
-      return this.lotes;
-    }
-
     return this.lotes.filter((lote) => {
-      return (
+      const coincideTexto = !valor || (
         lote.numeroLote.toString().includes(valor) ||
         lote.nombre.toLowerCase().includes(valor) ||
         lote.proveedorNombre.toLowerCase().includes(valor) ||
@@ -155,7 +186,53 @@ export class PrivadoOtrosProductosLotes implements OnInit {
         lote.fechaIngreso.toLowerCase().includes(valor)
         || lote.codigoComprobante.toLowerCase().includes(valor)
       );
+      const coincideEstado = this.filtroEstado === 'TODOS' || lote.estado === this.filtroEstado;
+      const fecha = lote.fechaIngreso.slice(0, 10);
+      const coincideDesde = !this.filtroFechaDesde || fecha >= this.filtroFechaDesde;
+      const coincideHasta = !this.filtroFechaHasta || fecha <= this.filtroFechaHasta;
+      return coincideTexto && coincideEstado && coincideDesde && coincideHasta;
     });
+  }
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.lotesFiltrados.length / this.lotesPorPagina));
+  }
+
+  get lotesPaginados(): LoteRegistro[] {
+    const inicio = (this.paginaActual - 1) * this.lotesPorPagina;
+    return this.lotesFiltrados.slice(inicio, inicio + this.lotesPorPagina);
+  }
+
+  get primeraFilaPagina(): number {
+    return this.lotesFiltrados.length === 0 ? 0 : (this.paginaActual - 1) * this.lotesPorPagina + 1;
+  }
+
+  get ultimaFilaPagina(): number {
+    return Math.min(this.paginaActual * this.lotesPorPagina, this.lotesFiltrados.length);
+  }
+
+  reiniciarPaginacion(): void {
+    this.paginaActual = 1;
+  }
+
+  limpiarFiltros(): void {
+    this.filtro = '';
+    this.filtroEstado = 'TODOS';
+    this.filtroFechaDesde = '';
+    this.filtroFechaHasta = '';
+    this.paginaActual = 1;
+  }
+
+  irAPagina(pagina: number): void {
+    this.paginaActual = Math.min(Math.max(1, pagina), this.totalPaginas);
+  }
+
+  paginaAnterior(): void {
+    this.irAPagina(this.paginaActual - 1);
+  }
+
+  paginaSiguiente(): void {
+    this.irAPagina(this.paginaActual + 1);
   }
 
   abrirModal(): void {
@@ -170,12 +247,14 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       fechaIngreso: this.obtenerFechaLocalISO(),
       codigoComprobante: '',
       productoId: null,
+      clasificacionHuevoId: null,
       cantidad: null,
       presentacionIngreso: 'JAVA',
       cantidadPresentacion: null,
       costoTotalHuevos: null,
       costoKilo: null,
       precioVenta: null,
+      preciosPresentacion: this.preciosPresentacionVacios(),
       proveedorId: null
     };
   }
@@ -188,6 +267,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     this.mostrarModalProducto = true;
     this.nuevoProducto = '';
     this.nuevoProductoGrupoVenta = 'HUEVOS';
+    this.nuevoProductoPrecioKg = null;
     this.mensajeError = '';
   }
 
@@ -210,14 +290,13 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     this.http
       .post<ProductoApi>(
         '/api/otros-productos/productos',
-        { nombre, grupo_venta: this.nuevoProductoGrupoVenta },
+        { nombre, grupo_venta: this.nuevoProductoGrupoVenta, precio_venta_kg: null },
         { headers }
       )
       .subscribe({
         next: (producto) => {
           this.productos = [...this.productos, producto];
-          this.loteForm.productoId = producto.id;
-          this.filtroProducto = '';
+          this.seleccionarProductoId(producto);
           this.cerrarModalProducto();
         },
         error: () => {
@@ -258,16 +337,50 @@ export class PrivadoOtrosProductosLotes implements OnInit {
   }
 
   seleccionarProductoId(producto: Producto): void {
+    const productoCambio = this.loteForm.productoId !== producto.id;
+    if (productoCambio) {
+      this.limpiarDatosDependientesDelProducto();
+    }
     this.loteForm.productoId = producto.id;
     this.filtroProducto = '';
     this.dropdownProductoAbierto = false;
     if (producto.grupo_venta === 'HUEVOS') {
-      this.loteForm.presentacionIngreso = this.loteForm.presentacionIngreso || 'JAVA';
-      this.actualizarCantidadBaseHuevos();
+      this.cargarClasificacionesHuevo(producto.id);
+      this.loteForm.clasificacionHuevoId = null;
+      this.loteForm.presentacionIngreso = 'JAVA';
     }
     if (!this.loteEnEdicion) {
-      this.loteForm.precioVenta = this.precioVentaActualProducto;
+      this.loteForm.precioVenta = null;
     }
+  }
+
+  private limpiarDatosDependientesDelProducto(): void {
+    this.loteForm.clasificacionHuevoId = null;
+    this.loteForm.cantidad = null;
+    this.loteForm.presentacionIngreso = 'JAVA';
+    this.loteForm.cantidadPresentacion = null;
+    this.loteForm.costoTotalHuevos = null;
+    this.loteForm.costoKilo = null;
+    this.loteForm.precioVenta = null;
+    this.loteForm.preciosPresentacion = this.preciosPresentacionVacios();
+  }
+
+  actualizarPrecioPresentacion(precio: number | null, presentacion: PresentacionHuevo): void {
+    this.loteForm.preciosPresentacion[presentacion] = precio;
+    if (presentacion === 'UNIDAD') {
+      this.loteForm.precioVenta = precio;
+    }
+  }
+
+  cargarPreciosClasificacionHuevo(id: number | null): void {
+    const clasificacion = this.clasificacionesHuevo.find((item) => item.id === Number(id));
+    const precios = this.preciosPresentacionVacios();
+    for (const presentacion of this.presentacionesPrecioHuevo) {
+      const precio = clasificacion?.precios_presentacion?.[presentacion.id];
+      precios[presentacion.id] = precio === null || precio === undefined ? null : Number(precio);
+    }
+    this.loteForm.preciosPresentacion = precios;
+    this.loteForm.precioVenta = precios.UNIDAD;
   }
 
   seleccionarProveedor(proveedor: ProveedorApi): void {
@@ -322,7 +435,9 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       return null;
     }
     return this.lotes.find((lote) =>
-      lote.productoId === this.loteForm.productoId && lote.estado === 'ABIERTO'
+      lote.productoId === this.loteForm.productoId
+      && lote.estado === 'ABIERTO'
+      && (!this.loteEsHuevos || lote.clasificacionHuevoId === this.loteForm.clasificacionHuevoId)
     )?.precioVenta ?? null;
   }
 
@@ -357,10 +472,36 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     return minimo !== null && precio + 0.0001 < minimo;
   }
 
-  usarPrecioMinimo(): void {
-    if (this.precioMinimoSinPerdida !== null) {
-      this.loteForm.precioVenta = this.precioMinimoSinPerdida;
+  get gananciaAnteriorPorKg(): number | null {
+    const cantidad = this.stockAnteriorProducto;
+    const precio = Number(this.loteForm.precioVenta ?? 0);
+    if (cantidad <= 0 || precio <= 0) {
+      return null;
     }
+    const costo = this.lotesAnterioresProducto.reduce(
+      (total, lote) => total + Number(lote.cantidad || 0) * Number(lote.costoKilo || 0),
+      0
+    );
+    return Number((precio - costo / cantidad).toFixed(2));
+  }
+
+  get gananciaAnteriorTotal(): number | null {
+    const porKg = this.gananciaAnteriorPorKg;
+    return porKg === null ? null : Number((porKg * this.stockAnteriorProducto).toFixed(2));
+  }
+
+  get gananciaNuevaPorKg(): number | null {
+    const precio = Number(this.loteForm.precioVenta ?? 0);
+    const costo = Number(this.loteForm.costoKilo ?? 0);
+    if (precio <= 0 || costo < 0 || !this.loteForm.cantidad) {
+      return null;
+    }
+    return Number((precio - costo).toFixed(2));
+  }
+
+  get gananciaNuevaTotal(): number | null {
+    const porKg = this.gananciaNuevaPorKg;
+    return porKg === null ? null : Number((porKg * Number(this.loteForm.cantidad ?? 0)).toFixed(2));
   }
 
   private get lotesAnterioresProducto(): LoteRegistro[] {
@@ -370,6 +511,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     return this.lotes.filter((lote) =>
       lote.productoId === this.loteForm.productoId
       && lote.estado === 'ABIERTO'
+      && (!this.loteEsHuevos || lote.clasificacionHuevoId === this.loteForm.clasificacionHuevoId)
       && lote.compraLoteId !== this.loteEnEdicion?.compraLoteId
     );
   }
@@ -406,6 +548,11 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       return;
     }
     const cantidadPresentacion = Number(this.loteForm.cantidadPresentacion ?? 0);
+    if (!this.loteForm.cantidadPresentacion || cantidadPresentacion <= 0) {
+      this.loteForm.cantidad = null;
+      this.loteForm.costoKilo = null;
+      return;
+    }
     this.loteForm.cantidad = Number(
       (cantidadPresentacion * this.factorPresentacion(this.loteForm.presentacionIngreso)).toFixed(2)
     );
@@ -421,6 +568,10 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       this.mensajeError = 'Completa todos los campos obligatorios del lote y detalle.';
       return;
     }
+    if (this.loteEsHuevos && !this.loteForm.clasificacionHuevoId) {
+      this.mensajeError = 'Selecciona el tamaño del huevo: Pequeño, Mediano o Extra.';
+      return;
+    }
     if (this.precioVentaDebajoDelMinimo) {
       this.mensajeError = `El precio de venta no puede ser menor a S/ ${(this.precioMinimoSinPerdida ?? 0).toFixed(2)} para evitar pérdidas.`;
       return;
@@ -429,10 +580,12 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     this.mensajeError = '';
     const payload = {
       producto_id: this.loteForm.productoId,
+      clasificacion_huevo_id: this.loteEsHuevos ? this.loteForm.clasificacionHuevoId : null,
       cantidad: this.loteForm.cantidad,
       costo_kilo: this.loteForm.costoKilo,
       costo_total_compra: this.loteEsHuevos ? this.loteForm.costoTotalHuevos : null,
       precio_venta: this.loteForm.precioVenta ?? 0,
+      precios_presentacion: this.loteEsHuevos ? this.loteForm.preciosPresentacion : null,
       presentacion_ingreso: this.loteEsHuevos ? this.loteForm.presentacionIngreso : null,
       cantidad_presentacion: this.loteEsHuevos ? this.loteForm.cantidadPresentacion : null,
       codigo_comprobante: this.loteForm.codigoComprobante.trim(),
@@ -452,6 +605,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
           numeroLote: respuesta.numero_lote,
           nombre: respuesta.producto_nombre,
           productoId: respuesta.producto_id,
+          clasificacionHuevoId: respuesta.clasificacion_huevo_id ?? null,
+          clasificacionHuevoNombre: this.nombreClasificacionHuevo(respuesta.clasificacion_huevo_id),
           cantidad: respuesta.cantidad,
           presentacionIngreso: respuesta.presentacion_ingreso,
           cantidadPresentacion: respuesta.cantidad_presentacion,
@@ -499,14 +654,22 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       fechaIngreso: lote.fechaIngreso,
       codigoComprobante: lote.codigoComprobante,
       productoId: lote.productoId,
+      clasificacionHuevoId: lote.clasificacionHuevoId,
       cantidad: lote.cantidad,
       presentacionIngreso: lote.presentacionIngreso ?? 'JAVA',
       cantidadPresentacion: lote.cantidadPresentacion,
       costoTotalHuevos: lote.totalCosto,
       costoKilo: lote.costoKilo,
       precioVenta: lote.precioVenta,
+      preciosPresentacion: {
+        ...this.preciosPresentacionVacios(),
+        UNIDAD: lote.precioVenta,
+      },
       proveedorId: lote.proveedorId
     };
+    if (this.loteEsHuevos) {
+      this.cargarClasificacionesHuevo(lote.productoId);
+    }
   }
 
   async inhabilitarLote(lote: LoteRegistro): Promise<void> {
@@ -560,6 +723,25 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     });
   }
 
+  private cargarClasificacionesHuevo(productoId: number): void {
+    const headers = this.obtenerHeaders();
+    this.http.get<Array<{ id: number; codigo: string; nombre: string }>>('/api/otros-productos/clasificaciones-huevo', {
+      headers,
+      params: { producto_id: productoId }
+    }).subscribe({
+      next: (clasificaciones) => {
+        this.clasificacionesHuevo = clasificaciones;
+      },
+      error: () => {
+        this.clasificacionesHuevo = [];
+      }
+    });
+  }
+
+  nombreClasificacionHuevo(id: number | null | undefined): string | null {
+    return this.clasificacionesHuevo.find((item) => item.id === Number(id))?.nombre ?? null;
+  }
+
   private cargarLotes(): void {
     const headers = this.obtenerHeaders();
     this.http.get<LoteApi[]>('/api/otros-productos/lotes', { headers }).subscribe({
@@ -569,6 +751,8 @@ export class PrivadoOtrosProductosLotes implements OnInit {
           numeroLote: lote.numero_lote,
           nombre: lote.producto_nombre,
           productoId: lote.producto_id,
+          clasificacionHuevoId: lote.clasificacion_huevo_id ?? null,
+          clasificacionHuevoNombre: lote.clasificacion_huevo_nombre ?? null,
           cantidad: lote.cantidad,
           presentacionIngreso: lote.presentacion_ingreso,
           cantidadPresentacion: lote.cantidad_presentacion,

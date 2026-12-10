@@ -116,13 +116,7 @@
 .fondo-card--activo { border-color: var(--ui-success-border); background: linear-gradient(110deg,var(--ui-success-soft),var(--ui-success-soft)); box-shadow: inset 4px 0 var(--ui-success-border), 0 8px 22px rgba(20,80,58,.08); }
 .fondo-card__icono { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--ui-accent-soft); color: var(--verde-700); font-size: 1.05rem; }
 .fondo-card__contenido { display: grid; gap: 2px; min-width: 0; }
-.fondo-card__contenido small,
-.fondo-card__saldo small { color: var(--ui-warning); font-size: .59rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .fondo-card__contenido strong { overflow: hidden; color: var(--ui-text); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
-.fondo-card__saldo { display: grid; gap: 3px; justify-items: end; min-width: 145px; }
-.fondo-card__saldo strong { color: var(--ui-warning); font-size: .88rem; }
-.fondo-card__check { position: absolute; top: 8px; right: 8px; display: none; color: var(--verde-600); }
-.fondo-card--activo .fondo-card__check { display: inline-flex; }
 
 .periodo-chip,
 .contador-chip,
@@ -165,6 +159,13 @@
 .operaciones-menu__grupo button span small { overflow: hidden; color: var(--ui-text-muted); font-size: .59rem; text-overflow: ellipsis; white-space: nowrap; }
 .operaciones-menu__grupo button > app-icon:last-child { justify-self: end; font-size: .65rem; opacity: .55; }
 .operacion-contenido { min-width: 0; }
+.operacion-contenido--modal { position: fixed; inset: 0; z-index: var(--ui-z-modal); display: grid; place-items: center; padding: 24px; background: rgba(15,23,42,.48); backdrop-filter: blur(3px); overflow-y: auto; animation: bajar-suave .18s ease both; }
+.operacion-contenido--modal .panel-operacion { width: min(780px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); box-shadow: 0 24px 70px rgba(15,23,42,.22); animation: subir-suave .22s ease both; }
+.operacion-modal__cerrar { position: fixed; top: 18px; right: 22px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text-muted); cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,.12); }
+.operacion-modal__cerrar:hover { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.fondo-contexto--selector { cursor: pointer; }
+.fondo-contexto--selector span { color: var(--ui-text-muted); font-size: .58rem; font-weight: 800; text-transform: uppercase; }
+.fondo-contexto--selector select { max-width: 190px; border: 0; outline: 0; background: transparent; color: var(--ui-text); font: inherit; font-size: .67rem; font-weight: 800; cursor: pointer; }
 .panel-operacion { display: grid; align-content: start; gap: 16px; min-height: 360px; padding: 18px; border-radius: 14px; background: var(--ui-accent-soft); animation: subir-suave .28s ease both; }
 .panel-operacion__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 13px; border-bottom: 1px solid var(--ui-border); }
 .panel-operacion__cabecera > div { display: flex; align-items: center; gap: 11px; min-width: 0; }
@@ -273,6 +274,35 @@
 @keyframes girar { to { transform: rotate(360deg); } }
 @keyframes pulso { 50% { opacity: .45; } }
 
+.gastos-hero { min-height: 76px; padding: 12px 16px; border-radius: 13px; }
+.gastos-hero__icono { width: 38px; height: 38px; font-size: 1.15rem; }
+.gastos-hero h2 { margin: 0 0 1px; font-size: 1.35rem; }
+.gastos-hero p { font-size: .7rem; }
+.seccion-icono { width: 30px; height: 30px; font-size: .85rem; }
+.consulta-panel__controles { gap: 6px; }
+.campo-fecha { width: 145px; font-size: .6rem; }
+.consulta-panel__separador { padding-top: 13px; font-size: .7rem; }
+.boton { min-height: 34px; padding-inline: 10px; font-size: .68rem; }
+.seccion-cabecera h3 { font-size: .88rem; }
+.seccion-ayuda { font-size: .62rem; }
+.fondo-card { grid-template-columns: 32px minmax(0,1fr) auto; gap: 8px; padding: 9px 11px; border-radius: 10px; }
+.fondo-card__icono { width: 32px; height: 32px; font-size: .85rem; }
+.fondo-card__contenido strong { font-size: .72rem; }
+.metricas-principales { gap: 7px; }
+.metrica { grid-template-columns: 30px minmax(0,1fr); gap: 7px; padding: 9px 10px; border-radius: 10px; }
+.metrica__icono { width: 30px; height: 30px; font-size: .82rem; }
+.metrica small { font-size: .54rem; }
+.metrica strong { font-size: .86rem; }
+.metrica > div > span { font-size: .54rem; }
+.metricas-detalle > div { gap: 3px; padding: 7px 9px; }
+.metricas-detalle span { font-size: .55rem; }
+.metricas-detalle strong { font-size: .68rem; }
+
+@media (max-width: 1180px) and (min-width: 761px) {
+  .consulta-panel { align-items: center; flex-direction: row; }
+  .consulta-panel__controles { justify-content: flex-end; }
+}
+
 @media (max-width: 1180px) {
   .consulta-panel { align-items: stretch; flex-direction: column; }
   .consulta-panel__controles { justify-content: flex-start; }
@@ -326,10 +356,83 @@
   .consulta-panel__controles { grid-template-columns: 1fr; }
   .consulta-panel__controles .boton { width: 100%; }
   .fondo-card { grid-template-columns: 38px minmax(0,1fr); }
-  .fondo-card__saldo { grid-column: 2; justify-items: start; min-width: 0; }
   .metricas-principales,.metricas-detalle { grid-template-columns: 1fr; }
   .formulario__acciones { flex-direction: column-reverse; }
   .formulario__acciones .boton { width: 100%; }
+}
+
+.gastos-page { width: 100%; margin: 0; padding: 10px 12px; gap: 10px; background: var(--ui-surface); }
+.gastos-hero { padding: 11px 15px; }
+.consulta-panel { padding: 9px 11px; }
+.fondos-selector,.resumen-financiero { padding: 11px; }
+.operaciones-layout { display: block; }
+.operaciones-menu { position: static; display: flex; align-items: center; gap: 6px; padding: 7px; border-radius: 11px; overflow-x: auto; }
+.operaciones-menu__cabecera,.operaciones-menu__grupo > small { display: none; }
+.operaciones-menu__grupo { display: flex; gap: 5px; }
+.operaciones-menu__grupo button { grid-template-columns: 25px max-content; min-width: max-content; gap: 6px; padding: 6px 8px; border-radius: 8px; }
+.operaciones-menu__grupo button > app-icon:first-child { width: 25px; height: 25px; padding: 6px; }
+.operaciones-menu__grupo button > app-icon:last-child,.operaciones-menu__grupo button span small { display: none; }
+.operaciones-menu__grupo button strong { font-size: .66rem; }
+.operacion-contenido { margin-top: 8px; }
+.panel-operacion { min-height: 260px; padding: 13px; gap: 11px; }
+.cargando-panel,.estado-vacio { min-height: 145px; padding: 18px; }
+.movimiento-card { padding: 8px 10px; }
+
+.gastos-hero,.consulta-panel,.fondos-selector,.resumen-financiero,.operaciones-menu,.panel-operacion { box-shadow: none; }
+.gastos-hero { background: var(--ui-surface); border-color: var(--ui-border); }
+.fondos-selector,.resumen-financiero,.operaciones-menu,.panel-operacion { background: var(--ui-surface); }
+.resumen-financiero { border-radius: 10px; }
+.fondo-card { background: var(--ui-surface); }
+.fondo-card--activo { background: var(--ui-success-soft); }
+.metricas-principales { grid-template-columns: repeat(4,minmax(170px,1fr)); }
+.metrica { background: var(--ui-surface); }
+.metricas-detalle { background: var(--ui-border); }
+.metricas-detalle > div { background: var(--ui-surface); }
+
+.filtros-financieros { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: stretch; }
+.filtros-financieros .fondos-selector { grid-column: 1; grid-row: 1; min-width: 0; }
+.filtros-financieros .consulta-panel { grid-column: 2; grid-row: 1; }
+.consulta-panel { flex-direction: column; align-items: flex-start; justify-content: center; border-radius: 10px; background: var(--ui-surface); }
+.consulta-panel__titulo { min-width: 0; }
+.consulta-panel__titulo strong { color: var(--ui-text); font-size: .72rem; }
+.consulta-panel__titulo .seccion-icono { display: none; }
+.fondos-selector { margin: 0; grid-template-columns: 1fr; align-content: center; border-radius: 10px; background: var(--ui-surface); }
+.fondos-selector .seccion-cabecera h3 { font-size: .76rem; font-weight: 700; }
+.fondos-selector__grid { gap: 6px; }
+.fondo-card { min-height: 48px; padding: 7px 10px; box-shadow: none; }
+.fondo-card__icono { width: 28px; height: 28px; border-radius: 8px; }
+.fondo-card__contenido strong { font-size: .68rem; }
+.fondos-selector__grid { display: flex; flex-wrap: wrap; }
+.fondo-card { display: inline-flex; width: auto; min-height: 38px; padding: 5px 11px; }
+.fondo-card__contenido strong { font-size: .76rem; }
+
+.resumen-financiero .metrica { border: 0; border-left: 1px solid var(--ui-border); border-radius: 0; background: transparent; box-shadow: none; transition: none; cursor: default; }
+.resumen-financiero .metrica:first-child { border-left: 0; }
+.resumen-financiero .metrica:hover { transform: none; box-shadow: none; }
+.resumen-financiero .metrica--saldo { background: var(--ui-warning-soft); border-radius: 8px; }
+.resumen-financiero .metricas-detalle { border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: transparent; }
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .fondos-selector__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metricas-principales { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width: 1280px) {
+  .filtros-financieros { grid-template-columns: 1fr; }
+  .filtros-financieros .fondos-selector,.filtros-financieros .consulta-panel { grid-column: 1; grid-row: auto; }
+  .consulta-panel { align-items: stretch; }
+  .consulta-panel__controles { justify-content: flex-start; }
+}
+
+
+@media (max-width: 760px) {
+  .gastos-page { width: 100%; }
+  .operaciones-menu { display: flex; }
+  .operaciones-layout { display: block; }
+  .operacion-contenido { margin-top: 8px; }
+  .operacion-contenido--modal { padding: 12px; }
+  .operacion-contenido--modal .panel-operacion { max-height: calc(100vh - 24px); border-radius: 13px; }
+  .operacion-modal__cerrar { top: 18px; right: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

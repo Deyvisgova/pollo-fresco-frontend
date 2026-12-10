@@ -27,6 +27,8 @@ interface DetalleFactura {
   precioUnitario: number | null;
   productoId?: number | null;
   grupoVenta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
+  clasificacionHuevoId?: number | null;
+  clasificacionHuevoNombre?: string | null;
   presentacionVenta?: PresentacionHuevo;
 }
 
@@ -34,12 +36,22 @@ interface ProductoApi {
   id: number;
   nombre: string;
   grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precio_venta_kg?: number | null;
+}
+
+interface ClasificacionHuevo {
+  id: number;
+  codigo: string;
+  nombre: string;
+  precio_venta?: number | null;
+  precios_presentacion?: Record<string, number | string | null>;
 }
 
 type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
 
 interface LoteVentaDiariaApi {
   producto_id: number;
+  clasificacion_huevo_id?: number | null;
   cantidad: number;
   estado: 'ABIERTO' | 'CERRADO';
 }
@@ -60,6 +72,7 @@ interface EstadoVentaDiariaApi {
 interface FilaVentaDiariaPayload {
   venta_op_diaria_id?: number | null;
   producto_id: number;
+  clasificacion_huevo_id?: number | null;
   cantidad: number;
   precio: number;
   fecha_hora: string;
@@ -90,6 +103,7 @@ interface DetalleVentaValido {
   precio_unitario: number;
   producto_id?: number | null;
   grupo_venta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
+  clasificacion_huevo_id?: number | null;
   presentacion_venta?: PresentacionHuevo | null;
   cantidad_presentacion?: number | null;
 }
@@ -112,10 +126,16 @@ interface PreparacionPedido {
     direccion_fiscal: string | null;
   } | null;
   detalles: Array<{
+    producto_id?: number | null;
+    grupo_venta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
     descripcion: string;
     unidad: string;
     cantidad: number;
     precio_unitario: number;
+    clasificacion_huevo_id?: number | null;
+    presentacion_venta?: PresentacionHuevo | null;
+    cantidad_presentacion?: number | null;
+    factor_conversion?: number | null;
   }>;
 }
 
@@ -176,6 +196,7 @@ export class PrivadoVenta implements OnInit {
   mensajeVenta = '';
   errorVenta = '';
   advertenciaVenta = '';
+  clasificacionesHuevo: ClasificacionHuevo[] = [];
   ultimaVentaEmitida: VentaGuardada | null = null;
   formatoVoucher: 'a4' | 'ticket-80' | 'ticket-57' = 'a4';
   mostrarModalVoucher = false;
@@ -200,6 +221,7 @@ export class PrivadoVenta implements OnInit {
   ngOnInit(): void {
     this.limpiarBorradorVenta();
     this.cargarProductos();
+    this.cargarClasificacionesHuevo();
     const pedidoId = Number(this.route.snapshot.queryParamMap.get('pedido') ?? 0);
     if (pedidoId > 0) {
       this.cargarPedidoParaFacturar(pedidoId);
@@ -283,7 +305,7 @@ export class PrivadoVenta implements OnInit {
 
   totalDetalle(item: DetalleFactura): number {
     if (this.esDetalleHuevos(item)) {
-      return Number(item.precioUnitario ?? 0);
+      return Number(((item.cantidad ?? 0) * (item.precioUnitario ?? 0)).toFixed(2));
     }
     const cantidad = item.cantidad ?? 0;
     const precio = item.precioUnitario ?? 0;
@@ -294,7 +316,8 @@ export class PrivadoVenta implements OnInit {
     if (item.grupoVenta) {
       return item.grupoVenta === 'HUEVOS';
     }
-    const producto = this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.trim().toLowerCase());
+    const nombreBase = item.descripcion.split('(')[0].trim().toLowerCase();
+    const producto = this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === nombreBase);
     return producto?.grupo_venta === 'HUEVOS';
   }
 
@@ -316,12 +339,18 @@ export class PrivadoVenta implements OnInit {
       return Number(item.precioUnitario ?? 0);
     }
     const base = this.cantidadBaseDetalle(item);
-    return base > 0 ? Number((Number(item.precioUnitario ?? 0) / base).toFixed(6)) : 0;
+    const totalLinea = Number(item.cantidad ?? 0) * Number(item.precioUnitario ?? 0);
+    return base > 0 ? Number((totalLinea / base).toFixed(6)) : 0;
   }
 
   descripcionDetalleVenta(item: DetalleFactura): string {
     const descripcion = item.descripcion.trim();
-    return this.esDetalleHuevos(item) ? `${descripcion} (${this.etiquetaPresentacion(item.presentacionVenta)})` : descripcion;
+    if (!this.esDetalleHuevos(item)) {
+      return descripcion;
+    }
+    const tamano = item.clasificacionHuevoNombre ?? this.nombreClasificacionHuevo(item.clasificacionHuevoId);
+    const extras = [tamano, this.etiquetaPresentacion(item.presentacionVenta)].filter(Boolean).join(', ');
+    return `${descripcion} (${extras})`;
   }
 
   agregarDetalle(descripcion: string = ''): void {
@@ -335,6 +364,8 @@ export class PrivadoVenta implements OnInit {
         precioUnitario: null,
         productoId: null,
         grupoVenta: null,
+        clasificacionHuevoId: null,
+        clasificacionHuevoNombre: null,
         presentacionVenta: 'UNIDAD'
       }
     ];
@@ -359,6 +390,11 @@ export class PrivadoVenta implements OnInit {
       if (producto && ultimo) {
         ultimo.productoId = producto.id;
         ultimo.grupoVenta = producto.grupo_venta;
+        ultimo.precioUnitario = producto.grupo_venta === 'CONGELADO'
+          ? (producto.precio_venta_kg === null || producto.precio_venta_kg === undefined ? null : Number(producto.precio_venta_kg))
+          : null;
+        ultimo.clasificacionHuevoId = null;
+        ultimo.clasificacionHuevoNombre = null;
         ultimo.unidad = producto.grupo_venta === 'HUEVOS' ? 'UND' : 'KG';
         ultimo.presentacionVenta = 'UNIDAD';
       }
@@ -430,6 +466,33 @@ export class PrivadoVenta implements OnInit {
     });
   }
 
+  private cargarClasificacionesHuevo(): void {
+    const headers = this.obtenerHeaders();
+    this.http.get<ClasificacionHuevo[]>('/api/otros-productos/clasificaciones-huevo', { headers }).subscribe({
+      next: (clasificaciones) => {
+        this.clasificacionesHuevo = clasificaciones;
+      },
+      error: () => {
+        this.clasificacionesHuevo = [];
+      }
+    });
+  }
+
+  nombreClasificacionHuevo(id: number | null | undefined): string | null {
+    return this.clasificacionesHuevo.find((item) => item.id === Number(id))?.nombre ?? null;
+  }
+
+  actualizarPrecioClasificacionHuevo(item: DetalleFactura): void {
+    if (!this.esDetalleHuevos(item)) {
+      return;
+    }
+    const clasificacion = this.clasificacionesHuevo.find((itemHuevo) => itemHuevo.id === Number(item.clasificacionHuevoId));
+    const precio = clasificacion?.precios_presentacion?.[item.presentacionVenta ?? 'UNIDAD'] ?? clasificacion?.precio_venta;
+    item.precioUnitario = precio === null || precio === undefined
+      ? null
+      : Number(precio);
+  }
+
   private obtenerHeaders(): HttpHeaders {
     const token = this.sesionServicio.obtenerToken();
     return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
@@ -498,8 +561,9 @@ export class PrivadoVenta implements OnInit {
         unidad: this.esDetalleHuevos(item) ? 'UND' : item.unidad,
         cantidad: this.cantidadBaseDetalle(item),
         precio_unitario: this.precioUnitarioDetalle(item),
-        producto_id: item.productoId ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.trim().toLowerCase())?.id ?? null,
-        grupo_venta: item.grupoVenta ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.trim().toLowerCase())?.grupo_venta ?? null,
+        producto_id: item.productoId ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.split('(')[0].trim().toLowerCase())?.id ?? null,
+        grupo_venta: item.grupoVenta ?? this.productosApi.find((prod) => prod.nombre.trim().toLowerCase() === item.descripcion.split('(')[0].trim().toLowerCase())?.grupo_venta ?? null,
+        clasificacion_huevo_id: this.esDetalleHuevos(item) ? item.clasificacionHuevoId ?? null : null,
         presentacion_venta: this.esDetalleHuevos(item) ? item.presentacionVenta ?? 'UNIDAD' : null,
          cantidad_presentacion: this.esDetalleHuevos(item) ? Number(item.cantidad ?? 0) : null,
          factor_conversion: this.esDetalleHuevos(item) ? this.factorPresentacion(item.presentacionVenta) : null
@@ -507,6 +571,10 @@ export class PrivadoVenta implements OnInit {
 
     if (!detallesValidos.length) {
       this.errorVenta = 'Verifica el detalle de la venta. Debe tener descripcion y cantidad.';
+      return;
+    }
+    if (this.detalles.some((item) => this.esDetalleHuevos(item) && (item.cantidad ?? 0) > 0 && !item.clasificacionHuevoId)) {
+      this.errorVenta = 'Selecciona el tamaño de cada huevo: Pequeño, Mediano o Extra.';
       return;
     }
 
@@ -749,10 +817,15 @@ export class PrivadoVenta implements OnInit {
           direccion: cliente?.direccion_fiscal || cliente?.direccion || ''
         };
         this.detalles = preparacion.detalles.map((detalle) => ({
-          descripcion: detalle.descripcion,
+          descripcion: detalle.descripcion.split('(')[0].trim(),
           unidad: detalle.unidad,
-          cantidad: Number(detalle.cantidad),
-          precioUnitario: Number(detalle.precio_unitario)
+          cantidad: Number(detalle.cantidad_presentacion ?? detalle.cantidad),
+          precioUnitario: Number(detalle.grupo_venta === 'HUEVOS' ? detalle.precio_unitario * Number(detalle.cantidad_presentacion ?? detalle.cantidad) : detalle.precio_unitario),
+          productoId: detalle.producto_id ?? null,
+          grupoVenta: detalle.clasificacion_huevo_id ? 'HUEVOS' : null,
+          clasificacionHuevoId: detalle.clasificacion_huevo_id ?? null,
+          clasificacionHuevoNombre: this.nombreClasificacionHuevo(detalle.clasificacion_huevo_id),
+          presentacionVenta: detalle.presentacion_venta ?? 'UNIDAD'
         }));
         this.metodoPagoSeleccionado = 'efectivo';
         this.montoRecibido = Number(preparacion.total);
@@ -783,6 +856,7 @@ export class PrivadoVenta implements OnInit {
 
           acc.push({
             producto_id: producto.id,
+            clasificacion_huevo_id: item.clasificacion_huevo_id ?? null,
             cantidad: item.cantidad,
             precio: item.grupo_venta === 'HUEVOS'
               ? Number((item.cantidad * item.precio_unitario).toFixed(2))

@@ -10,7 +10,7 @@
 .seccion__encabezado { display:flex; align-items:center; gap:14px; padding:18px 20px; border:1px solid var(--ui-border); border-radius:14px; background:var(--ui-surface); box-shadow:0 8px 24px rgba(20,65,48,.055) }
 .seccion__marca { width:46px; height:46px; display:grid; place-items:center; flex:0 0 46px; border-radius:12px; background:var(--ui-accent-soft); color:var(--ui-accent); font-size:.72rem; font-weight:900 }
 .seccion__encabezado span { color:var(--ui-accent); font-size:.67rem; font-weight:850; letter-spacing:.08em; text-transform:uppercase }
-.seccion__encabezado h2 { margin:3px 0 0; color:var(--ui-info); font-size:clamp(1.5rem,2.2vw,1.9rem); letter-spacing:-.035em }
+.seccion__encabezado h2 { margin:3px 0 0; color:var(--ui-accent); font-size:clamp(1.5rem,2.2vw,1.9rem); letter-spacing:-.035em }
 .seccion__encabezado p { margin:4px 0 0; color:var(--ui-text-muted); font-size:.84rem }
 
 .seccion__tabs {

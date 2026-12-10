@@ -5,8 +5,8 @@ import { Component, HostListener, computed, ChangeDetectionStrategy } from '@ang
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { AutenticacionServicio } from '../../servicios/autenticacion.servicio';
+import { filter, finalize } from 'rxjs/operators';
+import { AutenticacionServicio, RolDisponibleLogin } from '../../servicios/autenticacion.servicio';
 import { ConfirmacionServicio } from '../../servicios/confirmacion.servicio';
 import { ConfiguracionEmpresaServicio } from '../../servicios/configuracion-empresa.servicio';
 import { SesionServicio } from '../../servicios/sesion.servicio';
@@ -62,6 +62,15 @@ export class PrivadoLayout {
   guardandoContrasena = false;
   errorContrasena = '';
   mensajeContrasena = '';
+  rolesDisponibles: RolDisponibleLogin[] = [];
+  cambiandoPerfil = false;
+  errorCambioPerfil = '';
+  modalCodigoPerfilAbierto = false;
+  desafioCodigoPerfil = '';
+  correoPerfilEnmascarado = '';
+  codigoPerfil = '';
+  confiarDispositivoPerfil = true;
+  verificandoCodigoPerfil = false;
   readonly accesosVendedor: AccesoVendedor[] = [
     {
       etiqueta: 'Pollos',
@@ -121,6 +130,7 @@ export class PrivadoLayout {
     }
 
     this.configuracionEmpresa = this.configuracionEmpresaServicio.configuracion;
+    this.rolesDisponibles = this.sesionServicio.obtenerUsuario()?.roles_disponibles ?? [];
     this.mostrarLogo = computed(() => Boolean(this.configuracionEmpresa().logoUrl));
     this.nombreUsuario = computed(() => {
       const usuario = this.sesionServicio.obtenerUsuario();
@@ -185,6 +195,81 @@ export class PrivadoLayout {
 
   get esVendedor(): boolean {
     return this.usuarioEsVendedor();
+  }
+
+  get rolActual(): string {
+    return this.sesionServicio.obtenerRol();
+  }
+
+  get puedeCambiarPerfil(): boolean {
+    return this.rolesDisponibles.length > 1;
+  }
+
+  iconoRol(role: string): string {
+    return role === 'admin' ? 'shield-check' : role === 'delivery' ? 'truck' : 'shopping-cart';
+  }
+
+  cambiarPerfil(rol: RolDisponibleLogin): void {
+    if (this.cambiandoPerfil || rol.role === this.rolActual) {
+      this.menuUsuarioAbierto = false;
+      return;
+    }
+
+    this.menuUsuarioAbierto = false;
+    this.errorCambioPerfil = '';
+    this.cambiandoPerfil = true;
+    this.autenticacionServicio.cambiarRol(rol.role)
+      .pipe(finalize(() => (this.cambiandoPerfil = false)))
+      .subscribe({
+        next: (respuesta) => {
+          if (respuesta.requires_email_code) {
+            this.desafioCodigoPerfil = respuesta.challenge ?? '';
+            this.correoPerfilEnmascarado = respuesta.masked_email ?? '';
+            this.codigoPerfil = '';
+            this.modalCodigoPerfilAbierto = true;
+            return;
+          }
+          this.recargarConPerfilActual();
+        },
+        error: (error) => {
+          this.errorCambioPerfil = error?.error?.message ?? 'No se pudo cambiar de perfil.';
+        }
+      });
+  }
+
+  cerrarModalCodigoPerfil(): void {
+    if (!this.verificandoCodigoPerfil) {
+      this.modalCodigoPerfilAbierto = false;
+      this.codigoPerfil = '';
+    }
+  }
+
+  verificarCodigoPerfil(): void {
+    if (!this.desafioCodigoPerfil || !/^\d{6}$/.test(this.codigoPerfil.trim())) {
+      this.errorCambioPerfil = 'Ingresa el código de 6 dígitos enviado a tu correo.';
+      return;
+    }
+
+    this.errorCambioPerfil = '';
+    this.verificandoCodigoPerfil = true;
+    this.autenticacionServicio.verificarCodigoCorreo(
+      this.desafioCodigoPerfil,
+      this.codigoPerfil.trim(),
+      this.confiarDispositivoPerfil
+    ).pipe(finalize(() => (this.verificandoCodigoPerfil = false)))
+      .subscribe({
+        next: () => this.recargarConPerfilActual(),
+        error: (error) => {
+          this.errorCambioPerfil = error?.error?.message ?? 'No se pudo validar el código.';
+        }
+      });
+  }
+
+  private recargarConPerfilActual(): void {
+    const ruta = this.sesionServicio.usuarioEsRol('delivery') || this.sesionServicio.usuarioEsRol('vendedor')
+      ? '/privado/pedidos'
+      : '/privado';
+    window.location.assign(ruta);
   }
 
   get seguridadNuevaContrasena() {

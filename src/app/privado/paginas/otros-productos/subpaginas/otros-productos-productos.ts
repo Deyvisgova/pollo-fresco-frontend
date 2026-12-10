@@ -11,6 +11,7 @@ interface ProductoRegistro {
   id: number;
   nombre: string;
   grupoVenta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precioVentaKg: number | null;
   activo: boolean;
 }
 
@@ -18,12 +19,14 @@ interface ProductoApi {
   id: number;
   nombre: string;
   grupo_venta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precio_venta_kg: number | null;
   activo: number | boolean;
 }
 
 interface ProductoFormulario {
   nombre: string;
   grupoVenta: 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precioVentaKg: number | null;
   activo: boolean;
 }
 
@@ -86,6 +89,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     this.formulario = {
       nombre: producto.nombre,
       grupoVenta: producto.grupoVenta,
+      precioVentaKg: producto.precioVentaKg,
       activo: producto.activo
     };
     this.mostrarModal = true;
@@ -146,8 +150,9 @@ export class PrivadoOtrosProductosProductos implements OnInit {
           this.productos = this.productos.filter((item) => item.id !== producto.id);
           this.cargando = false;
         },
-        error: () => {
-          this.mensajeError = 'No pudimos eliminar el producto. Intenta nuevamente.';
+        error: (error) => {
+          this.mensajeError = error?.error?.message
+            || 'No se puede eliminar porque el producto tiene lotes o ventas asociados.';
           this.cargando = false;
         }
       });
@@ -186,7 +191,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     this.http
       .post<ProductoApi>(
         '/api/otros-productos/productos',
-        { nombre, grupo_venta: this.formulario.grupoVenta, activo: this.formulario.activo },
+        { nombre, grupo_venta: this.formulario.grupoVenta, precio_venta_kg: this.formulario.precioVentaKg, activo: this.formulario.activo },
         { headers }
       )
       .subscribe({
@@ -196,6 +201,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
               id: producto.id,
               nombre: producto.nombre,
               grupoVenta: producto.grupo_venta,
+              precioVentaKg: producto.precio_venta_kg,
               activo: this.normalizarActivo(producto.activo)
             },
             ...this.productos
@@ -228,6 +234,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     const payload = {
       nombre,
       grupo_venta: this.formulario.grupoVenta,
+      precio_venta_kg: this.formulario.precioVentaKg,
       activo: this.formulario.activo
     };
     this.http
@@ -243,6 +250,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
                   id: producto.id,
                   nombre: producto.nombre,
                   grupoVenta: producto.grupo_venta,
+                  precioVentaKg: producto.precio_venta_kg,
                   activo: this.normalizarActivo(producto.activo)
                 }
               : item
@@ -265,6 +273,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     const payload = {
       nombre: producto.nombre,
       grupo_venta: producto.grupoVenta,
+      precio_venta_kg: producto.precioVentaKg,
       activo
     };
     this.http
@@ -278,6 +287,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
                   id: respuesta.id,
                   nombre: respuesta.nombre,
                   grupoVenta: respuesta.grupo_venta,
+                  precioVentaKg: respuesta.precio_venta_kg,
                   activo: this.normalizarActivo(respuesta.activo)
                 }
               : item
@@ -303,6 +313,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
             id: producto.id,
             nombre: producto.nombre,
             grupoVenta: producto.grupo_venta,
+            precioVentaKg: producto.precio_venta_kg,
             activo: this.normalizarActivo(producto.activo)
           }));
           this.cargando = false;
@@ -323,6 +334,7 @@ export class PrivadoOtrosProductosProductos implements OnInit {
     return {
       nombre: '',
       grupoVenta: 'HUEVOS',
+      precioVentaKg: null,
       activo: true
     };
   }

@@ -35,7 +35,12 @@
 .seccion__tabla tbody tr:hover { filter: drop-shadow(0 10px 18px rgba(18, 86, 61, .1)); transform: translateY(-2px); }
 .stock { display: grid; gap: 3px; }
 .stock small { color: var(--ui-text-muted); }
-.stock--bajo { color: var(--ui-warning); }
+.stock--bajo { position: relative; display: grid; gap: 3px; min-width: 96px; padding: 7px 9px 7px 30px; border: 1px solid #efbd72; border-radius: 9px; background: #fff7e8; color: #a45c08; box-shadow: 0 3px 10px rgba(184, 112, 24, .1); }
+.stock--bajo::before { content: '!'; position: absolute; top: 50%; left: 9px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: #e99a2f; color: #fff; font-size: .62rem; font-weight: 900; transform: translateY(-50%); }
+.stock--bajo > span { color: #8c4b00; font-weight: 900; }
+.stock--bajo small { color: #a45c08; font-size: .64rem; font-weight: 850; }
+.seccion__tabla tbody tr:has(.stock--bajo) td { background: #fffdf9 !important; }
+.seccion__tabla tbody tr:has(.stock--bajo) td:first-child { box-shadow: inset 3px 0 #e99a2f; }
 .etiqueta { display: inline-flex; padding: 5px 9px; border: 1px solid var(--ui-success-border); border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent); font-size: .64rem; font-weight: 850; }
 .etiqueta--cerrada { border-color: var(--ui-warning-border); background: var(--ui-warning-soft); color: var(--ui-warning); }
 .tabla__acciones { white-space: nowrap; text-align: center; }
@@ -111,6 +116,16 @@
 .precio-referencia button { min-height: 34px; padding: 0 11px; border: 1px solid #b3d7cb; border-radius: 8px; background: #fff; color: #17664f; font: inherit; font-size: .7rem; font-weight: 800; cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
 .precio-referencia button:hover { background: #e3f2ed; transform: translateY(-1px); }
 .precio-referencia--alerta { border-color: #e5b9b5; background: #fff5f4; }
+.precios-huevo { display: grid; gap: 12px; padding: 14px; border: 1px solid #bfe0d5; border-radius: 12px; background: #eef8f4; }
+.precios-huevo__encabezado { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.precios-huevo__encabezado strong { color: #24443a; font-size: .78rem; }
+.precios-huevo__encabezado small, .precios-huevo__encabezado > span { color: #6e817a; font-size: .66rem; }
+.precios-huevo__encabezado div { display: grid; gap: 3px; }
+.precios-huevo__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.precios-huevo__grid label { display: grid; gap: 5px; min-width: 0; color: #344b44; font-size: .68rem; font-weight: 800; }
+.precios-huevo__grid label small { color: #7a8a85; font-size: .6rem; font-weight: 600; }
+.precios-huevo__grid input { width: 100%; min-height: 39px; padding: 0 9px; border: 1px solid #c5ddd4; border-radius: 8px; background: #fff; color: #22372f; font: inherit; font-weight: 700; outline: 0; }
+.precios-huevo__grid input:focus { border-color: #69aa96; box-shadow: 0 0 0 3px rgba(71, 153, 128, .12); }
 .modal__error { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 13px; border: 1px solid #e7bbb6; border-radius: 10px; background: #fff5f3; color: #9d4037; font-size: .75rem; font-weight: 650; }
 .modal__error app-icon { width: 17px; height: 17px; flex: 0 0 auto; }
 .modal__acciones { display: flex; justify-content: flex-end; gap: 10px; }
@@ -144,4 +159,64 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.seccion__acciones{grid-template-columns:minmax(220px,1fr) 130px 145px 145px auto;align-items:end;gap:8px;padding:10px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-accent-soft)}
+.filtro-estado,.filtro-fecha{display:grid;gap:4px;min-width:0;color:var(--ui-text-muted);font-size:.62rem;font-weight:800}
+.filtro-estado select{width:100%;height:42px;padding:0 10px;border:1px solid var(--ui-border);border-radius:9px;outline:0;background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:.82rem;font-weight:700}
+.filtro-estado select:focus{border-color:var(--ui-success-border);box-shadow:0 0 0 3px rgba(21,149,112,.11)}
+.filtro-fecha app-fecha-calendario{width:100%}
+.filtro-fecha .fecha-calendario__trigger{min-height:42px;font-size:.76rem}
+.filtro-limpiar{height:42px;min-height:42px;padding:0 12px;border:1px solid var(--ui-success-border);background:var(--ui-accent-soft);color:var(--ui-accent);font-size:.72rem;font-weight:800;white-space:nowrap}
+.filtro-limpiar:hover:not(:disabled){border-color:var(--ui-accent);background:var(--ui-accent-strong);color:var(--ui-on-accent)}
+.filtro-limpiar:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.paginacion-lotes{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:2px;color:var(--ui-text-muted);font-size:.7rem}
+.paginacion-lotes>div{display:flex;align-items:center;gap:9px}.paginacion-lotes strong{color:var(--ui-text);font-size:.7rem}.paginacion-lotes .boton{min-height:34px;padding:0 10px;font-size:.68rem}.paginacion-lotes .boton:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:1100px){.seccion__acciones{grid-template-columns:minmax(180px,1fr) 130px 1fr 1fr auto}}
+@media(max-width:760px){.seccion__acciones{grid-template-columns:1fr}.paginacion-lotes{align-items:stretch;flex-direction:column}.paginacion-lotes>div{justify-content:space-between}.paginacion-lotes .boton{flex:1}}
+
+/* Ajuste visual del formulario Nuevo lote */
+.modal__contenido--lote { width: min(1080px, calc(100vw - 32px)); }
+.modal__contenido--lote .modal__encabezado { padding: 20px 24px; }
+.modal__cuerpo { padding: 18px 24px; }
+.modal__seccion { padding: 18px; border-radius: 16px; }
+.modal__selectores { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr); gap: 16px; }
+.modal__selector, .selector-proveedor, .selector-producto { min-width: 0; }
+.selector-proveedor__boton, .selector-producto__boton { min-width: 0; }
+.selector__valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal__selector--producto { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+.modal__selector--producto > .boton { min-width: 145px; margin-top: 25px; }
+.modal__grid--valores { gap: 14px; }
+.modal__grid--valores { align-items: start; }
+.modal__grid--valores > label { min-width: 0; align-self: start; }
+.modal__grid--valores .campo__ayuda { display: block; min-height: 1em; }
+.modal__grid--valores > label:has(.campo__unidad) { position: relative; }
+.modal__grid--valores .campo__unidad { position: absolute; top: 0; right: 0; min-height: 0; margin: 0; }
+.modal__grid--valores > label:last-child { margin-top: 0; }
+.modal input[type='number']::-webkit-inner-spin-button,
+.modal input[type='number']::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.modal input[type='number'] { appearance: textfield; }
+.precio-referencia { gap: 14px; padding: 12px 14px; }
+.precio-referencia__resultados { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid #cfe4dc; }
+.precio-referencia__resultados > div { display: grid; gap: 3px; padding: 9px 10px; border: 1px solid #bfe0d5; border-radius: 9px; background: #f8fcfa; }
+.precio-referencia__resultados span { color: #5f766d; font-size: .66rem; }
+.precio-referencia__resultados strong { color: #176b54; font-size: .72rem; }
+.precio-referencia__resultado--perdida { border-color: #e5b9b5 !important; background: #fff5f4 !important; }
+.precio-referencia__resultado--perdida strong { color: #b44a40 !important; }
+.precio-referencia > button { grid-column: 1 / -1; justify-self: end; }
+
+@media (max-width: 820px) {
+  .modal__contenido--lote { width: min(680px, calc(100vw - 24px)); }
+  .modal__selectores { grid-template-columns: 1fr; }
+  .modal__selector--producto { grid-template-columns: minmax(0, 1fr) auto; }
+  .precios-huevo__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .modal__contenido--lote { width: 100%; }
+  .modal__contenido--lote .modal__encabezado, .modal__cuerpo, .modal__contenido--lote > .modal__acciones { padding-right: 15px; padding-left: 15px; }
+  .modal__selector--producto { grid-template-columns: 1fr; }
+  .modal__selector--producto > .boton { width: 100%; min-width: 0; }
+  .precio-referencia__resultados { grid-template-columns: 1fr; }
+  .precios-huevo__encabezado { align-items: flex-start; flex-direction: column; }
+  .precios-huevo__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

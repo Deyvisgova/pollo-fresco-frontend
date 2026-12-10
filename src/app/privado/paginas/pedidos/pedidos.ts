@@ -2,6 +2,7 @@ import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-luc
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   HttpClient,
   HttpClientModule,
@@ -44,7 +45,9 @@ interface PedidoCliente {
 }
 
 interface PedidoDetalleApi {
+  pedido_detalle_id: number;
   cantidad: number;
+  cantidad_entregada?: number | null;
   unidad: string;
   descripcion: string;
   precio_unitario: number;
@@ -63,7 +66,7 @@ interface PedidoPago {
 
 interface PedidoDelivery {
   pedido_id: number;
-  estado_id: 1 | 2 | 3 | 5;
+  estado_id: 1 | 2 | 3 | 5 | 6;
   tipo_pedido: 'MESA' | 'DELIVERY' | null;
   mesa: string | null;
   fecha_hora_creacion: string;
@@ -72,9 +75,11 @@ interface PedidoDelivery {
   longitud: number | null;
   foto_frontis_url: string | null;
   total: number;
+  total_entregado?: number | null;
+  total_cobro?: number;
   monto_pagado?: number;
   saldo_pendiente?: number;
-  estado_pago_calculado?: 'COMPLETO' | 'PENDIENTE' | 'PARCIAL';
+  estado_pago_calculado?: 'COMPLETO' | 'PENDIENTE' | 'PARCIAL' | 'NO_APLICA';
   cliente: PedidoCliente;
   detalles: PedidoDetalleApi[];
   pagos: PedidoPago[];
@@ -120,6 +125,15 @@ interface CuentaCliente {
   historial_pagos: CuentaPagoHistorial[];
 }
 
+type ModoCobroAtrasado = 'automatico' | 'pedido';
+
+interface AplicacionCobroAtrasado {
+  pedido_id: number;
+  monto_aplicado: number;
+  estado_pago: 'COMPLETO' | 'PARCIAL';
+  saldo_pendiente: number;
+}
+
 interface DetalleFormulario {
   cantidad: number;
   unidad: 'KG' | 'UND';
@@ -127,6 +141,8 @@ interface DetalleFormulario {
   precioUnitario: number | null;
   productoId?: number | null;
   grupoVenta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
+  clasificacionHuevoId?: number | null;
+  clasificacionHuevoNombre?: string | null;
   presentacionVenta?: PresentacionHuevo;
 }
 
@@ -147,6 +163,15 @@ interface ProductoApi {
   id: number;
   nombre: string;
   grupo_venta: 'HUEVOS' | 'CONGELADO' | 'OTROS';
+  precio_venta_kg?: number | null;
+}
+
+interface ClasificacionHuevo {
+  id: number;
+  codigo: string;
+  nombre: string;
+  precio_venta?: number | null;
+  precios_presentacion?: Record<string, number | string | null>;
 }
 
 type PresentacionHuevo =
@@ -180,7 +205,7 @@ interface EstadoVentaDiariaPedidoApi {
 @Component({
   selector: 'app-privado-pedidos',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective, FechaCalendarioComponent],
+  imports: [IconoLucideComponent, CommonModule, A11yModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective, FechaCalendarioComponent],
   templateUrl: './pedidos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
@@ -188,29 +213,37 @@ interface EstadoVentaDiariaPedidoApi {
     './pedidos-registro.css',
     './pedidos-delivery.css',
     './pedidos-gestion.css',
+    './pedidos-detalle.css',
     './pedidos-cliente-modal.css',
+    './pedidos-registros.css',
+    './pedidos-cuenta.css',
   ],
 })
 export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
-  subpaginaActiva: 'registrar' | 'registros' | 'cuentas' | 'delivery' =
+  subpaginaActiva: 'registrar' | 'registros' | 'delivery' =
     'registrar';
   vistaDeliveryActiva: 'hoy' | 'cobros' = 'hoy';
-  filtroEstadoDelivery: 'pendientes' | 'entregados' | 'no-entregados' =
+  filtroEstadoDelivery: 'pendientes' | 'entregados' | 'parciales' | 'no-entregados' =
     'pendientes';
   private solicitudPedidosId = 0;
 
   pedidos: PedidoDelivery[] = [];
   pedidosFiltrados: PedidoDelivery[] = [];
-  cuentasPorCobrar: CuentaCliente[] = [];
-  cuentasFiltradas: CuentaCliente[] = [];
   cobrosAtrasadosDelivery: CuentaCliente[] = [];
   pedidoSeleccionado: PedidoDelivery | null = null;
   pedidoDetalleModal: PedidoDelivery | null = null;
   pedidoPagoPendiente: PedidoDelivery | null = null;
+  clienteCuenta: PedidoCliente | null = null;
   cuentaClienteSeleccionada: CuentaCliente | null = null;
   cuentaPagoPendiente: CuentaCliente | null = null;
+  cuentaCobroAtrasado: CuentaCliente | null = null;
+  modoCobroAtrasado: ModoCobroAtrasado = 'automatico';
+  pedidoCobroAtrasadoId: number | null = null;
   montoPagoCuenta: number | null = null;
+  errorCuenta = '';
+  errorPagoCuenta = '';
+  avisoPagoCuenta = '';
 
   terminoCliente = '';
   clientesSugeridos: PedidoCliente[] = [];
@@ -223,10 +256,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   fechaHoraCreacion = '';
   fechaHoraPagoActual = '';
   tipoPedidoFormulario: 'MESA' | 'DELIVERY' = 'DELIVERY';
-  mesaFormulario = '';
   detalles: DetalleFormulario[] = [this.crearDetalleVacio()];
   productoSeleccionado = '';
   productosDisponibles: ProductoApi[] = [];
+  clasificacionesHuevo: ClasificacionHuevo[] = [];
   productosFiltrados: string[] = [];
   stockDisponiblePorProducto = new Map<number, number>();
   indiceFilaPreferida: number | null = 0;
@@ -241,9 +274,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   documentoClienteVerificado: 'DNI' | 'RUC' | null = null;
   registroManualCliente = false;
 
-  estadoDestino: 2 | 3 | 5 = 2;
+  estadoDestino: 2 | 5 | 6 = 2;
   motivoCancelacion = '';
   montoRecibido: number | null = null;
+  cantidadesEntregaParcial: Partial<Record<number, number | null>> = {};
   latitud: number | null = null;
   longitud: number | null = null;
   fotoFrontisUrl = '';
@@ -276,7 +310,6 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     }
     this._mensajeError = mensaje;
   }
-  filtro = '';
   filtroCobrosAtrasados = '';
   filtroClienteRegistros = '';
   filtroFechaDesdeRegistros = '';
@@ -284,6 +317,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   filtroTipoPedidoRegistros = '';
   filtroEstadoRegistros = '';
   filtroEstadoPagoRegistros = '';
+  filtroDelivery = '';
   presentacionesHuevo = [
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     {
@@ -303,6 +337,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     null;
   private relojPedidoTimer: ReturnType<typeof setInterval> | null = null;
   private cuentasActualizacionTimer: ReturnType<typeof setInterval> | null = null;
+  private consultaCuenta?: Subscription;
   @ViewChild('mapaDeliveryContenedor')
   private mapaDeliveryContenedor?: ElementRef<HTMLDivElement>;
   mostrarMapaDelivery = false;
@@ -344,6 +379,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       this.cargarPedidos('vendedor');
     }
     this.cargarProductos();
+    this.cargarClasificacionesHuevo();
     this.cargarStockDisponible();
   }
 
@@ -377,12 +413,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   cambiarSubpagina(
-    subpagina: 'registrar' | 'registros' | 'cuentas' | 'delivery',
+    subpagina: 'registrar' | 'registros' | 'delivery',
   ): void {
-    if (subpagina !== 'cuentas') {
-      this.detenerActualizacionCuenta();
-    }
-
     if (this.usuarioEsDelivery()) {
       this.subpaginaActiva = 'delivery';
       this.cargarPedidos('delivery');
@@ -390,8 +422,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return;
     }
 
-    if (this.usuarioEsVendedor()) {
-      this.subpaginaActiva = 'registrar';
+    if (this.usuarioEsVendedor() && subpagina !== 'registrar') {
       return;
     }
 
@@ -399,26 +430,25 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.pedidoSeleccionado = null;
     this.pedidoDetalleModal = null;
     this.pedidoPagoPendiente = null;
-    this.cuentaClienteSeleccionada = null;
-    this.cuentaPagoPendiente = null;
+    this.cerrarCuentaCliente();
+    this.cerrarRegistroPagoCuenta();
 
     if (subpagina === 'registros') {
       this.cargarPedidos('vendedor');
       return;
     }
 
-    if (subpagina === 'cuentas') {
-      this.cargarCuentasPorCobrar();
-      return;
-    }
-
     if (subpagina === 'delivery') {
-      this.cargarPedidos('delivery');
-      this.cargarCobrosAtrasadosDelivery();
+      this.vistaDeliveryActiva = 'hoy';
+      this.cargarPedidos('supervision');
     }
   }
 
-  cargarPedidos(rol: 'vendedor' | 'delivery'): void {
+  cargarPedidos(rol: 'vendedor' | 'delivery' | 'supervision'): void {
+    if (this.usuarioEsVendedor()) {
+      return;
+    }
+
     const solicitudActual = ++this.solicitudPedidosId;
     this.cargando = true;
     this.http
@@ -431,6 +461,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
             return;
           }
           this.pedidos = pedidos;
+          if (this.pedidoDetalleModal?.tipo_pedido === 'MESA') {
+            const pedidoId = this.pedidoDetalleModal.pedido_id;
+            this.pedidoDetalleModal = pedidos.find((pedido) => pedido.pedido_id === pedidoId) ?? null;
+          }
           this.aplicarFiltro();
           this.cargando = false;
         },
@@ -449,45 +483,11 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  cargarCuentasPorCobrar(): void {
-    const solicitudActual = ++this.solicitudPedidosId;
-    this.cargando = true;
-    this.http
-      .get<
-        CuentaCliente[]
-      >('/api/cuentas-por-cobrar', { headers: this.obtenerHeaders() })
-      .subscribe({
-        next: (cuentas) => {
-          if (solicitudActual !== this.solicitudPedidosId) {
-            return;
-          }
-          this.cuentasPorCobrar = cuentas;
-          this.pedidos = cuentas.flatMap((cuenta) => cuenta.pedidos ?? []);
-          if (this.cuentaClienteSeleccionada) {
-            const clienteId = this.cuentaClienteSeleccionada.cliente.cliente_id;
-            this.cuentaClienteSeleccionada =
-              cuentas.find((cuenta) => cuenta.cliente.cliente_id === clienteId) ??
-              null;
-          }
-          this.aplicarFiltro();
-          this.cargando = false;
-        },
-        error: (error) => {
-          if (solicitudActual !== this.solicitudPedidosId) {
-            return;
-          }
-          this.pedidos = [];
-          this.pedidosFiltrados = [];
-          this.cargando = false;
-          this.mensajeError = this.extraerError(
-            error,
-            'No se pudo cargar cuentas por cobrar.',
-          );
-        },
-      });
-  }
-
   cargarCobrosAtrasadosDelivery(): void {
+    if (!this.usuarioEsDelivery()) {
+      return;
+    }
+
     this.http
       .get<
         CuentaCliente[]
@@ -507,12 +507,17 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   cambiarVistaDelivery(vista: 'hoy' | 'cobros'): void {
+    if (!this.usuarioEsDelivery()) {
+      return;
+    }
+
     this.vistaDeliveryActiva = vista;
     this.pedidoSeleccionado = null;
     this.pedidoDetalleModal = null;
     this.pedidoPagoPendiente = null;
     this.cuentaClienteSeleccionada = null;
     this.cuentaPagoPendiente = null;
+    this.cuentaCobroAtrasado = null;
 
     if (vista === 'hoy') {
       this.cargarPedidos('delivery');
@@ -523,36 +528,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   aplicarFiltro(): void {
-    const termino = this.filtro.trim().toLowerCase();
-
-    if (this.subpaginaActiva === 'cuentas') {
-      this.cuentasFiltradas = this.cuentasPorCobrar.filter((cuenta) => {
-        const cliente = cuenta.cliente;
-        const nombreCliente = this.obtenerNombreCliente(cliente).toLowerCase();
-        const documento =
-          `${cliente?.dni ?? ''} ${cliente?.ruc ?? ''}`.toLowerCase();
-        const referencia = (cliente?.referencias ?? '').toLowerCase();
-        const pedidos = cuenta.pedidos ?? [];
-        const coincidePedido = pedidos.some(
-          (pedido) =>
-            `${pedido.pedido_id}`.includes(termino) ||
-            `${this.obtenerNumeroVisualPedido(pedido)}`.includes(termino),
-        );
-        return (
-          !termino ||
-          nombreCliente.includes(termino) ||
-          documento.includes(termino) ||
-          referencia.includes(termino) ||
-          coincidePedido
-        );
-      });
-      this.pedidosFiltrados = this.ordenarPedidosMasRecientes(
-        this.cuentasFiltradas.flatMap((cuenta) => cuenta.pedidos ?? []),
-      );
-      return;
-    }
-
-    const clienteFiltro = this.filtroClienteRegistros.trim().toLowerCase();
+    const usarFiltrosRegistros = this.subpaginaActiva === 'registros';
+    const texto = (usarFiltrosRegistros ? this.filtroClienteRegistros : this.filtroDelivery)
+      .trim()
+      .toLowerCase();
     const fechaDesde = this.filtroFechaDesdeRegistros
       ? new Date(`${this.filtroFechaDesdeRegistros}T00:00:00`)
       : null;
@@ -567,39 +546,24 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           .trim()
           .toLowerCase();
       // Fuente secundaria para busquedas rapidas por documento.
-      const dniCliente = (pedido.cliente?.dni ?? '').toLowerCase();
+      const documento = `${pedido.cliente?.dni ?? ''} ${pedido.cliente?.ruc ?? ''}`.toLowerCase();
       const referenciaCliente = (pedido.cliente?.referencias ?? '').toLowerCase();
       // Fecha real registrada al crear el pedido, usada para los filtros de rango.
       const fechaPedido = pedido.fecha_hora_creacion
         ? new Date(pedido.fecha_hora_creacion)
         : null;
       const numeroVisual = `${this.obtenerNumeroVisualPedido(pedido)}`;
-      const coincideTexto =
-        !termino ||
-        `${pedido.pedido_id}`.includes(termino) ||
-        numeroVisual.includes(termino) ||
-        nombreCliente.includes(termino) ||
-        dniCliente.includes(termino) ||
-        referenciaCliente.includes(termino);
-      const usarFiltrosRegistros =
-        this.subpaginaActiva === 'registros' ||
-        this.subpaginaActiva === 'cuentas';
-      // El backend ya limita la vista a los pedidos de hoy y a los pendientes
-      // acumulados. No se vuelven a ocultar por fecha en el navegador.
-      const coincideFechaDelivery = true;
-      const coincideCuentaPendiente =
-        this.subpaginaActiva !== 'cuentas' ||
-        this.obtenerSaldoPendiente(pedido) > 0;
       const coincideCliente =
-        !usarFiltrosRegistros ||
-        !clienteFiltro ||
-        nombreCliente.includes(clienteFiltro) ||
-        dniCliente.includes(clienteFiltro) ||
-        referenciaCliente.includes(clienteFiltro);
+        !texto ||
+        nombreCliente.includes(texto) ||
+        documento.includes(texto) ||
+        referenciaCliente.includes(texto) ||
+        String(pedido.pedido_id).includes(texto) ||
+        numeroVisual.includes(texto);
       const coincideEstado =
         !usarFiltrosRegistros ||
         !this.filtroEstadoRegistros ||
-        this.obtenerEtiquetaEstado(pedido.estado_id) ===
+        this.obtenerEtiquetaEstadoPedido(pedido) ===
           this.filtroEstadoRegistros;
       const coincideTipoPedido =
         !usarFiltrosRegistros ||
@@ -609,13 +573,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       const coincideEstadoPago =
         !usarFiltrosRegistros ||
         !this.filtroEstadoPagoRegistros ||
-        (this.filtroEstadoPagoRegistros === 'VUELTO_PENDIENTE'
-          ? this.mostrarAccionPagarVuelto(pedido)
-          : this.filtroEstadoPagoRegistros === 'VUELTO_ENTREGADO'
-            ? this.obtenerMontoVuelto(pedido) > 0 &&
-              this.estaVueltoPagado(pedido)
-            : this.obtenerEtiquetaEstadoPago(pedido) ===
-              this.filtroEstadoPagoRegistros);
+        this.coincideFiltroEstadoPago(pedido);
       const coincideFechaDesde =
         !usarFiltrosRegistros ||
         !fechaDesde ||
@@ -628,9 +586,6 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         fechaPedido <= fechaHasta;
 
       return (
-        coincideTexto &&
-        coincideFechaDelivery &&
-        coincideCuentaPendiente &&
         coincideCliente &&
         coincideTipoPedido &&
         coincideEstado &&
@@ -639,6 +594,19 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         coincideFechaHasta
       );
     }));
+  }
+
+  private coincideFiltroEstadoPago(pedido: PedidoDelivery): boolean {
+    switch (this.filtroEstadoPagoRegistros) {
+      case 'POR_COBRAR':
+        return this.pedidoPorCobrar(pedido);
+      case 'VUELTO_PENDIENTE':
+        return this.mostrarAccionPagarVuelto(pedido);
+      case 'VUELTO_ENTREGADO':
+        return this.estaVueltoPagado(pedido);
+      default:
+        return this.obtenerEtiquetaEstadoPago(pedido) === this.filtroEstadoPagoRegistros;
+    }
   }
 
   private ordenarPedidosMasRecientes(pedidos: PedidoDelivery[]): PedidoDelivery[] {
@@ -655,7 +623,6 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   limpiarFiltrosRegistros(): void {
-    this.filtro = '';
     this.filtroClienteRegistros = '';
     this.filtroFechaDesdeRegistros = '';
     this.filtroFechaHastaRegistros = '';
@@ -913,6 +880,11 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       this.detalles[indiceFilaObjetivo].descripcion = producto.nombre;
       this.detalles[indiceFilaObjetivo].productoId = producto.id;
       this.detalles[indiceFilaObjetivo].grupoVenta = producto.grupo_venta;
+      this.detalles[indiceFilaObjetivo].precioUnitario = producto.grupo_venta === 'CONGELADO'
+        ? (producto.precio_venta_kg === null || producto.precio_venta_kg === undefined ? null : Number(producto.precio_venta_kg))
+        : null;
+      this.detalles[indiceFilaObjetivo].clasificacionHuevoId = null;
+      this.detalles[indiceFilaObjetivo].clasificacionHuevoNombre = null;
       this.detalles[indiceFilaObjetivo].unidad =
         producto.grupo_venta === 'HUEVOS'
           ? 'UND'
@@ -924,6 +896,11 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       const nuevaFila = this.detalles[this.detalles.length - 1];
       nuevaFila.productoId = producto.id;
       nuevaFila.grupoVenta = producto.grupo_venta;
+       nuevaFila.precioUnitario = producto.grupo_venta === 'CONGELADO'
+         ? (producto.precio_venta_kg === null || producto.precio_venta_kg === undefined ? null : Number(producto.precio_venta_kg))
+         : null;
+      nuevaFila.clasificacionHuevoId = null;
+      nuevaFila.clasificacionHuevoNombre = null;
       nuevaFila.unidad =
         producto.grupo_venta === 'HUEVOS' ? 'UND' : nuevaFila.unidad;
       nuevaFila.presentacionVenta = 'UNIDAD';
@@ -1024,7 +1001,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
   totalDetalle(item: DetalleFormulario): number {
     if (this.esDetalleHuevos(item)) {
-      return Number(item.precioUnitario ?? 0);
+      return Number(((item.cantidad || 0) * (item.precioUnitario || 0)).toFixed(2));
     }
     return Number(
       ((item.cantidad || 0) * (item.precioUnitario || 0)).toFixed(2),
@@ -1077,15 +1054,18 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return Number(item.precioUnitario ?? 0);
     }
     const base = this.cantidadBaseDetalle(item);
+    const totalLinea = Number(item.cantidad || 0) * Number(item.precioUnitario || 0);
     return base > 0
-      ? Number((Number(item.precioUnitario ?? 0) / base).toFixed(6))
+      ? Number((totalLinea / base).toFixed(6))
       : 0;
   }
 
   descripcionDetallePedido(item: DetalleFormulario): string {
-    return this.esDetalleHuevos(item)
-      ? `${item.descripcion.trim()} (${this.etiquetaPresentacion(item.presentacionVenta)})`
-      : item.descripcion.trim();
+    if (!this.esDetalleHuevos(item)) {
+      return item.descripcion.trim();
+    }
+    const tamano = item.clasificacionHuevoNombre ?? this.nombreClasificacionHuevo(item.clasificacionHuevoId);
+    return `${item.descripcion.trim()} (${[tamano, this.etiquetaPresentacion(item.presentacionVenta)].filter(Boolean).join(', ')})`;
   }
 
   totalPedido(): number {
@@ -1112,6 +1092,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       this.mensajeError = 'Agrega al menos una linea valida en el detalle.';
       return;
     }
+    if (detallesValidos.some((item) => this.esDetalleHuevos(item) && !item.clasificacionHuevoId)) {
+      this.mensajeError = 'Selecciona el tamaño de cada huevo: Pequeño, Mediano o Extra.';
+      return;
+    }
 
     this.guardandoPedido = true;
     this.mensajeError = '';
@@ -1130,6 +1114,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         presentacion_venta: this.esDetalleHuevos(item) ? (item.presentacionVenta ?? 'UNIDAD') : null,
         cantidad_presentacion: this.esDetalleHuevos(item) ? Number(item.cantidad ?? 0) : null,
         factor_conversion: this.esDetalleHuevos(item) ? this.factorPresentacion(item.presentacionVenta) : null,
+        clasificacion_huevo_id: this.esDetalleHuevos(item) ? item.clasificacionHuevoId ?? null : null,
       })),
     };
 
@@ -1142,7 +1127,12 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           this.guardandoPedido = false;
           this.reiniciarFormularioPedido();
           this.cargarStockDisponible();
-          this.cargarPedidos('vendedor');
+          if (pedidoCreado.tipo_pedido === 'MESA' && !this.usuarioEsVendedor()) {
+            this.cambiarSubpagina('registros');
+            this.abrirDetallePedido(pedidoCreado);
+          } else if (!this.usuarioEsVendedor()) {
+            this.cargarPedidos('vendedor');
+          }
         },
         error: (error) => {
           this.guardandoPedido = false;
@@ -1155,11 +1145,19 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   seleccionarPedido(pedido: PedidoDelivery): void {
+    if (!this.usuarioEsDelivery()) {
+      this.abrirDetallePedido(pedido);
+      return;
+    }
+
     this.pedidoSeleccionado = pedido;
-    this.estadoDestino = [2, 3, 5].includes(pedido.estado_id)
-      ? (pedido.estado_id as 2 | 3 | 5)
-      : 2;
+    this.estadoDestino = Number(pedido.estado_id) === 3 || Number(pedido.estado_id) === 4
+      ? 5
+      : [2, 5, 6].includes(pedido.estado_id)
+        ? (pedido.estado_id as 2 | 5 | 6)
+        : 2;
     this.motivoCancelacion = pedido.motivo_cancelacion ?? '';
+    this.inicializarCantidadesEntregaParcial(pedido);
     this.montoRecibido = null;
     this.cargarEvidenciaPedido(pedido);
   }
@@ -1167,6 +1165,84 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   cerrarModalGestion(): void {
     this.pedidoSeleccionado = null;
     this.evidenciaEdicionHabilitada = false;
+    this.cantidadesEntregaParcial = {};
+  }
+
+  private inicializarCantidadesEntregaParcial(pedido: PedidoDelivery): void {
+    this.cantidadesEntregaParcial = {};
+    for (const detalle of pedido.detalles ?? []) {
+      const cantidad = pedido.estado_id === 6
+        ? Number(detalle.cantidad_entregada ?? 0)
+        : pedido.estado_id === 2
+          ? Number(detalle.cantidad)
+          : 0;
+      if (cantidad > 0) {
+        this.cantidadesEntregaParcial[detalle.pedido_detalle_id] = Math.min(
+          Number(detalle.cantidad),
+          cantidad,
+        );
+      }
+    }
+  }
+
+  cantidadEntregaParcial(detalle: PedidoDetalleApi): number {
+    return Number(this.cantidadesEntregaParcial[detalle.pedido_detalle_id] ?? 0);
+  }
+
+  detalleSeleccionadoParaEntregaParcial(detalle: PedidoDetalleApi): boolean {
+    return detalle.pedido_detalle_id in this.cantidadesEntregaParcial;
+  }
+
+  cambiarSeleccionEntregaParcial(detalle: PedidoDetalleApi, seleccionado: boolean): void {
+    if (seleccionado) {
+      this.cantidadesEntregaParcial[detalle.pedido_detalle_id] = Number(detalle.cantidad);
+    } else {
+      delete this.cantidadesEntregaParcial[detalle.pedido_detalle_id];
+    }
+  }
+
+  actualizarCantidadEntregaParcial(detalle: PedidoDetalleApi, campo: HTMLInputElement): void {
+    const ingresada = campo.valueAsNumber;
+    if (!Number.isFinite(ingresada)) {
+      this.cantidadesEntregaParcial[detalle.pedido_detalle_id] = null;
+      return;
+    }
+
+    const cantidad = Math.max(0, Math.min(Number(detalle.cantidad), Number(ingresada.toFixed(4))));
+    this.cantidadesEntregaParcial[detalle.pedido_detalle_id] = cantidad;
+    if (cantidad !== ingresada) {
+      campo.value = String(cantidad);
+    }
+  }
+
+  obtenerTotalEntregaParcial(): number {
+    return Number((this.pedidoSeleccionado?.detalles ?? [])
+      .reduce((total, detalle) => total + this.cantidadEntregaParcial(detalle) * Number(detalle.precio_unitario), 0)
+      .toFixed(2));
+  }
+
+  obtenerDetalleEntregaParcial(): string {
+    const faltantes = (this.pedidoSeleccionado?.detalles ?? [])
+      .map((detalle) => {
+        const solicitada = Number(detalle.cantidad);
+        const entregada = this.cantidadEntregaParcial(detalle);
+        if (entregada >= solicitada - 0.0001) {
+          return '';
+        }
+        return entregada > 0
+          ? `${detalle.descripcion}: entregado ${entregada} de ${solicitada} ${detalle.unidad}`
+          : `${detalle.descripcion}: no entregado`;
+      })
+      .filter(Boolean);
+
+    return `Entrega parcial. ${faltantes.join('; ')}`.slice(0, 250);
+  }
+
+  obtenerDetallesEntregaPayload(): Array<{ pedido_detalle_id: number; cantidad_entregada: number }> {
+    return (this.pedidoSeleccionado?.detalles ?? []).map((detalle) => ({
+      pedido_detalle_id: detalle.pedido_detalle_id,
+      cantidad_entregada: this.cantidadEntregaParcial(detalle),
+    }));
   }
 
   puedeEditarCoordenadas(): boolean {
@@ -1193,7 +1269,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   cambiarFiltroEstadoDelivery(
-    filtro: 'pendientes' | 'entregados' | 'no-entregados',
+    filtro: 'pendientes' | 'entregados' | 'parciales' | 'no-entregados',
   ): void {
     this.filtroEstadoDelivery = filtro;
   }
@@ -1210,6 +1286,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return this.pedidos.filter(
       (pedido) => pedido.estado_id === 5 || pedido.estado_id === 3,
     ).length;
+  }
+
+  contarPedidosParcialesDelivery(): number {
+    return this.pedidos.filter((pedido) => pedido.estado_id === 6).length;
   }
 
   pedidosPendientesDelivery(): PedidoDelivery[] {
@@ -1230,6 +1310,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
+  pedidosParcialesDelivery(): PedidoDelivery[] {
+    return this.pedidosFiltrados.filter((pedido) => pedido.estado_id === 6);
+  }
+
   pedidosCategoriaActivaDelivery(): PedidoDelivery[] {
     if (this.filtroEstadoDelivery === 'entregados') {
       return this.pedidosEntregadosDelivery();
@@ -1237,6 +1321,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
     if (this.filtroEstadoDelivery === 'no-entregados') {
       return this.pedidosNoEntregadosDelivery();
+    }
+
+    if (this.filtroEstadoDelivery === 'parciales') {
+      return this.pedidosParcialesDelivery();
     }
 
     return this.pedidosPendientesDelivery();
@@ -1529,27 +1617,63 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  async cambiarEstadoDelivery(pedido: PedidoDelivery, estadoId: 2 | 5): Promise<void> {
+  obtenerMaximoCobroAtrasado(): number {
+    if (!this.cuentaCobroAtrasado) {
+      return 0;
+    }
+
+    if (this.modoCobroAtrasado === 'pedido') {
+      const pedido = this.cuentaCobroAtrasado.pedidos.find(
+        (item) => item.pedido_id === this.pedidoCobroAtrasadoId,
+      );
+      return pedido ? this.obtenerSaldoPendiente(pedido) : 0;
+    }
+
+    return Number(this.cuentaCobroAtrasado.saldo_pendiente ?? 0);
+  }
+
+  calcularDistribucionCobroAtrasado(): Array<{ pedido: PedidoDelivery; monto: number }> {
+    if (!this.cuentaCobroAtrasado) {
+      return [];
+    }
+
+    const monto = Number(this.montoPagoCuenta ?? 0);
+    if (!Number.isFinite(monto) || monto <= 0) {
+      return [];
+    }
+
+    const pedidos = this.modoCobroAtrasado === 'pedido'
+      ? this.cuentaCobroAtrasado.pedidos.filter(
+          (pedido) => pedido.pedido_id === this.pedidoCobroAtrasadoId,
+        )
+      : this.cuentaCobroAtrasado.pedidos;
+    let restante = monto;
+
+    return pedidos
+      .map((pedido) => {
+        const saldo = this.obtenerSaldoPendiente(pedido);
+        const aplicado = Math.min(saldo, Math.max(0, restante));
+        restante = Number((restante - aplicado).toFixed(2));
+        return { pedido, monto: Number(aplicado.toFixed(2)) };
+      })
+      .filter((aplicacion) => aplicacion.monto > 0);
+  }
+
+  async cambiarEstadoDelivery(pedido: PedidoDelivery, estadoId: 2 | 5 | 6): Promise<void> {
     if (!this.pedidoDisponibleParaGestion(pedido)) {
       this.mensajeError = 'Este pedido está asignado a otro delivery.';
       return;
     }
 
-    if (estadoId === 5) {
-      const confirmado = await this.confirmacionServicio.confirmar({
-        titulo: 'Marcar como no entregado',
-        mensaje: `¿Deseas marcar el pedido #${pedido.pedido_id} como no entregado?`,
-        detalle: 'No se registrará un cobro y el administrador podrá revisar la incidencia.',
-        textoConfirmar: 'Sí, marcar',
-        tipo: 'advertencia',
-        icono: 'circle-alert'
-      });
-      if (!confirmado) {
-        return;
+    if (estadoId === 5 || estadoId === 6) {
+      this.seleccionarPedido(pedido);
+      this.estadoDestino = estadoId;
+      if (estadoId === 5) {
+        this.motivoCancelacion = '';
       }
+      return;
     }
 
-    const motivo = estadoId === 5 ? 'No entregado por delivery' : null;
     this.guardandoGestion = true;
     this.mensajeError = '';
 
@@ -1558,7 +1682,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         `/api/pedidos-delivery/${pedido.pedido_id}/gestion`,
         {
           estado_id: estadoId,
-          motivo_cancelacion: motivo,
+          motivo_cancelacion: null,
           estado_pago: 'PENDIENTE',
           monto_recibido: null,
           pago_parcial: null,
@@ -1587,22 +1711,38 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  marcarVueltoPagado(pedido: PedidoDelivery): void {
-    const ultimoPago = this.obtenerUltimoPago(pedido);
-    if (!ultimoPago || Number(ultimoPago.vuelto ?? 0) <= 0) {
+  async marcarVueltoPagado(pedido: PedidoDelivery): Promise<void> {
+    const pago = this.obtenerPagoConVueltoPendiente(pedido);
+    if (this.guardandoGestion || !pago) {
+      return;
+    }
+
+    const montoVuelto = this.obtenerMontoVuelto(pedido);
+    const confirmado = await this.confirmacionServicio.confirmar({
+      titulo: 'Confirmar entrega de vuelto',
+      mensaje: `¿Vas a entregar el vuelto de S/ ${montoVuelto.toFixed(2)} del pedido #${pedido.pedido_id}?`,
+      detalle: 'Al confirmar, el sistema marcará el vuelto como entregado y guardará esta operación.',
+      textoConfirmar: 'Sí, entregar vuelto',
+      tipo: 'normal',
+      icono: 'wallet',
+    });
+    if (!confirmado) {
       return;
     }
 
     this.guardandoGestion = true;
     this.http
       .patch<PedidoDelivery>(
-        `/api/pedidos-delivery/${pedido.pedido_id}/pagos/${ultimoPago.pedido_pago_id}/vuelto-entregado`,
+        `/api/pedidos-delivery/${pedido.pedido_id}/pagos/${pago.pedido_pago_id}/vuelto-entregado`,
         {},
         { headers: this.obtenerHeaders() },
       )
       .subscribe({
-        next: () => {
+        next: (actualizado) => {
           this.guardandoGestion = false;
+          if (this.pedidoDetalleModal?.pedido_id === actualizado.pedido_id) {
+            this.pedidoDetalleModal = actualizado;
+          }
           this.mostrarAvisoDelivery('Vuelto entregado y guardado.', 'success');
           this.recargarVistaActual();
         },
@@ -1631,7 +1771,15 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         {
           estado_id: pedido.estado_id,
           motivo_cancelacion:
-            pedido.estado_id === 3 ? pedido.motivo_cancelacion : null,
+            pedido.estado_id === 3 || pedido.estado_id === 6
+              ? pedido.motivo_cancelacion
+              : null,
+          detalles_entrega: pedido.estado_id === 6
+            ? pedido.detalles.map((detalle) => ({
+                pedido_detalle_id: detalle.pedido_detalle_id,
+                cantidad_entregada: Number(detalle.cantidad_entregada ?? 0),
+              }))
+            : null,
           estado_pago: 'COMPLETO',
           // Se usa el saldo, no el total original, para no duplicar pagos a cuenta previos.
           monto_recibido: saldo,
@@ -1655,43 +1803,76 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  pagarVueltoPedido(pedido: PedidoDelivery): void {
+  async pagarVueltoPedido(pedido: PedidoDelivery): Promise<void> {
     if (!this.mostrarAccionPagarVuelto(pedido)) {
       return;
     }
 
-    this.marcarVueltoPagado(pedido);
+    await this.marcarVueltoPagado(pedido);
   }
 
   abrirRegistroPagoCuenta(pedido: PedidoDelivery): void {
     this.pedidoPagoPendiente = pedido;
     this.cuentaPagoPendiente = null;
+    this.cuentaCobroAtrasado = null;
     this.montoPagoCuenta = null;
-    this.mensajeError = '';
+    this.errorPagoCuenta = '';
   }
 
-  abrirCuentaCliente(cuenta: CuentaCliente): void {
-    this.cuentaClienteSeleccionada = cuenta;
+  abrirCobroAtrasado(cuenta: CuentaCliente): void {
+    this.cuentaCobroAtrasado = cuenta;
+    this.pedidoPagoPendiente = null;
+    this.cuentaPagoPendiente = null;
+    this.modoCobroAtrasado = 'automatico';
+    this.pedidoCobroAtrasadoId = cuenta.pedidos[0]?.pedido_id ?? null;
+    this.montoPagoCuenta = null;
+    this.errorPagoCuenta = '';
+  }
+
+  abrirCuentaCliente(pedido: PedidoDelivery): void {
+    if (!this.mostrarAccionVerCuenta(pedido)) {
+      return;
+    }
+
+    this.cerrarCuentaCliente();
+    this.clienteCuenta = pedido.cliente;
     this.mensajeError = '';
-    this.iniciarActualizacionCuenta();
+    this.cargarCuentaCliente();
+    this.cuentasActualizacionTimer = setInterval(() => this.cargarCuentaCliente(), 5000);
   }
 
   cerrarCuentaCliente(): void {
+    this.clienteCuenta = null;
     this.cuentaClienteSeleccionada = null;
+    this.errorCuenta = '';
+    this.avisoPagoCuenta = '';
     this.detenerActualizacionCuenta();
   }
 
-  private iniciarActualizacionCuenta(): void {
-    this.detenerActualizacionCuenta();
-    this.cargarCuentasPorCobrar();
-    this.cuentasActualizacionTimer = setInterval(() => {
-      if (this.cuentaClienteSeleccionada && this.subpaginaActiva === 'cuentas') {
-        this.cargarCuentasPorCobrar();
-      }
-    }, 5000);
+  cargarCuentaCliente(): void {
+    if (!this.clienteCuenta || this.registrandoPago || this.consultaCuenta?.closed === false) {
+      return;
+    }
+
+    this.errorCuenta = '';
+    const clienteId = this.clienteCuenta.cliente_id;
+    this.consultaCuenta = this.http
+      .get<CuentaCliente>(`/api/cuentas-por-cobrar/clientes/${clienteId}`, {
+        headers: this.obtenerHeaders(),
+      })
+      .subscribe({
+        next: (cuenta) => {
+          this.cuentaClienteSeleccionada = cuenta;
+        },
+        error: (error) => {
+          this.errorCuenta = this.extraerError(error, 'No se pudo cargar la cuenta del cliente.');
+        },
+      });
   }
 
   private detenerActualizacionCuenta(): void {
+    this.consultaCuenta?.unsubscribe();
+    this.consultaCuenta = undefined;
     if (this.cuentasActualizacionTimer !== null) {
       clearInterval(this.cuentasActualizacionTimer);
       this.cuentasActualizacionTimer = null;
@@ -1701,51 +1882,98 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   abrirRegistroPagoCliente(cuenta: CuentaCliente): void {
     this.cuentaPagoPendiente = cuenta;
     this.pedidoPagoPendiente = null;
+    this.cuentaCobroAtrasado = null;
     this.montoPagoCuenta = null;
-    this.mensajeError = '';
+    this.errorPagoCuenta = '';
   }
 
   cerrarRegistroPagoCuenta(): void {
+    if (this.registrandoPago) {
+      return;
+    }
+
     this.pedidoPagoPendiente = null;
     this.cuentaPagoPendiente = null;
+    this.cuentaCobroAtrasado = null;
+    this.modoCobroAtrasado = 'automatico';
+    this.pedidoCobroAtrasadoId = null;
     this.montoPagoCuenta = null;
+    this.errorPagoCuenta = '';
   }
 
   registrarPagoCuenta(): void {
-    if (!this.pedidoPagoPendiente && !this.cuentaPagoPendiente) {
+    if (this.registrandoPago || (!this.pedidoPagoPendiente && !this.cuentaPagoPendiente && !this.cuentaCobroAtrasado)) {
       return;
     }
 
     const monto = Number(this.montoPagoCuenta ?? 0);
     if (!Number.isFinite(monto) || monto <= 0) {
-      this.mensajeError = 'Ingresa un monto mayor a 0.';
+      this.errorPagoCuenta = 'Ingresa un monto mayor a 0.';
+      return;
+    }
+    if (this.cuentaCobroAtrasado && monto > this.cuentaCobroAtrasado.saldo_pendiente) {
+      this.errorPagoCuenta = 'El monto supera el saldo pendiente de la cuenta.';
+      return;
+    }
+    if (this.cuentaCobroAtrasado && this.modoCobroAtrasado === 'pedido') {
+      const pedido = this.cuentaCobroAtrasado.pedidos.find(
+        (item) => item.pedido_id === this.pedidoCobroAtrasadoId,
+      );
+      if (!pedido) {
+        this.errorPagoCuenta = 'Selecciona el pedido que indicó el cliente.';
+        return;
+      }
+      if (monto > this.obtenerSaldoPendiente(pedido)) {
+        this.errorPagoCuenta = 'El monto supera el saldo del pedido seleccionado.';
+        return;
+      }
+    }
+    if (this.cuentaPagoPendiente && monto > this.cuentaPagoPendiente.saldo_pendiente) {
+      this.errorPagoCuenta = 'El monto supera el saldo pendiente de la cuenta.';
       return;
     }
 
     this.registrandoPago = true;
-    this.mensajeError = '';
+    this.errorPagoCuenta = '';
+    this.consultaCuenta?.unsubscribe();
 
-    const url = this.cuentaPagoPendiente
-      ? `/api/cuentas-por-cobrar/clientes/${this.cuentaPagoPendiente.cliente.cliente_id}/pagos`
-      : `/api/pedidos-delivery/${this.pedidoPagoPendiente?.pedido_id}/pagos`;
+    const esCobroAtrasado = this.cuentaCobroAtrasado !== null;
+    const url = esCobroAtrasado
+      ? `/api/pedidos-delivery/cobros-atrasados/clientes/${this.cuentaCobroAtrasado?.cliente.cliente_id}/pagos`
+      : this.cuentaPagoPendiente
+        ? `/api/cuentas-por-cobrar/clientes/${this.cuentaPagoPendiente.cliente.cliente_id}/pagos`
+        : `/api/pedidos-delivery/${this.pedidoPagoPendiente?.pedido_id}/pagos`;
+    const body = esCobroAtrasado
+      ? {
+          monto,
+          modo: this.modoCobroAtrasado,
+          pedido_id: this.modoCobroAtrasado === 'pedido' ? this.pedidoCobroAtrasadoId : null,
+        }
+      : { monto };
 
     this.http
-      .post<
-        PedidoDelivery | CuentaCliente
-      >(url, { monto }, { headers: this.obtenerHeaders() })
+      .post<PedidoDelivery | CuentaCliente>(url, body, { headers: this.obtenerHeaders() })
       .subscribe({
         next: (respuesta) => {
           this.registrandoPago = false;
-          if (this.cuentaPagoPendiente && this.cuentaClienteSeleccionada) {
-            this.cuentaClienteSeleccionada = respuesta as CuentaCliente;
+          if (this.clienteCuenta) {
+            if (this.cuentaPagoPendiente) {
+              this.cuentaClienteSeleccionada = respuesta as CuentaCliente;
+            } else {
+              this.cargarCuentaCliente();
+            }
+            this.avisoPagoCuenta = 'Pago registrado correctamente.';
           }
+          const mensaje = esCobroAtrasado
+            ? `Cobro de S/ ${monto.toFixed(2)} aplicado correctamente.`
+            : 'Pago registrado correctamente.';
           this.cerrarRegistroPagoCuenta();
-          this.mostrarAvisoDelivery('Pago registrado correctamente.', 'success');
+          this.mostrarAvisoDelivery(mensaje, 'success');
           this.recargarVistaActual();
         },
         error: (error) => {
           this.registrandoPago = false;
-          this.mensajeError = this.extraerError(
+          this.errorPagoCuenta = this.extraerError(
             error,
             'No se pudo registrar el pago.',
           );
@@ -1764,29 +1992,65 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return;
     }
 
-    const estadoSinCobro = this.estadoDestino === 3 || this.estadoDestino === 5;
+    const estadoSinCobro = this.estadoDestino === 5;
+    const esEntregaParcial = this.estadoDestino === 6;
     if (estadoSinCobro && monto > 0) {
       this.mensajeError =
-        'Un pedido cancelado o no entregado no puede registrar un pago.';
+        'Un pedido no entregado no puede registrar un pago.';
       return;
     }
 
-    if (estadoSinCobro) {
-      const cancelado = this.estadoDestino === 3;
+    const motivoEstado = this.motivoCancelacion.trim();
+    if (estadoSinCobro && motivoEstado.length < 5) {
+      this.mensajeError =
+        'Escribe el detalle de lo ocurrido (mínimo 5 caracteres).';
+      return;
+    }
+
+    this.motivoCancelacion = motivoEstado;
+
+    if (esEntregaParcial) {
+      const totalParcial = this.obtenerTotalEntregaParcial();
+      const totalPedido = Number(this.pedidoSeleccionado.total ?? 0);
+      if (totalParcial <= 0) {
+        this.mensajeError = 'Selecciona al menos un producto para la entrega parcial.';
+        return;
+      }
+      if (totalParcial >= totalPedido - 0.009) {
+        this.mensajeError = 'Si el cliente recibe todo, selecciona ENTREGADO.';
+        return;
+      }
+
       const confirmado = await this.confirmacionServicio.confirmar({
-        titulo: cancelado ? 'Cancelar pedido' : 'Marcar como no entregado',
-        mensaje: `¿Deseas ${cancelado ? 'cancelar' : 'marcar como no entregado'} el pedido #${this.pedidoSeleccionado.pedido_id}?`,
-        detalle: 'No se registrará ningún cobro y el cambio quedará guardado en el historial.',
-        textoConfirmar: cancelado ? 'Sí, cancelar pedido' : 'Sí, marcar',
-        tipo: cancelado ? 'peligro' : 'advertencia',
-        icono: cancelado ? 'circle-x' : 'circle-alert'
+        titulo: 'Confirmar entrega parcial',
+        mensaje: `¿Confirmas entregar solo los productos seleccionados del pedido #${this.pedidoSeleccionado.pedido_id}?`,
+        detalle: `Se cobrará únicamente S/ ${totalParcial.toFixed(2)} por lo entregado.`,
+        textoConfirmar: 'Sí, registrar entrega parcial',
+        tipo: 'normal',
+        icono: 'package',
       });
       if (!confirmado) {
         return;
       }
     }
 
-    const saldo = this.obtenerSaldoPendiente(this.pedidoSeleccionado);
+    if (estadoSinCobro) {
+      const confirmado = await this.confirmacionServicio.confirmar({
+        titulo: 'Marcar como no entregado',
+        mensaje: `¿Deseas marcar como no entregado el pedido #${this.pedidoSeleccionado.pedido_id}?`,
+        detalle: 'No se registrará ningún cobro y el detalle quedará guardado en el pedido para revisión.',
+        textoConfirmar: 'Sí, marcar',
+        tipo: 'advertencia',
+        icono: 'circle-alert'
+      });
+      if (!confirmado) {
+        return;
+      }
+    }
+
+    const saldo = esEntregaParcial
+      ? this.obtenerSaldoGestion()
+      : this.obtenerSaldoPendiente(this.pedidoSeleccionado);
     const estadoPagoCalculado: 'COMPLETO' | 'PENDIENTE' | 'PARCIAL' =
       estadoSinCobro || monto <= 0
         ? 'PENDIENTE'
@@ -1803,9 +2067,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
         {
           estado_id: this.estadoDestino,
           motivo_cancelacion:
-            this.estadoDestino === 3 || this.estadoDestino === 5
-              ? this.motivoCancelacion
-              : null,
+            estadoSinCobro
+              ? motivoEstado
+              : esEntregaParcial
+                ? this.obtenerDetalleEntregaParcial()
+                : null,
+          detalles_entrega: esEntregaParcial
+            ? this.obtenerDetallesEntregaPayload()
+            : null,
           estado_pago: estadoPagoCalculado,
           monto_recibido: estadoSinCobro ? 0 : monto,
           pago_parcial: pagoAplicable,
@@ -2251,7 +2520,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return 'ENTREGADO';
     }
     if (estadoId === 3) {
-      return 'CANCELADO';
+      return 'NO ENTREGADO';
     }
     if (estadoId === 4) {
       return 'PENDIENTE';
@@ -2259,23 +2528,32 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     if (estadoId === 5) {
       return 'NO ENTREGADO';
     }
+    if (estadoId === 6) {
+      return 'ENTREGA PARCIAL';
+    }
     return 'PENDIENTE';
   }
 
-  obtenerEtiquetaEstadoPago(pedido: PedidoDelivery): string {
-    if (pedido.estado_id === 3) {
-      return 'CANCELADO';
+  obtenerEtiquetaEstadoPedido(pedido: PedidoDelivery): string {
+    if (pedido.tipo_pedido === 'MESA' && ![3, 5, 6].includes(pedido.estado_id)) {
+      return 'ENTREGADO';
     }
 
-    return this.obtenerEstadoPagoCalculado(pedido);
+    return this.obtenerEtiquetaEstado(pedido.estado_id);
+  }
+
+  obtenerEtiquetaEstadoPago(pedido: PedidoDelivery): string {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 'NO APLICA';
+    }
+
+    const estado = this.obtenerEstadoPagoCalculado(pedido);
+    return estado === 'NO_APLICA' ? 'NO APLICA' : estado;
   }
 
   obtenerClaseBadgeEstado(estadoId: number): string {
     if (estadoId === 2) {
       return 'badge--success';
-    }
-    if (estadoId === 3) {
-      return 'badge--danger';
     }
     if (estadoId === 4) {
       return 'badge--warning';
@@ -2283,11 +2561,19 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     if (estadoId === 5) {
       return 'badge--danger';
     }
+    if (estadoId === 6) {
+      return 'badge--info';
+    }
     return 'badge--warning';
   }
 
   obtenerClaseBadgePago(pedido: PedidoDelivery): string {
     const estado = this.obtenerEtiquetaEstadoPago(pedido);
+
+    if (pedido.estado_id === 3 || pedido.estado_id === 5 || estado === 'NO APLICA') {
+      return 'badge--neutral';
+    }
+
     const ultimoPago = this.obtenerUltimoPago(pedido);
 
     if (
@@ -2307,29 +2593,16 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     if (estado === 'PENDIENTE') {
       return 'badge--warning';
     }
-    if (estado === 'CANCELADO') {
-      return 'badge--danger';
-    }
-
     return 'badge--neutral';
   }
 
   obtenerResumenEstadoPago(pedido: PedidoDelivery): string {
-    if (pedido.estado_id === 3) {
-      return 'CANCELADO';
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 'NO APLICA';
     }
 
     const estado = this.obtenerEtiquetaEstadoPago(pedido);
     const detalle = this.obtenerDetalleEstadoPago(pedido);
-    const ultimoPago = this.obtenerUltimoPago(pedido);
-
-    if (
-      ultimoPago &&
-      Number(ultimoPago.vuelto ?? 0) > 0 &&
-      this.estaVueltoPagado(pedido)
-    ) {
-      return 'COMPLETO  Vuelto pagado';
-    }
 
     const estadoVisible =
       estado === 'PARCIAL' ? 'PAGO RECIBIDO, QUEDA SALDO' : estado;
@@ -2377,23 +2650,22 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   mostrarAccionPagarVuelto(pedido: PedidoDelivery): boolean {
-    const ultimoPago = this.obtenerUltimoPago(pedido);
-    return (
-      !!ultimoPago &&
-      Number(ultimoPago.vuelto ?? 0) > 0 &&
-      !this.estaVueltoPagado(pedido)
-    );
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return false;
+    }
+
+    return this.obtenerPagoConVueltoPendiente(pedido) !== null;
   }
 
   obtenerMontoVuelto(pedido: PedidoDelivery): number {
     return Math.max(
       0,
-      Number(Number(this.obtenerUltimoPago(pedido)?.vuelto ?? 0).toFixed(2)),
+      Number(Number(this.obtenerPagoConVueltoPendiente(pedido)?.vuelto ?? 0).toFixed(2)),
     );
   }
 
   mostrarAccionPagarTodo(pedido: PedidoDelivery): boolean {
-    if (pedido.estado_id === 3) {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
       return false;
     }
 
@@ -2401,35 +2673,42 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return estadoPago === 'PARCIAL' || estadoPago === 'PENDIENTE';
   }
 
+  mostrarAccionVerCuenta(pedido: PedidoDelivery): boolean {
+    return this.sesionServicio.usuarioEsRol('admin') && this.pedidoPorCobrar(pedido);
+  }
+
+  private pedidoPorCobrar(pedido: PedidoDelivery): boolean {
+    return (
+      !!pedido.cliente?.cliente_id &&
+      (pedido.tipo_pedido === 'MESA' || [2, 6].includes(pedido.estado_id)) &&
+      this.obtenerSaldoPendiente(pedido) > 0
+    );
+  }
+
   mostrarAccionVerDetalle(_pedido: PedidoDelivery): boolean {
     return true;
   }
 
   estaVueltoPagado(pedido: PedidoDelivery): boolean {
-    const ultimoPago = this.obtenerUltimoPago(pedido);
-    return !!ultimoPago?.vuelto_entregado_en;
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return false;
+    }
+
+    const pagosConVuelto = (pedido.pagos ?? []).filter((pago) => Number(pago.vuelto ?? 0) > 0);
+    return pagosConVuelto.length > 0 && pagosConVuelto.every((pago) => !!pago.vuelto_entregado_en);
   }
 
   obtenerDetalleEstadoPago(pedido: PedidoDelivery): string {
-    if (pedido.estado_id === 3) {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
       return '';
     }
 
-    const total = Number(pedido.total ?? 0);
+    const total = this.obtenerTotalCobro(pedido);
     const pagado = this.obtenerMontoPagado(pedido);
     const saldo = this.obtenerSaldoPendiente(pedido);
 
     if (saldo > 0 && pagado > 0) {
       return `Pago S/ ${pagado.toFixed(2)} - Debe S/ ${saldo.toFixed(2)}`;
-    }
-
-    const ultimoPago = this.obtenerUltimoPago(pedido);
-    if (
-      ultimoPago &&
-      ultimoPago.estado_pago === 'COMPLETO' &&
-      Number(ultimoPago.vuelto ?? 0) > 0
-    ) {
-      return `Vuelto: S/ ${Number(ultimoPago.vuelto).toFixed(2)}`;
     }
 
     if (saldo > 0) {
@@ -2440,9 +2719,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   obtenerTipoPedido(pedido: PedidoDelivery): string {
-    return pedido.tipo_pedido === 'MESA'
-      ? `Mesa${pedido.mesa ? ` ${pedido.mesa}` : ''}`
-      : 'Delivery';
+    return pedido.tipo_pedido === 'MESA' ? 'Mesa · Fiado' : 'Delivery';
   }
 
   obtenerNombreCliente(cliente: PedidoCliente | null | undefined): string {
@@ -2489,14 +2766,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   obtenerMontoPagado(pedido: PedidoDelivery): number {
+    const total = this.obtenerTotalCobro(pedido);
     if (pedido.monto_pagado !== undefined && pedido.monto_pagado !== null) {
       return Math.min(
-        Number(pedido.total ?? 0),
+        total,
         Number(pedido.monto_pagado ?? 0),
       );
     }
 
-    const total = Number(pedido.total ?? 0);
     const pagado = (pedido.pagos ?? [])
       .filter((pago) => pago.estado_pago !== 'PENDIENTE')
       .reduce((acc, pago) => acc + Number(pago.pago_parcial ?? 0), 0);
@@ -2505,6 +2782,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   obtenerSaldoPendiente(pedido: PedidoDelivery): number {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 0;
+    }
+
     if (
       pedido.saldo_pendiente !== undefined &&
       pedido.saldo_pendiente !== null
@@ -2515,7 +2796,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return Math.max(
       0,
       Number(
-        (Number(pedido.total ?? 0) - this.obtenerMontoPagado(pedido)).toFixed(
+        (this.obtenerTotalCobro(pedido) - this.obtenerMontoPagado(pedido)).toFixed(
           2,
         ),
       ),
@@ -2526,6 +2807,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return (
       !this.usuarioEsDelivery() &&
       pedido.estado_id !== 3 &&
+      pedido.estado_id !== 5 &&
       this.obtenerSaldoPendiente(pedido) <= 0 &&
       !pedido.comprobante
     );
@@ -2559,10 +2841,14 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
     return Number(cuenta.saldo_pendiente ?? 0) > 0
       ? 'Pendiente de pago'
-      : 'Cancelado';
+      : 'Pagado';
   }
 
   obtenerEstadoTextoPedido(pedido: PedidoDelivery): string {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 'No aplica';
+    }
+
     const pagado = this.obtenerMontoPagado(pedido);
     const saldo = this.obtenerSaldoPendiente(pedido);
 
@@ -2570,12 +2856,16 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       return 'Pago recibido, queda saldo';
     }
 
-    return saldo > 0 ? 'Pendiente de pago' : 'Cancelado';
+    return saldo > 0 ? 'Pendiente de pago' : 'Pagado';
   }
 
   obtenerEstadoPagoCalculado(
     pedido: PedidoDelivery,
-  ): 'COMPLETO' | 'PENDIENTE' | 'PARCIAL' {
+  ): 'COMPLETO' | 'PENDIENTE' | 'PARCIAL' | 'NO_APLICA' {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 'NO_APLICA';
+    }
+
     if (pedido.estado_pago_calculado) {
       return pedido.estado_pago_calculado;
     }
@@ -2590,10 +2880,56 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return pagado > 0 ? 'PARCIAL' : 'PENDIENTE';
   }
   obtenerFechaPago(pedido: PedidoDelivery | null): string | null {
-    if (!pedido || pedido.estado_id === 3) {
+    if (!pedido || pedido.estado_id === 3 || pedido.estado_id === 5) {
       return null;
     }
     return this.obtenerUltimoPago(pedido)?.fecha_hora ?? null;
+  }
+
+  obtenerTotalCobro(pedido: PedidoDelivery): number {
+    if (pedido.estado_id === 3 || pedido.estado_id === 5) {
+      return 0;
+    }
+    if (pedido.total_cobro !== undefined && pedido.total_cobro !== null) {
+      return Number(Number(pedido.total_cobro).toFixed(2));
+    }
+    if (pedido.total_entregado !== undefined && pedido.total_entregado !== null) {
+      return Number(Number(pedido.total_entregado).toFixed(2));
+    }
+    return Number(Number(pedido.total ?? 0).toFixed(2));
+  }
+
+  obtenerCantidadCobrable(pedido: PedidoDelivery, detalle: PedidoDetalleApi): number {
+    return Number(pedido.estado_id === 6 ? (detalle.cantidad_entregada ?? 0) : detalle.cantidad);
+  }
+
+  obtenerSubtotalCobrable(pedido: PedidoDelivery, detalle: PedidoDetalleApi): number {
+    return pedido.estado_id === 6
+      ? this.obtenerCantidadCobrable(pedido, detalle) * Number(detalle.precio_unitario)
+      : Number(detalle.subtotal);
+  }
+
+  obtenerTotalCobroGestion(): number {
+    if (!this.pedidoSeleccionado) {
+      return 0;
+    }
+    if (this.estadoDestino === 5) {
+      return 0;
+    }
+    if (this.estadoDestino === 6) {
+      return this.obtenerTotalEntregaParcial();
+    }
+    return this.obtenerTotalCobro(this.pedidoSeleccionado);
+  }
+
+  obtenerSaldoGestion(): number {
+    if (!this.pedidoSeleccionado) {
+      return 0;
+    }
+    return Math.max(
+      0,
+      Number((this.obtenerTotalCobroGestion() - this.obtenerMontoPagado(this.pedidoSeleccionado)).toFixed(2)),
+    );
   }
 
   calcularVuelto(): number {
@@ -2605,7 +2941,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     return Math.max(
       0,
       Number(
-        (monto - this.obtenerSaldoPendiente(this.pedidoSeleccionado)).toFixed(
+        (monto - this.obtenerSaldoGestion()).toFixed(
           2,
         ),
       ),
@@ -2622,7 +2958,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       0,
       Number(
         (
-          this.obtenerSaldoPendiente(this.pedidoSeleccionado) - recibido
+          this.obtenerSaldoGestion() - recibido
         ).toFixed(2),
       ),
     );
@@ -2646,6 +2982,34 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
           this.productosDisponibles = [];
         },
       });
+  }
+
+  private cargarClasificacionesHuevo(): void {
+    this.http
+      .get<ClasificacionHuevo[]>('/api/otros-productos/clasificaciones-huevo', { headers: this.obtenerHeaders() })
+      .subscribe({
+        next: (clasificaciones) => {
+          this.clasificacionesHuevo = clasificaciones;
+        },
+        error: () => {
+          this.clasificacionesHuevo = [];
+        },
+      });
+  }
+
+  nombreClasificacionHuevo(id: number | null | undefined): string | null {
+    return this.clasificacionesHuevo.find((item) => item.id === Number(id))?.nombre ?? null;
+  }
+
+  actualizarPrecioClasificacionHuevo(item: DetalleFormulario): void {
+    if (!this.esDetalleHuevos(item)) {
+      return;
+    }
+    const clasificacion = this.clasificacionesHuevo.find((itemHuevo) => itemHuevo.id === Number(item.clasificacionHuevoId));
+    const precio = clasificacion?.precios_presentacion?.[item.presentacionVenta ?? 'UNIDAD'] ?? clasificacion?.precio_venta;
+    item.precioUnitario = precio === null || precio === undefined
+      ? null
+      : Number(precio);
   }
 
   private cargarStockDisponible(): void {
@@ -2914,6 +3278,8 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       precioUnitario: null,
       productoId: null,
       grupoVenta: null,
+      clasificacionHuevoId: null,
+      clasificacionHuevoNombre: null,
       presentacionVenta: 'UNIDAD',
     };
   }
@@ -2936,7 +3302,6 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   private reiniciarFormularioPedido(): void {
     this.fechaHoraCreacion = this.fechaActualIsoLocal();
     this.tipoPedidoFormulario = 'DELIVERY';
-    this.mesaFormulario = '';
     this.detalles = [this.crearDetalleVacio()];
     this.terminoCliente = '';
     this.clienteSeleccionado = null;
@@ -2944,17 +3309,13 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private recargarVistaActual(): void {
-    if (this.subpaginaActiva === 'cuentas') {
-      this.cargarCuentasPorCobrar();
+    if (this.subpaginaActiva === 'delivery') {
+      this.cargarPedidos(this.usuarioEsDelivery() ? 'delivery' : 'supervision');
+      this.cargarCobrosAtrasadosDelivery();
       return;
     }
 
-    this.cargarPedidos(
-      this.subpaginaActiva === 'delivery' ? 'delivery' : 'vendedor',
-    );
-    if (this.subpaginaActiva === 'delivery') {
-      this.cargarCobrosAtrasadosDelivery();
-    }
+    this.cargarPedidos('vendedor');
   }
 
   private obtenerHeaders(): HttpHeaders {
@@ -3004,8 +3365,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       // Al iniciar un nuevo día se limpia solamente la vista. Los pedidos
       // históricos permanecen almacenados en la base de datos.
       if (this.subpaginaActiva === 'delivery') {
-        this.cargarPedidos('delivery');
-        this.cargarCobrosAtrasadosDelivery();
+        this.recargarVistaActual();
       } else {
         this.aplicarFiltro();
       }
@@ -3108,6 +3468,12 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
+  private obtenerPagoConVueltoPendiente(pedido: PedidoDelivery): PedidoPago | null {
+    return (pedido.pagos ?? [])
+      .filter((pago) => Number(pago.vuelto ?? 0) > 0 && !pago.vuelto_entregado_en)
+      .sort((a, b) => a.pedido_pago_id - b.pedido_pago_id)[0] ?? null;
+  }
+
   private obtenerUltimoPago(pedido: PedidoDelivery): PedidoPago | null {
     if (!pedido.pagos?.length) {
       return null;
@@ -3196,16 +3562,17 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
   private construirBloquePedidoWhatsapp(pedido: PedidoDelivery): string {
     const detalles = (pedido.detalles ?? [])
+      .filter((detalle) => this.obtenerCantidadCobrable(pedido, detalle) > 0)
       .map(
         (detalle) =>
-          `- ${detalle.cantidad} ${detalle.unidad} ${detalle.descripcion}: ${this.formatearSoles(detalle.subtotal)}`,
+          `- ${this.obtenerCantidadCobrable(pedido, detalle)} ${detalle.unidad} ${detalle.descripcion}: ${this.formatearSoles(this.obtenerSubtotalCobrable(pedido, detalle))}`,
       )
       .join('\n');
 
     return [
       `Pedido #${pedido.pedido_id} - ${this.obtenerFechaHoraCorta(pedido.fecha_hora_creacion)}`,
       detalles,
-      `Total: ${this.formatearSoles(pedido.total)}`,
+      `Total: ${this.formatearSoles(this.obtenerTotalCobro(pedido))}`,
       `Debe: ${this.formatearSoles(this.obtenerSaldoPendiente(pedido))}`,
     ]
       .filter((linea) => linea !== '')
@@ -3241,7 +3608,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   alCambiarEstadoDestino(): void {
-    if (this.estadoDestino === 3 || this.estadoDestino === 5) {
+    if (this.estadoDestino === 5) {
       this.montoRecibido = null;
     }
   }

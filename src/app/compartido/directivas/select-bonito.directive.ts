@@ -34,6 +34,11 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
       this.cerrar();
     }
   };
+  private readonly alPulsarNativo = (event: MouseEvent) => {
+    if (!this.trigger) return;
+    event.preventDefault();
+    this.alternar();
+  };
 
   constructor(
     elementRef: ElementRef<HTMLSelectElement>,
@@ -43,7 +48,7 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
   }
 
   ngAfterViewInit(): void {
-    queueMicrotask(() => this.inicializar());
+    this.inicializar();
   }
 
   ngDoCheck(): void {
@@ -67,6 +72,7 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
 
   ngOnDestroy(): void {
     this.select.removeEventListener('change', this.alCambiar);
+    this.select.removeEventListener('mousedown', this.alPulsarNativo);
     window.removeEventListener('resize', this.alRedimensionar);
     window.removeEventListener('scroll', this.alDesplazar, true);
     document.removeEventListener('mousedown', this.alPulsarDocumento);
@@ -95,12 +101,25 @@ export class SelectBonitoDirective implements AfterViewInit, AfterViewChecked, D
     wrapper.appendChild(this.select);
     wrapper.appendChild(trigger);
     this.select.classList.add('select-bonito__native');
+    this.renderer.setStyle(this.select, 'position', 'absolute');
+    this.renderer.setStyle(this.select, 'width', '1px');
+    this.renderer.setStyle(this.select, 'height', '1px');
+    this.renderer.setStyle(this.select, 'margin', '-1px');
+    this.renderer.setStyle(this.select, 'padding', '0');
+    this.renderer.setStyle(this.select, 'overflow', 'hidden');
+    this.renderer.setStyle(this.select, 'clip', 'rect(0 0 0 0)');
+    this.renderer.setStyle(this.select, 'clip-path', 'inset(50%)');
+    this.renderer.setStyle(this.select, 'white-space', 'nowrap');
+    this.renderer.setStyle(this.select, 'border', '0');
+    this.renderer.setStyle(this.select, 'opacity', '0');
+    this.renderer.setStyle(this.select, 'pointer-events', 'none');
     this.wrapper = wrapper;
     this.trigger = trigger;
 
     trigger.addEventListener('click', () => this.alternar());
     trigger.addEventListener('keydown', (event) => this.tecladoTrigger(event));
     this.select.addEventListener('change', this.alCambiar);
+    this.select.addEventListener('mousedown', this.alPulsarNativo);
     window.addEventListener('resize', this.alRedimensionar);
     window.addEventListener('scroll', this.alDesplazar, true);
     document.addEventListener('mousedown', this.alPulsarDocumento);

@@ -246,22 +246,6 @@ display: grid;
 grid-template-rows: auto auto 1fr auto;
 }
 
-/* Modal de cuenta corriente en pedidos */
-.modal-contenido--cuenta-cliente{width:min(960px,100%);gap:16px;padding:20px}.cuenta-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid var(--ui-info-border);padding-bottom:12px}.cuenta-modal-header h4{margin:0;color:var(--ui-info);font-size:1.15rem}.cuenta-modal-header p{margin:4px 0 0;color:var(--ui-text-muted)}.cuenta-modal-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cuenta-modal-resumen span{display:grid;gap:7px;border:1px solid var(--ui-info-border);border-radius:12px;background:var(--ui-info-soft);padding:12px 14px;color:var(--ui-text)}.cuenta-modal-resumen small{color:var(--ui-text-muted);font-weight:700}.cuenta-modal-resumen strong{color:var(--ui-info);font-size:1.05rem}.cuenta-modal-resumen__saldo{border-color:var(--ui-warning-border)!important;background:var(--ui-warning-soft)!important}.cuenta-modal-resumen__saldo strong{color:var(--ui-warning)}.cuenta-modal-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:14px;align-items:start}.cuenta-modal-panel{border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-surface);overflow:hidden}.cuenta-modal-panel__titulo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ui-info-soft);border-bottom:1px solid var(--ui-info-border);padding:12px 14px}.cuenta-modal-panel__titulo h5{margin:0;color:var(--ui-info);font-size:1rem}.cuenta-modal-panel__titulo span{color:var(--ui-text-muted);font-size:.8rem;font-weight:800}.cuenta-lista{display:grid;gap:10px;max-height:360px;overflow:auto;padding:12px}.cuenta-pedido{border:1px solid var(--ui-info-border);border-radius:12px;background:var(--ui-info-soft);padding:12px;display:grid;gap:10px}.cuenta-pedido__cabecera{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.cuenta-pedido__cabecera strong{color:var(--ui-info)}.cuenta-pedido__cabecera span,.cuenta-pedido__saldo small,.cuenta-pedido__producto span,.cuenta-pedido__total span,.cuenta-pago span{color:var(--ui-warning);font-size:.82rem}.cuenta-pedido__saldo{min-width:112px;text-align:right;display:grid;gap:2px}.cuenta-pedido__saldo strong{color:var(--ui-warning)}.cuenta-pedido__detalle{display:grid;gap:7px;border-top:1px dashed var(--ui-info-border);padding-top:9px;margin:0}.cuenta-pedido__producto,.cuenta-pedido__total{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cuenta-pedido__producto strong{white-space:nowrap}.cuenta-pedido__total{border-top:1px solid var(--ui-info-border);padding-top:9px;font-weight:800}.cuenta-pago{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid var(--ui-info-border);border-radius:12px;background:var(--ui-info-soft);padding:12px}.cuenta-pago strong{color:var(--ui-info)}.cuenta-pago__monto{color:var(--ui-accent)!important;white-space:nowrap}.cuenta-modal-vacio{margin:12px}.cuenta-modal-footer{display:flex;justify-content:flex-end;border-top:1px solid var(--ui-info-border);padding-top:12px}.cuenta-modal-footer .boton{min-width:180px}
-
-@media (max-width:760px){.cuenta-modal-resumen,.cuenta-modal-grid{grid-template-columns:1fr}.cuenta-modal-header,.cuenta-pedido__cabecera,.cuenta-pago{flex-direction:column}.cuenta-modal-header .boton,.cuenta-modal-footer .boton{width:100%}.cuenta-pedido__saldo{text-align:left}.cuenta-lista{max-height:none}}
-
-/* Ajuste visual final del modal "Ver cuenta" */
-.modal-contenido--cuenta-cliente{max-height:min(88vh,760px);overflow:hidden}.cuenta-modal-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);min-height:0}.cuenta-modal-panel{min-width:0}.cuenta-modal-panel__titulo{position:sticky;top:0;z-index:2}.cuenta-lista{align-content:start}.cuenta-pedido{box-shadow:0 8px 20px rgba(15,23,42,.04)}.cuenta-pedido__cabecera{border-bottom:1px solid var(--ui-info-border);padding-bottom:10px}.cuenta-pedido__cabecera>div:first-child{display:grid;gap:3px;min-width:0}.cuenta-pedido__cabecera span{line-height:1.35}.cuenta-pedido__saldo{background:var(--ui-warning-soft);border:1px solid var(--ui-warning-border);border-radius:10px;padding:8px 10px}.cuenta-pedido__detalle{border-top:0;padding-top:0}.cuenta-pedido__producto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.cuenta-pedido__producto span{line-height:1.35;overflow-wrap:anywhere}.cuenta-pedido__producto strong,.cuenta-pedido__total strong{white-space:nowrap}.cuenta-pedido__total{background:var(--ui-info-soft);border-radius:10px;border:1px solid var(--ui-info-border);padding:9px 10px}.cuenta-pedido__pagar{width:100%;min-height:38px}.cuenta-pago{align-items:center}.cuenta-lista--pagos{max-height:360px}.cuenta-modal-footer{background:var(--ui-surface);position:sticky;bottom:0}
-
-@media (max-width:1100px){.modal-contenido--cuenta-cliente{max-height:92vh;overflow:auto}.cuenta-modal-grid{grid-template-columns:1fr}.cuenta-lista,.cuenta-lista--pagos{max-height:none}}
-
-@media (max-width:760px){.cuenta-modal-resumen{grid-template-columns:1fr}.cuenta-pedido__cabecera,.cuenta-pago{align-items:stretch}.cuenta-pedido__saldo{text-align:left}.cuenta-pedido__producto,.cuenta-pedido__total{grid-template-columns:1fr;gap:4px}.cuenta-pedido__producto strong,.cuenta-pedido__total strong{justify-self:start}.cuenta-modal-footer .boton{width:100%}}
-
-/* Ver cuenta: estructura aislada para evitar cruces con tarjetas de cuentas por cobrar */
-.modal-contenido--cuenta-cliente .cuenta-pedido{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--ui-info-border);border-radius:14px;background:var(--ui-surface);min-width:0}.modal-contenido--cuenta-cliente .cuenta-pedido__cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;border-bottom:1px solid var(--ui-info-border);padding-bottom:10px}.modal-contenido--cuenta-cliente .cuenta-pedido__info{display:grid;gap:4px;min-width:0}.modal-contenido--cuenta-cliente .cuenta-pedido__info strong{font-size:.98rem;color:var(--ui-info)}.modal-contenido--cuenta-cliente .cuenta-pedido__info span,.modal-contenido--cuenta-cliente .cuenta-pedido__info small{color:var(--ui-info);font-size:.82rem;line-height:1.25}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo{min-width:118px;text-align:right;background:var(--ui-warning-soft);border:1px solid var(--ui-warning-border);border-radius:10px;padding:8px 10px}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo small{display:block;color:var(--ui-warning);font-weight:700}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo strong{display:block;color:var(--ui-warning);font-size:1rem;white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__detalle{display:grid;gap:8px;margin:0;padding:0;border:0}.modal-contenido--cuenta-cliente .cuenta-pedido__producto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding-bottom:8px;border-bottom:1px dashed var(--ui-info-border)}.modal-contenido--cuenta-cliente .cuenta-pedido__producto:last-child{padding-bottom:0;border-bottom:0}.modal-contenido--cuenta-cliente .cuenta-pedido__producto span{color:var(--ui-text);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}.modal-contenido--cuenta-cliente .cuenta-pedido__producto strong{color:var(--ui-info);font-size:.88rem;white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__pie{display:grid;grid-template-columns:minmax(130px,.45fr) minmax(170px,1fr);gap:10px;align-items:stretch}.modal-contenido--cuenta-cliente .cuenta-pedido__total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:10px;border:1px solid var(--ui-info-border);border-radius:10px;background:var(--ui-info-soft)}.modal-contenido--cuenta-cliente .cuenta-pedido__total span{color:var(--ui-text-muted);font-size:.82rem;font-weight:700}.modal-contenido--cuenta-cliente .cuenta-pedido__total strong{color:var(--ui-info);white-space:nowrap}.modal-contenido--cuenta-cliente .cuenta-pedido__pagar{width:100%;min-height:44px}
-
-@media (max-width:760px){.modal-contenido--cuenta-cliente .cuenta-pedido__cabecera,.modal-contenido--cuenta-cliente .cuenta-pedido__producto,.modal-contenido--cuenta-cliente .cuenta-pedido__pie{grid-template-columns:1fr}.modal-contenido--cuenta-cliente .cuenta-pedido__saldo{text-align:left}.modal-contenido--cuenta-cliente .cuenta-pedido__producto strong{justify-self:start}}
 
 .modal-fondo--lightbox{background:rgba(15,23,42,.78)!important}.modal-contenido--foto-frontis{width:min(880px,100%);max-height:92vh;overflow:auto;gap:14px}.foto-frontis-lightbox{margin:0;display:grid;place-items:center;min-height:220px;border:1px solid var(--ui-info-border);border-radius:16px;background:var(--ui-info);overflow:hidden}.foto-frontis-lightbox img{width:100%;max-height:68vh;object-fit:contain;background:var(--ui-info)}.foto-frontis-acciones{display:flex;justify-content:flex-end}@media(max-width:760px){.modal-contenido--foto-frontis{width:100%;padding:12px;border-radius:16px}.foto-frontis-lightbox{min-height:260px}.foto-frontis-lightbox img{max-height:62vh}.foto-frontis-acciones,.foto-frontis-acciones .boton{width:100%}}
 
@@ -284,7 +268,6 @@ gap: 4px;
 
 .panel-vendedor__grid,
 .kpis,
-.cuentas-grid,
 .delivery-lista {
 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
@@ -335,6 +318,18 @@ select:not([multiple]):focus-visible {
 outline: none;
 border-color: var(--control-focus);
 box-shadow: 0 0 0 3px rgba(37, 99, 235, .16);
+}
+
+/* Una etiqueta que contiene un select no debe abrirlo al pulsar su texto.
+   El control visible conserva la interacción: select nativo o trigger bonito. */
+label:has(select) {
+  pointer-events: none;
+}
+
+label:has(select) select,
+label:has(select) .select-bonito,
+label:has(select) button {
+  pointer-events: auto;
 }
 
 select:disabled {
@@ -791,34 +786,6 @@ min-height: 42px !important;
 }
 
 
-/* Modal personal para cambio de contraseña, disponible en todos los roles. */
-.modal-contrasena { position:fixed; inset:0; z-index:var(--ui-z-modal); display:grid; place-items:center; padding:20px }
-.modal-contrasena__fondo { position:absolute; inset:0; border:0; background:rgba(15,23,42,.58) }
-.modal-contrasena__panel { position:relative; width:min(520px,100%); display:grid; gap:16px; padding:24px; border:1px solid var(--ui-info-border); border-radius:20px; background:var(--ui-surface); box-shadow:0 24px 70px rgba(15,23,42,.28) }
-.modal-contrasena__panel header,.modal-contrasena__panel footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
-.modal-contrasena__panel h3,.modal-contrasena__panel p { margin:0 }
-.modal-contrasena__panel header p { margin-top:4px; color:var(--ui-text-muted) }
-.modal-contrasena__panel label { display:grid; gap:7px; color:var(--ui-text); font-weight:600 }
-.modal-contrasena__panel input { width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid var(--ui-info-border); border-radius:11px; font:inherit }
-.modal-contrasena__panel small { color:var(--ui-text-muted); font-weight:400 }
-.modal-contrasena__cerrar { width:40px; height:40px; border:0; border-radius:10px; background:var(--ui-danger-soft); color:var(--ui-danger); font-size:24px; cursor:pointer }
-.modal-contrasena__boton { border:0; border-radius:10px; padding:11px 16px; background:var(--ui-info-strong); color:var(--ui-on-accent); font-weight:800; cursor:pointer }
-.modal-contrasena__boton--secundario { background:var(--ui-info-soft); color:var(--ui-info) }
-.modal-contrasena__boton:disabled { opacity:.6; cursor:not-allowed }
-.modal-contrasena__mensaje { padding:11px 13px; border-radius:10px; font-weight:700 }
-.modal-contrasena__mensaje--error { background:var(--ui-danger-soft); color:var(--ui-danger) }
-.modal-contrasena__mensaje--ok { background:var(--ui-accent-soft); color:var(--ui-accent) }
-.requisitos-contrasena { display:grid; gap:9px; padding:12px 14px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-surface-soft); color:var(--ui-text-muted) }
-.requisitos-contrasena strong { color:var(--ui-text); font-size:.78rem }
-.requisitos-contrasena__lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px }
-.requisitos-contrasena__lista span,.coincidencia-contrasena { display:flex; align-items:center; gap:7px; font-size:.75rem; transition:color .18s ease }
-.requisitos-contrasena__lista i,.coincidencia-contrasena i { width:20px; height:20px; display:grid; place-items:center; flex:0 0 20px; border:1px solid var(--ui-border); border-radius:50%; background:var(--ui-surface); color:transparent; font-size:.72rem; font-style:normal; font-weight:900; transition:background-color .18s ease,border-color .18s ease,color .18s ease }
-.requisitos-contrasena__lista .cumplido,.coincidencia-contrasena.cumplido { color:var(--ui-accent) }
-.requisitos-contrasena__lista .cumplido i,.coincidencia-contrasena.cumplido i { border-color:var(--ui-success-border); background:var(--ui-success-soft); color:var(--ui-accent) }
-.coincidencia-contrasena:not(.cumplido) { color:var(--ui-danger)!important }
-.coincidencia-contrasena:not(.cumplido) i { border-color:var(--ui-danger-border); background:var(--ui-danger-soft); color:var(--ui-danger) }
-@media(max-width:520px){.requisitos-contrasena__lista{grid-template-columns:1fr}}
-
 /* Controles privados: estados suaves y coherentes con la identidad verde. */
 #panel-privado app-fecha-calendario .fecha-calendario__trigger:hover:not(:disabled) .fecha-calendario__icono,
 #panel-privado app-fecha-calendario .fecha-calendario__trigger[aria-expanded=true] .fecha-calendario__icono {
@@ -894,14 +861,53 @@ min-height: 42px !important;
 #panel-privado app-privado-venta .boton-icono-accion--principal small {
   color: rgba(255,255,255,.82);
 }
-@media (max-width:760px) {
-.modal-contrasena { padding:12px }
-.modal-contrasena__panel { padding:18px; border-radius:16px }
-.modal-contrasena__panel footer { display:grid; grid-template-columns:1fr }
-.modal-contrasena__boton { width:100% }
-}
-
 /* Clientes: ficha visual de consulta. Global para mantener pequeño el CSS del componente. */
+/* Modal de cambio de contraseña: claro, sobrio y con movimiento mínimo. */
+.modal-contrasena { position:fixed; inset:0; z-index:var(--ui-z-modal); display:grid; place-items:center; padding:20px; animation:modal-contrasena-aparecer .2s ease-out both }
+.modal-contrasena__fondo { position:absolute; inset:0; border:0; background:rgba(15,23,42,.54); backdrop-filter:blur(3px); animation:modal-contrasena-fondo .2s ease-out both }
+.modal-contrasena__panel { position:relative; width:min(520px,100%); display:grid; gap:17px; padding:26px; border:1px solid rgba(72,160,132,.28); border-radius:22px; background:#effaf6; box-shadow:0 25px 70px rgba(15,23,42,.24),0 8px 20px rgba(15,23,42,.08); animation:modal-contrasena-panel .24s cubic-bezier(.2,.8,.2,1) both }
+.modal-contrasena__panel header,.modal-contrasena__panel footer { display:flex; align-items:center; justify-content:space-between; gap:14px }
+.modal-contrasena__titulo { display:flex; align-items:center; gap:12px }
+.modal-contrasena__titulo-icono { width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px; border-radius:13px; background:var(--ui-accent-soft); color:var(--ui-accent) }
+.modal-contrasena__titulo-icono app-icon { width:21px; height:21px }
+.modal-contrasena__panel h3,.modal-contrasena__panel p { margin:0 }
+.modal-contrasena__panel h3 { color:var(--ui-text); font-size:1.28rem; letter-spacing:-.02em }
+.modal-contrasena__panel header p { margin-top:4px; color:var(--ui-text-muted); font-size:.78rem }
+.modal-contrasena__panel label { display:grid; gap:8px; color:var(--ui-text); font-weight:700; font-size:.78rem }
+.modal-contrasena__panel label>span { display:flex; align-items:center; gap:7px }
+.modal-contrasena__panel label>span app-icon { width:15px; height:15px; color:var(--ui-accent) }
+.modal-contrasena__campo { position:relative }
+.modal-contrasena__panel input { width:100%; box-sizing:border-box; min-height:46px; padding:0 13px; border:1px solid var(--ui-border); border-radius:12px; outline:0; background:var(--ui-surface); color:var(--ui-text); font:inherit; transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease }
+.modal-contrasena__panel input:hover { border-color:var(--ui-accent-border) }
+.modal-contrasena__panel input:focus { border-color:var(--ui-accent); background:var(--ui-surface-raised); box-shadow:0 0 0 4px rgba(21,149,112,.12) }
+.modal-contrasena__panel small { color:var(--ui-text-muted); font-weight:500 }
+.modal-contrasena__cerrar { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--ui-border); border-radius:11px; background:var(--ui-surface-soft); color:var(--ui-text-muted); cursor:pointer; transition:transform .18s ease,background-color .18s ease,color .18s ease }
+.modal-contrasena__cerrar app-icon { width:17px; height:17px }
+.modal-contrasena__cerrar:hover { transform:rotate(4deg); background:var(--ui-danger-soft); color:var(--ui-danger) }
+.modal-contrasena__boton { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:11px; padding:0 17px; background:var(--ui-accent-strong); color:var(--ui-on-accent); font-weight:800; cursor:pointer; transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease }
+.modal-contrasena__boton app-icon { width:16px; height:16px }
+.modal-contrasena__boton:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 18px rgba(21,149,112,.2); background:var(--ui-accent-hover) }
+.modal-contrasena__boton--secundario { border-color:var(--ui-border); background:transparent; color:var(--ui-text-muted) }
+.modal-contrasena__boton--secundario:hover:not(:disabled) { background:var(--ui-surface-soft); color:var(--ui-text) }
+.modal-contrasena__boton:disabled { opacity:.55; cursor:not-allowed }
+.modal-contrasena__mensaje { padding:11px 13px; border-radius:11px; font-weight:700 }
+.modal-contrasena__mensaje--error { background:var(--ui-danger-soft); color:var(--ui-danger) }
+.modal-contrasena__mensaje--ok { background:var(--ui-accent-soft); color:var(--ui-accent) }
+.requisitos-contrasena { display:grid; gap:10px; padding:14px; border:1px solid var(--ui-border); border-radius:14px; background:var(--ui-surface-soft); color:var(--ui-text-muted) }
+.requisitos-contrasena strong { color:var(--ui-text); font-size:.76rem }
+.requisitos-contrasena__lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px }
+.requisitos-contrasena__lista span,.coincidencia-contrasena { display:flex; align-items:center; gap:7px; font-size:.72rem; transition:color .18s ease }
+.requisitos-contrasena__lista i,.coincidencia-contrasena i { width:19px; height:19px; display:grid; place-items:center; flex:0 0 19px; border:1px solid var(--ui-border); border-radius:50%; background:var(--ui-surface); color:transparent; font-size:.68rem; font-style:normal; font-weight:900; transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease }
+.requisitos-contrasena__lista .cumplido,.coincidencia-contrasena.cumplido { color:var(--ui-accent) }
+.requisitos-contrasena__lista .cumplido i,.coincidencia-contrasena.cumplido i { border-color:var(--ui-success-border); background:var(--ui-success-soft); color:var(--ui-accent); transform:scale(1.05) }
+.coincidencia-contrasena:not(.cumplido) { color:var(--ui-danger)!important }
+.coincidencia-contrasena:not(.cumplido) i { border-color:var(--ui-danger-border); background:var(--ui-danger-soft); color:var(--ui-danger) }
+@keyframes modal-contrasena-aparecer { from { opacity:0 } to { opacity:1 } }
+@keyframes modal-contrasena-fondo { from { opacity:0 } to { opacity:1 } }
+@keyframes modal-contrasena-panel { from { opacity:0; transform:translateY(10px) scale(.985) } to { opacity:1; transform:none } }
+@media(max-width:760px){.modal-contrasena{padding:12px}.modal-contrasena__panel{padding:20px;border-radius:18px}.modal-contrasena__panel footer{display:grid;grid-template-columns:1fr}.modal-contrasena__boton{width:100%}}
+@media(max-width:520px){.requisitos-contrasena__lista{grid-template-columns:1fr}}
+
 app-privado-clientes-crud .cliente-detalle { width:min(680px,100%); max-height:calc(100vh - 32px); overflow:auto; border:1px solid rgba(255,255,255,.4); border-radius:20px; background:var(--ui-accent-soft); box-shadow:0 30px 90px rgba(5,28,20,.34) }
 app-privado-clientes-crud .cliente-detalle__cabecera { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:22px; background:linear-gradient(135deg,var(--ui-accent-strong),var(--ui-accent-strong)); color:var(--ui-on-accent) }
 app-privado-clientes-crud .cliente-detalle__identidad { display:flex; align-items:center; gap:14px; min-width:0 }

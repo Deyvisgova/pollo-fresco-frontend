@@ -68,6 +68,21 @@ export class AutenticacionServicio {
       );
   }
 
+  cambiarRol(role: string): Observable<RespuestaLoginApi> {
+    const token = this.sesionServicio.obtenerToken();
+    const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
+
+    return this.http
+      .post<RespuestaLoginApi>(`${this.apiBase}/auth/switch-role`, { role }, { headers })
+      .pipe(
+        tap((respuesta) => {
+          if (respuesta.token && respuesta.user) {
+            this.sesionServicio.guardarSesion(respuesta.user, respuesta.token);
+          }
+        })
+      );
+  }
+
   verificarCodigoCorreo(challenge: string, code: string, trustDevice: boolean): Observable<RespuestaLoginApi> {
     return this.http
       .post<RespuestaLoginApi>(`${this.apiBase}/auth/email-code/verify`, {

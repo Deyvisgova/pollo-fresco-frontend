@@ -6,6 +6,7 @@ export interface UsuarioSesion {
   usuario?: string;
   email: string;
   role?: string;
+  roles_disponibles?: Array<{ id: number; nombre: string; role: string }>;
 }
 
 /**

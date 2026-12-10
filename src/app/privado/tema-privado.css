@@ -99,6 +99,38 @@ body .cdk-overlay-container {
   font: inherit;
 }
 
+/* Los anuncios de cualquier subpagina deben quedar visibles aunque el usuario este abajo en una tabla. */
+#panel-privado :is(.alerta, .mensaje, .mensaje-error, .alerta-error, .formulario__mensaje, .aviso, .seccion__error) {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: var(--ui-z-critical);
+  width: min(430px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  box-shadow: 0 14px 30px rgb(var(--ui-shadow-rgb) / .16);
+  animation: aviso-flotante-entrada .2s ease-out both;
+}
+
+/* Los resultados exitosos son breves y no deben empujar el formulario. */
+#panel-privado :is(.alerta--ok, .mensaje-ok, .mensaje--ok, .aviso--exito, .formulario__mensaje--ok) {
+  width: min(360px, calc(100vw - 32px));
+}
+
+@media (max-width: 620px) {
+  #panel-privado :is(.alerta, .mensaje, .mensaje-error, .alerta-error, .formulario__mensaje, .aviso, .seccion__error) {
+    top: 12px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@keyframes aviso-flotante-entrada {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 #panel-privado input:is(.invalido, .campo--invalido) {
   border-color: var(--ui-danger-border);
   background: var(--ui-danger-soft);
@@ -110,8 +142,7 @@ body .cdk-overlay-container {
   .modal-nota__contenido,
   .modal-documento__contenido,
   .modal__panel,
-  .modal-contenido:not(.modal-contenido--cuenta-cliente),
-  .modal-contrasena__panel,
+  .modal-contenido,
   .modal-error-usuario__contenido,
   .detalle-proveedor,
   .confirmacion-sistema__panel

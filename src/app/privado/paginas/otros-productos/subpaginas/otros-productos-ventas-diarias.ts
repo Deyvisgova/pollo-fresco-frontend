@@ -14,6 +14,7 @@ interface Producto {
   id: number;
   nombre: string;
   grupo_venta: GrupoVenta;
+  precioVentaKg: number | null;
   stockDisponible: number;
 }
 
@@ -21,7 +22,16 @@ interface ProductoApi {
   id: number;
   nombre: string;
   grupo_venta: GrupoVenta;
+  precio_venta_kg?: number | null;
   stock_disponible?: number | string;
+}
+
+interface ClasificacionHuevo {
+  id: number;
+  codigo: string;
+  nombre: string;
+  precio_venta?: number | null;
+  precios_presentacion?: Record<string, number | string | null>;
 }
 
 type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
@@ -34,6 +44,8 @@ interface VentaDiariaItem {
   productoId: number | null;
   productoNombre: string;
   grupoVenta: GrupoVenta | null;
+  clasificacionHuevoId: number | null;
+  clasificacionHuevoNombre: string | null;
   pedidoId: number | null;
   comprobanteId: number | null;
   origen: string | null;
@@ -52,6 +64,7 @@ interface VentaCerradaItem {
   ventaOpDiariaId: number;
   fechaHora: string;
   productoNombre: string;
+  clasificacionHuevoNombre: string | null;
   cantidad: number;
   precio: number;
   total: number;
@@ -77,6 +90,8 @@ interface EstadoVentaApi {
     producto_id: number;
     producto_nombre: string;
     grupo_venta: GrupoVenta;
+    clasificacion_huevo_id?: number | null;
+    clasificacion_huevo_nombre?: string | null;
     cantidad: number;
     precio: number;
     fecha_hora: string;
@@ -104,6 +119,8 @@ interface EstadoVentaApi {
       precio: number;
       total: number;
       grupo_venta: GrupoVenta;
+      clasificacion_huevo_id?: number | null;
+      clasificacion_huevo_nombre?: string | null;
       origen?: string | null;
       estado?: 'ACTIVA' | 'ANULADA';
       motivo_anulacion?: string | null;
@@ -141,6 +158,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   usuarioActual = '-';
   cerrado = false;
   productos: Producto[] = [];
+  clasificacionesHuevo: ClasificacionHuevo[] = [];
   mensajeError = '';
   guardando = false;
 
@@ -164,7 +182,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   private stockDisponiblePorProducto = new Map<number, number>();
   private filaAdvertenciaStock: number | null = null;
   private readonly panelMargin = 8;
-  private readonly panelMinWidth = 240;
+  private readonly panelMinWidth = 360;
   private readonly panelMaxHeight = 320;
   private readonly panelMinHeight = 96;
   private readonly panelChromeHeight = 60;
@@ -192,6 +210,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.usuarioActual = this.obtenerNombreUsuario();
     this.cargarProductos();
+    this.cargarClasificacionesHuevo();
     this.cargarEstadoFecha();
     this.iniciarRelojFechaHora();
     this.iniciarSincronizacionAutomatica();
@@ -267,6 +286,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       productoId: null,
       productoNombre: '',
       grupoVenta: null,
+      clasificacionHuevoId: null,
+      clasificacionHuevoNombre: null,
       pedidoId: null,
       comprobanteId: null,
       origen: 'MANUAL',
@@ -285,6 +306,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
   }
 
   private notificarError(mensaje: string): void {
+    this.cerrarDropdownProducto();
     this.mensajeError = mensaje;
     if (this.mensajeTimer) clearTimeout(this.mensajeTimer);
     this.mensajeTimer = setTimeout(() => {
@@ -511,10 +533,9 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
       return;
     }
 
-    this.filaAdvertenciaStock = this.ventas
-      .map((item, idx) => ({ item, idx }))
-      .filter(({ item }) => item.productoId === fila.productoId)
-      .slice(-1)[0]?.idx ?? index;
+    // El aviso debe permanecer en la fila que el usuario esta editando,
+    // no desplazarse a otra fila del mismo producto.
+    this.filaAdvertenciaStock = index;
   }
 
   actualizarCampoNumerico(index: number, campo: CampoNumerico, valor: string): void {
@@ -795,6 +816,13 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     fila.productoId = producto.id;
     fila.productoNombre = producto.nombre;
     fila.grupoVenta = producto.grupo_venta;
+    if (producto.grupo_venta === 'CONGELADO') {
+      fila.precio = producto.precioVentaKg === null ? '' : String(producto.precioVentaKg);
+    } else {
+      fila.precio = '';
+    }
+    fila.clasificacionHuevoId = null;
+    fila.clasificacionHuevoNombre = null;
     fila.presentacionVenta = producto.grupo_venta === 'HUEVOS' ? 'UNIDAD' : 'UNIDAD';
     fila.filtroProducto = '';
     fila.dropdownAbierto = false;
@@ -924,6 +952,9 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
           id: producto.id,
           nombre: producto.nombre,
           grupo_venta: producto.grupo_venta,
+          precioVentaKg: producto.precio_venta_kg === null || producto.precio_venta_kg === undefined
+            ? null
+            : Number(producto.precio_venta_kg),
           stockDisponible: Number(producto.stock_disponible ?? 0)
         }));
         this.actualizarStockDesdeProductos();
@@ -932,6 +963,34 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         this.mensajeError = 'No pudimos cargar los productos para ventas diarias.';
       }
     });
+  }
+
+  private cargarClasificacionesHuevo(): void {
+    const headers = this.obtenerHeaders();
+    this.http.get<ClasificacionHuevo[]>('/api/otros-productos/clasificaciones-huevo', { headers }).subscribe({
+      next: (clasificaciones) => {
+        this.clasificacionesHuevo = clasificaciones;
+      },
+      error: () => {
+        this.clasificacionesHuevo = [];
+      }
+    });
+  }
+
+  nombreClasificacionHuevo(id: number | null | undefined): string | null {
+    return this.clasificacionesHuevo.find((item) => item.id === Number(id))?.nombre ?? null;
+  }
+
+  actualizarPrecioClasificacionHuevo(index: number): void {
+    const fila = this.ventas[index];
+    if (!fila || fila.grupoVenta !== 'HUEVOS') {
+      return;
+    }
+    const clasificacion = this.clasificacionesHuevo.find((item) => item.id === Number(fila.clasificacionHuevoId));
+    const precio = clasificacion?.precios_presentacion?.[fila.presentacionVenta] ?? clasificacion?.precio_venta;
+    fila.precio = precio === null || precio === undefined
+      ? ''
+      : String(precio);
   }
 
   private actualizarStockDesdeProductos(): void {
@@ -958,6 +1017,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
           productoId: item.producto_id,
           productoNombre: item.producto_nombre,
           grupoVenta: item.grupo_venta,
+          clasificacionHuevoId: item.clasificacion_huevo_id ?? null,
+          clasificacionHuevoNombre: item.clasificacion_huevo_nombre ?? null,
           pedidoId: item.pedido_id ?? null,
           comprobanteId: item.comprobante_venta_id ?? null,
           origen: item.origen ?? null,
@@ -991,6 +1052,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
             ventaOpDiariaId: item.venta_op_diaria_id,
             fechaHora: item.fecha_hora,
             productoNombre: item.producto_nombre,
+            clasificacionHuevoNombre: item.clasificacion_huevo_nombre ?? null,
             cantidad: Number(item.cantidad ?? 0),
             precio: Number(item.precio ?? 0),
             total: Number(item.total ?? 0),
@@ -1029,6 +1091,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
         venta_op_diaria_id: fila.ventaId,
         client_key: fila.clientKey,
         producto_id: fila.productoId,
+        clasificacion_huevo_id: fila.grupoVenta === 'HUEVOS' ? fila.clasificacionHuevoId : null,
         cantidad: this.cantidadBaseFila(fila),
         precio: this.parseNumero(fila.precio),
         presentacion_venta: fila.grupoVenta === 'HUEVOS' ? fila.presentacionVenta : null,

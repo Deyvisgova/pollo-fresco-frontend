@@ -13,7 +13,19 @@ const origin=requestedOrigin||'http://127.0.0.1:'+serverPort,port=9334,profile=m
 const server=requestedOrigin?null:spawn(process.execPath,[join(projectRoot,'node_modules','@angular','cli','bin','ng.js'),'serve','--host','127.0.0.1','--port',String(serverPort)],{cwd:projectRoot,stdio:'ignore',windowsHide:true});
 const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port='+port,'--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
  let socket,nextId=0;const pending=new Map(),consoleErrors=[],interceptedWrites=[],frontisAuthorization=[],checks=[];const assert=(ok,msg)=>{if(!ok)throw Error(msg);checks.push(msg);},pause=ms=>delay(ms);
- const pedido={pedido_id:901,estado_id:1,tipo_pedido:'DELIVERY',mesa:null,fecha_hora_creacion:'2026-12-05T09:30:00',motivo_cancelacion:null,latitud:null,longitud:null,foto_frontis_url:'/api/frontis/frontis-prueba.webp',total:38.5,monto_pagado:0,saldo_pendiente:38.5,cliente:{cliente_id:12,nombres:'María',apellidos:'García',celular:'999111222',direccion:'Jr. Principal 123',direccion_fiscal:'',referencias:'Frente al parque',latitud:null,longitud:null,foto_frontis_url:null},detalles:[{cantidad:2,unidad:'KG',descripcion:'Pollo fresco',precio_unitario:19.25,subtotal:38.5}],pagos:[]};const pedidoEntregado={...pedido,pedido_id:902,estado_id:2,cliente:{...pedido.cliente,cliente_id:13,nombres:'Entrega'}};const pedidoNoEntregado={...pedido,pedido_id:903,estado_id:5,motivo_cancelacion:'Cliente ausente',cliente:{...pedido.cliente,cliente_id:14,nombres:'Incidencia'}};
+ const pedido={
+   pedido_id:901,estado_id:1,tipo_pedido:'DELIVERY',mesa:null,fecha_hora_creacion:'2026-12-05T09:30:00',
+   motivo_cancelacion:null,latitud:null,longitud:null,foto_frontis_url:'/api/frontis/frontis-prueba.webp',
+   total:43.5,monto_pagado:0,saldo_pendiente:43.5,
+   cliente:{cliente_id:12,nombres:'María',apellidos:'García',celular:'999111222',direccion:'Jr. Principal 123',direccion_fiscal:'',referencias:'Frente al parque',latitud:null,longitud:null,foto_frontis_url:null},
+   detalles:[
+     {pedido_detalle_id:101,cantidad:'2.00',unidad:'KG',descripcion:'Pollo fresco',precio_unitario:19.25,subtotal:38.5},
+     {pedido_detalle_id:102,cantidad:'1.00',unidad:'KG',descripcion:'Mollejitas',precio_unitario:5,subtotal:5},
+   ],
+   pagos:[],
+ };
+ const pedidoEntregado={...pedido,pedido_id:902,estado_id:2,cliente:{...pedido.cliente,cliente_id:13,nombres:'Entrega'}};
+ const pedidoNoEntregado={...pedido,pedido_id:903,estado_id:5,motivo_cancelacion:'Cliente ausente',cliente:{...pedido.cliente,cliente_id:14,nombres:'Incidencia'}};
 try{
  if(server){let ready=false;for(let i=0;i<240;i++){if(server.exitCode!==null)throw Error('Angular dev server terminó antes de iniciar');try{const response=await fetch(origin);if(response.ok){ready=true;break;}}catch{}await pause(500);}if(!ready)throw Error('Timeout esperando el servidor Angular en '+origin);}
  let version;for(let i=0;i<80;i++){try{version=await fetch('http://127.0.0.1:'+port+'/json/version').then(r=>r.json());break;}catch{await pause(250);}}
@@ -41,6 +53,53 @@ try{
  assert(mobile.save.width>=mobile.payment.width*.75&&mobile.save.height>=40,'Botón principal es cómodo en móvil: '+JSON.stringify(mobile));
  const dark=await evaluate(`(()=>{const get=s=>{const e=document.querySelector(s);return e&&getComputedStyle(e).backgroundColor;},fields=[...document.querySelectorAll('.modal-contenido--gestion input:not(:disabled),.modal-contenido--gestion select:not(:disabled)')].map(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]),disabled=[...document.querySelectorAll('.modal-contenido--gestion input:disabled,.modal-contenido--gestion select:disabled')].map(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]),blocks=['.bloque','.bloque--pago','.gestion-layout__detalle','.bloque--domicilio'].map(get),whites=[...document.querySelectorAll('.modal-contenido--gestion *')].filter(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),m=s.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?/);return s.display!=='none'&&s.visibility!=='hidden'&&r.width>2&&r.height>2&&m&&Number(m[4]??1)>=.8&&Number(m[1])>225&&Number(m[2])>225&&Number(m[3])>225;});return{modal:get('.modal-contenido--gestion'),blocks,fields,disabled,whites:whites.length};})()`);
  assert(dark.modal==='rgb(7, 20, 38)','Modal usa surface oscuro: '+JSON.stringify(dark));assert(dark.blocks.length===4&&dark.blocks.every(x=>x&&x!=='rgb(255, 255, 255)'),'Paneles no quedan blancos: '+JSON.stringify(dark));assert(dark.fields.length>=4&&dark.fields.every(x=>x[0]!=='rgb(255, 255, 255)'&&x[1]!=='rgb(0, 0, 0)'),'Controles activos conservan contraste oscuro: '+JSON.stringify(dark));assert(dark.disabled.every(x=>x[0]!=='rgb(255, 255, 255)'&&x[1]==='rgb(169, 184, 207)'),'Control deshabilitado conserva contraste oscuro: '+JSON.stringify(dark.disabled));assert(dark.whites===0,'No hay superficies blancas: '+JSON.stringify(dark));
- await evaluate('document.querySelector(".panel__tema-futuro").click()');await waitFor('document.querySelector(".panel")?.dataset.tema==="claro"');await pause(250);await evaluate('document.querySelector(".delivery-buscador input").focus()');await pause(250);const searchLight=await evaluate(`(()=>{const i=document.querySelector('.delivery-buscador input'),s=getComputedStyle(i),c=getComputedStyle(i.parentElement);return{active:document.activeElement===i,outline:s.outlineStyle,width:s.outlineWidth,border:s.borderWidth,shadow:s.boxShadow,appearance:s.appearance,background:s.backgroundColor,containerShadow:c.boxShadow,containerBorder:c.borderColor};})()`);assert(searchLight.active&&searchLight.outline==='none'&&searchLight.width==='0px'&&searchLight.border==='0px'&&searchLight.shadow==='none'&&searchLight.appearance==='none'&&searchLight.background==='rgba(0, 0, 0, 0)'&&searchLight.containerShadow!=='none'&&searchLight.containerBorder==='rgb(37, 99, 235)','Foco claro solo en el contenedor de búsqueda: '+JSON.stringify(searchLight));const light=await evaluate(`({modal:getComputedStyle(document.querySelector('.modal-contenido--gestion')).backgroundColor,block:getComputedStyle(document.querySelector('.bloque')).backgroundColor,field:getComputedStyle(document.querySelector('.modal-contenido--gestion input')).backgroundColor})`);assert(light.modal==='rgb(245, 247, 251)'&&light.block==='rgb(255, 255, 255)'&&light.field==='rgb(255, 255, 255)','Modo claro conserva las superficies: '+JSON.stringify(light));assert(consoleErrors.length===0,'Sin errores de consola: '+JSON.stringify(consoleErrors));console.log(JSON.stringify({passed:checks.length,checks},null,2));
+ await evaluate('document.querySelector(".panel__tema-futuro").click()');await waitFor('document.querySelector(".panel")?.dataset.tema==="claro"');await pause(250);await evaluate('document.querySelector(".delivery-buscador input").focus()');await pause(250);const searchLight=await evaluate(`(()=>{const i=document.querySelector('.delivery-buscador input'),s=getComputedStyle(i),c=getComputedStyle(i.parentElement);return{active:document.activeElement===i,outline:s.outlineStyle,width:s.outlineWidth,border:s.borderWidth,shadow:s.boxShadow,appearance:s.appearance,background:s.backgroundColor,containerShadow:c.boxShadow,containerBorder:c.borderColor};})()`);assert(searchLight.active&&searchLight.outline==='none'&&searchLight.width==='0px'&&searchLight.border==='0px'&&searchLight.shadow==='none'&&searchLight.appearance==='none'&&searchLight.background==='rgba(0, 0, 0, 0)'&&searchLight.containerShadow!=='none'&&searchLight.containerBorder==='rgb(37, 99, 235)','Foco claro solo en el contenedor de búsqueda: '+JSON.stringify(searchLight));const light=await evaluate(`({modal:getComputedStyle(document.querySelector('.modal-contenido--gestion')).backgroundColor,block:getComputedStyle(document.querySelector('.bloque')).backgroundColor,field:getComputedStyle(document.querySelector('.modal-contenido--gestion input')).backgroundColor})`);assert(light.modal==='rgb(245, 247, 251)'&&light.block==='rgb(255, 255, 255)'&&light.field==='rgb(255, 255, 255)','Modo claro conserva las superficies: '+JSON.stringify(light));
+
+ const elegirEstado=etiqueta=>evaluate(`(()=>{
+   const estados=document.querySelector('.bloque--estado select');
+   estados.value=[...estados.options].find(o=>o.textContent.trim()===${JSON.stringify(etiqueta)}).value;
+   estados.dispatchEvent(new Event('change',{bubbles:true}));
+ })()`);
+ await elegirEstado('ENTREGA PARCIAL');
+ await waitFor("document.querySelectorAll('.gestion-layout__detalle .entrega-parcial-linea').length===2");
+ assert(await evaluate(`(()=>{
+   const resumen=document.querySelector('.gestion-layout__detalle');
+   const estado=document.querySelector('.bloque--estado');
+   const pago=document.querySelector('.bloque--pago');
+   return estado.querySelectorAll('.entrega-parcial-linea__cantidad').length===0
+     && resumen.querySelectorAll('input[type=checkbox]').length===2
+     && resumen.querySelectorAll('input[type=number]:disabled').length===2
+     && estado.getBoundingClientRect().bottom<=resumen.getBoundingClientRect().top
+     && resumen.getBoundingClientRect().bottom<=pago.getBoundingClientRect().top
+     && resumen.scrollWidth<=resumen.clientWidth;
+ })()`),'Los checks y kilos están en el resumen, entre Estado y Cobranza en móvil');
+ await evaluate("document.querySelector('.entrega-parcial-linea__check input').click()");
+ const campoCantidad="document.querySelector('.entrega-parcial-linea__cantidad')";
+ await evaluate(`${campoCantidad}.select()`);
+ await send('Input.insertText',{text:'3'});
+ await waitFor(`${campoCantidad}.value==='2'`);
+ await evaluate(`${campoCantidad}.select()`);
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+ await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+ await waitFor(`${campoCantidad}.value==='' && !${campoCantidad}.disabled`);
+ for(const entrada of ['0','.','7','5']){
+   await send('Input.insertText',{text:entrada});
+ }
+ const totalParcial="document.querySelector('.gestion-layout__detalle .detalle-pedido__total strong').textContent.trim()";
+ await waitFor(`${campoCantidad}.valueAsNumber===0.75 &&
+   document.querySelectorAll('.entrega-parcial-linea__subtotal').length===1 &&
+   document.querySelector('.entrega-parcial-linea__subtotal').textContent.trim()==='S/ 14.44' &&
+   ${totalParcial}==='S/ 14.44'`);
+ assert(true,'Editar 0.75 kg en el resumen actualiza el subtotal y el total');
+ await evaluate(`${campoCantidad}.select()`);
+ await send('Input.insertText',{text:'20.5'});
+ await waitFor(`${campoCantidad}.value==='2' && ${totalParcial}==='S/ 38.50'`);
+ assert(true,'El campo del resumen conserva el máximo de 2 kg');
+ await evaluate("document.querySelector('.entrega-parcial-linea__check input').click()");
+ await waitFor(`${campoCantidad}.disabled && ${totalParcial}==='S/ 0.00'`);
+ assert(true,'Al desmarcar el producto, deja de sumar y sigue disponible para seleccionarlo');
+
+ assert(consoleErrors.length===0,'Sin errores de consola: '+JSON.stringify(consoleErrors));
+ console.log(JSON.stringify({passed:checks.length,checks},null,2));
 }catch(e){console.error(JSON.stringify({failed:e.message,checks,consoleErrors},null,2));process.exitCode=1;}
 finally{try{socket?.close();}catch{}if(chrome.exitCode===null){chrome.kill();await new Promise(r=>chrome.once('exit',r));}if(server&&server.exitCode===null){server.kill('SIGTERM');await new Promise(resolve=>{if(server.exitCode!==null)return resolve();const timeout=setTimeout(resolve,5000);server.once('exit',()=>{clearTimeout(timeout);resolve();});});}if(profile.startsWith(tmpdir()))for(let i=0;i<8;i++){try{rmSync(profile,{recursive:true,force:true});break;}catch{await pause(250);}}}

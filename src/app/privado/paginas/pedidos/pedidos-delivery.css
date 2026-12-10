@@ -90,6 +90,25 @@
   font-size: 0.78rem;
 }
 
+.delivery-cabecera__controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(390px, 100%);
+  min-width: 0;
+}
+
+.delivery-cabecera__controles .delivery-buscador {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.delivery-actualizar {
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
 .delivery-buscador {
   width: min(390px, 100%);
   min-height: 44px;
@@ -201,6 +220,13 @@
     0 7px 18px rgb(var(--ui-shadow-rgb) / 0.11);
 }
 
+.delivery-resumen__item--parcial.activo {
+  border-color: var(--ui-info);
+  box-shadow:
+    inset 0 -3px var(--ui-info),
+    0 7px 18px rgb(var(--ui-shadow-rgb) / 0.11);
+}
+
 .delivery-resumen__item--incidencia.activo {
   border-color: var(--ui-danger);
   box-shadow:
@@ -242,6 +268,11 @@
 .delivery-resumen__item--entregado > span {
   background: var(--ui-success-soft);
   color: var(--ui-success);
+}
+
+.delivery-resumen__item--parcial > span {
+  background: var(--ui-info-soft);
+  color: var(--ui-info);
 }
 
 .delivery-resumen__item--incidencia > span {
@@ -379,6 +410,11 @@
   box-shadow: 0 0 0 4px var(--ui-success-soft);
 }
 
+.delivery-bloque--parcial .delivery-bloque__punto {
+  background: var(--ui-info);
+  box-shadow: 0 0 0 4px var(--ui-info-soft);
+}
+
 .delivery-bloque--incidencia .delivery-bloque__punto,
 .delivery-bloque--cobros .delivery-bloque__punto {
   background: var(--ui-danger);
@@ -428,13 +464,44 @@
   border-top-color: var(--ui-success);
 }
 
+.delivery-card--parcial {
+  border-top-color: var(--ui-info);
+}
+
 .delivery-card--no-entregado,
 .delivery-card--cobro {
   border-top-color: var(--ui-danger);
 }
 
 .delivery-card--cobro {
+  grid-template-columns: minmax(0, 1fr);
   cursor: default;
+}
+
+.delivery-bloque--cobros .delivery-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  align-items: start;
+}
+
+.delivery-card--cobro .delivery-card__cabecera {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+}
+
+.delivery-card--cobro .delivery-card__cabecera > div {
+  flex: 1 1 175px;
+}
+
+.delivery-card--cobro .delivery-card__cabecera h5 {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.delivery-card--cobro .delivery-card__datos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-wrap: anywhere;
 }
 
 .delivery-card--cobro:hover {
@@ -473,6 +540,8 @@
 }
 
 .delivery-card__cabecera h5 {
+  min-width: 0;
+  flex: 1 1 auto;
   overflow: hidden;
   color: var(--ui-text);
   font-size: 0.82rem;
@@ -481,6 +550,7 @@
 }
 
 .delivery-card__monto {
+  flex: 0 0 auto;
   color: var(--ui-danger);
   font-size: 0.86rem;
   white-space: nowrap;
@@ -647,6 +717,25 @@
   border-top: 1px solid var(--ui-border);
 }
 
+.delivery-card__acciones--cuenta {
+  justify-content: stretch;
+  padding-top: 11px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.delivery-card__acciones--cuenta .delivery-accion {
+  flex: 1 1 auto;
+  min-height: 40px;
+  border-color: transparent;
+  background: var(--ui-accent-strong);
+  color: var(--ui-on-accent);
+  font-size: .68rem;
+}
+
+.delivery-card__acciones--cuenta .delivery-accion:hover {
+  background: var(--ui-accent);
+}
+
 .delivery-accion {
   min-height: 36px;
   display: inline-flex;
@@ -708,6 +797,7 @@
 
 .cobro-pedido {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   padding: 11px;
   border: 1px solid var(--ui-border);
@@ -735,7 +825,29 @@
 .cobro-detalle span,
 .cobro-detalle strong {
   color: var(--ui-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
+}
+
+.cobro-pedido__cabecera span,
+.cobro-pedido__total > *,
+.cobro-detalle > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cobro-pedido__cabecera span,
+.cobro-pedido__total strong,
+.cobro-detalle strong {
+  text-align: right;
+}
+
+.cobro-pedido__cabecera strong {
+  flex: 0 0 auto;
+}
+
+.cobro-detalle strong {
+  flex: 0 0 auto;
+  max-width: 50%;
 }
 
 .cobro-pedido__total {
@@ -933,8 +1045,8 @@
 
 @media (max-width: 700px) {
   .contenido-delivery {
-    width: auto;
-    margin-inline: -8px;
+    width: 100%;
+    margin-inline: 0;
   }
 
   .delivery-panel {
@@ -1018,15 +1130,29 @@
   }
 
   .delivery-bloque__cabecera {
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+  }
+
+  .delivery-bloque__cabecera > div,
+  .delivery-bloque__cabecera h4 {
+    min-width: 0;
   }
 
   .delivery-bloque__cabecera small {
-    text-align: right;
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .delivery-grid {
-    grid-template-columns: 1fr;
+  .delivery-grid,
+  .delivery-bloque--cobros .delivery-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .delivery-card {
@@ -1047,9 +1173,14 @@
     grid-column: 1 / -1;
   }
 
-  .delivery-card__acciones--cobro {
+  .delivery-card__acciones--cobro,
+  .delivery-card__acciones--cuenta {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .delivery-card__acciones--cuenta .delivery-accion {
+    min-height: 46px;
   }
 
   .mapa-delivery {
@@ -1095,13 +1226,28 @@
   }
 }
 
+@media (max-width: 430px) {
+  .delivery-card--cobro .delivery-card__cabecera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .delivery-card--cobro .delivery-card__monto {
+    margin-inline-start: 46px;
+  }
+
+  .delivery-buscador input[aria-label="Buscar cobro atrasado"]::placeholder {
+    font-size: .875rem;
+  }
+}
+
 @media (max-width: 390px) {
   .delivery-cabecera__icono {
     display: none;
   }
 
-  .delivery-card__acciones--estado,
-  .delivery-card__acciones--cobro {
+  .delivery-card__acciones--estado {
     grid-template-columns: 1fr;
   }
 

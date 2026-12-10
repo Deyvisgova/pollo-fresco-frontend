@@ -4,13 +4,17 @@
       <h3>Registro manual de ventas diarias</h3>
       <p class="seccion__descripcion">Agrega lineas durante el dia. Selecciona producto, cantidad y precio.</p>
     </div>
-    @if (!esVendedor) {
-      <div class="seccion__acciones">
-        <button type="button" class="boton boton--primario" (click)="cerrarDia()" [disabled]="!puedeCerrarDia || guardando">
+    <div class="seccion__acciones">
+      <button type="button" class="boton boton--primario seccion__agregar-fila" (click)="agregarFila()" [disabled]="cerrado">
+        <app-icon name="plus"></app-icon>
+        Agregar fila
+      </button>
+      @if (!esVendedor) {
+        <button type="button" class="boton boton--secundario" (click)="cerrarDia()" [disabled]="!puedeCerrarDia || guardando">
           {{ cerrado ? 'Día cerrado' : guardando ? 'Guardando...' : 'Cerrar día' }}
         </button>
-      </div>
-    }
+      }
+    </div>
   </header>
 
   @if (mensajeError) {
@@ -66,13 +70,26 @@
                     </span>
                     <span class="selector-producto__icono" aria-hidden="true"></span>
                   </button>
+                    @if (esFilaHuevos(venta)) {
+                      <select
+                        [(ngModel)]="venta.clasificacionHuevoId"
+                        (ngModelChange)="venta.clasificacionHuevoNombre = nombreClasificacionHuevo(venta.clasificacionHuevoId); actualizarPrecioClasificacionHuevo(i); programarGuardado()"
+                        [disabled]="cerrado || esFilaAutomatica(venta)"
+                        aria-label="Tamaño del huevo"
+                        >
+                        <option [ngValue]="null">Selecciona tamaño</option>
+                        @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
+                          <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
+                        }
+                      </select>
+                    }
                 </div>
               </td>
               <td data-label="Presentacion">
                 @if (esFilaHuevos(venta)) {
                   <select
                     [(ngModel)]="venta.presentacionVenta"
-                    (ngModelChange)="actualizarCampoNumerico(i, 'cantidad', venta.cantidad)"
+                    (ngModelChange)="actualizarPrecioClasificacionHuevo(i); actualizarCampoNumerico(i, 'cantidad', venta.cantidad)"
                     [disabled]="cerrado || esFilaAutomatica(venta)"
                     >
                     @for (presentacion of presentacionesHuevo; track presentacion) {
@@ -136,8 +153,6 @@
           </table>
         </div>
 
-        <button type="button" class="boton boton--secundario seccion__agregar-fila" (click)="agregarFila()" [disabled]="cerrado">+ Agregar fila</button>
-
         @if (dropdownAbierto) {
           <div class="selector-producto__overlay-capa">
             <div
@@ -165,7 +180,8 @@
                       class="selector-producto__item"
                       [class.selector-producto__item--activo]="idx === indiceProductoResaltado"
                       (mouseenter)="indiceProductoResaltado = idx"
-                      (click)="seleccionarProductoDesdeDropdown(producto)"
+                      (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                      (click)="$event.stopPropagation(); seleccionarProductoDesdeDropdown(producto)"
                       >
                     <span>{{ producto.nombre }}</span>
                     @if (producto.stockDisponible <= 0) {
@@ -274,7 +290,7 @@
                   @for (item of cierreDetalle.items; track item.ventaOpDiariaId) {
                     <tr>
                       <td data-label="Producto">
-                        <span class="modal__producto"><span class="modal__producto-icono"><app-icono-lucide nombre="package" /></span>{{ item.productoNombre }}</span>
+                         <span class="modal__producto"><span class="modal__producto-icono"><app-icono-lucide nombre="package" /></span>{{ item.productoNombre }}@if (item.clasificacionHuevoNombre) { · {{ item.clasificacionHuevoNombre }} }</span>
                       </td>
                       <td data-label="Hora">{{ formatearHora(item.fechaHora) }}</td>
                       <td data-label="Cantidad" class="col-numero">{{ item.cantidad | number : '1.0-2' }}</td>

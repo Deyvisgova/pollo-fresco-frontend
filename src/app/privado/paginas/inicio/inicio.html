@@ -90,7 +90,7 @@
 
     <section class="panel operacion" aria-labelledby="operacionTitulo">
       <header class="panel__cabecera"><div><span class="panel__icono panel__icono--arena"><app-icon name="truck"></app-icon></span><div><span class="eyebrow">Operación</span><h2 id="operacionTitulo">Pedidos y delivery</h2><p>Estado actual de las entregas.</p></div></div><a routerLink="/privado/reportes">Ver reporte</a></header>
-      <div class="pedidos-estado"><span><small>Pedidos activos</small><strong>{{ indicadores['pedidos_activos'] || 0 }}</strong></span><span><small>En ruta</small><strong>{{ indicadores['pedidos_en_ruta'] || 0 }}</strong></span><span><small>Clientes nuevos</small><strong>{{ indicadores['clientes_nuevos'] || 0 }}</strong></span></div>
+      <div class="pedidos-estado"><span><small>Pedidos pendientes</small><strong>{{ indicadores['pedidos_activos'] || 0 }}</strong></span><span><small>Entregas parciales</small><strong>{{ indicadores['pedidos_parciales'] || 0 }}</strong></span><span><small>Clientes nuevos</small><strong>{{ indicadores['clientes_nuevos'] || 0 }}</strong></span></div>
       <div class="delivery-lista">@for (d of delivery; track d) {<div><span><strong>{{ d.delivery }}</strong><small>{{ d.entregados }} de {{ d.asignados }} entregados</small></span><b>{{ d.efectividad }}%</b></div>} @if (!delivery.length) {<p>Sin actividad delivery en este periodo.</p>}</div>
     </section>
   </div>

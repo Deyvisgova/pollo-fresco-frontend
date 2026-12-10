@@ -1,14 +1,4 @@
 <section class="seccion">
-  <div class="seccion__encabezado modulo-cabecera">
-    <div class="modulo-cabecera__identidad">
-      <span class="modulo-cabecera__icono"><app-icon name="shopping-cart"></app-icon></span>
-      <div><span class="eyebrow">Gestión de ventas</span><h2>Facturación electrónica</h2><p>Emite comprobantes peruanos de forma rápida y segura.</p></div>
-    </div>
-    <div class="modulo-cabecera__acciones">
-      <span class="estado-emision">{{ tipoComprobante === 'nota-venta' ? 'Documento interno' : 'SUNAT pendiente' }}</span>
-    </div>
-  </div>
-
   <div class="seccion__contenido">
     @if (pedidoOrigenId) {
       <div class="pedido-origen">
@@ -200,8 +190,17 @@
                     </label>
                   } @else {
                     <label class="detalle-campo">
+                      <span>Tamaño</span>
+                      <select [(ngModel)]="item.clasificacionHuevoId" (ngModelChange)="item.clasificacionHuevoNombre = nombreClasificacionHuevo(item.clasificacionHuevoId); actualizarPrecioClasificacionHuevo(item)">
+                        <option [ngValue]="null">Selecciona tamaño</option>
+                        @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
+                          <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
+                        }
+                      </select>
+                    </label>
+                    <label class="detalle-campo">
                       <span>Unidad</span>
-                      <select [(ngModel)]="item.presentacionVenta">
+                       <select [(ngModel)]="item.presentacionVenta" (ngModelChange)="actualizarPrecioClasificacionHuevo(item)">
                         @for (presentacion of presentacionesHuevo; track presentacion) {
                           <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
                         }

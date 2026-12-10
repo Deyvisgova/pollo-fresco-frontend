@@ -29,7 +29,8 @@
               <button
                 class="sugerencia"
                 type="button"
-                (click)="seleccionarProveedor(proveedor)"
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                (click)="$event.stopPropagation(); seleccionarProveedor(proveedor)"
                 >
               {{ nombreProveedor(proveedor) }}
               @if (proveedor.ruc || proveedor.dni) {

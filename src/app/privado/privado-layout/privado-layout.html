@@ -51,9 +51,30 @@
         @if (menuUsuarioAbierto) {
           <div class="panel__usuario-menu">
             <p class="panel__usuario-titulo">{{ nombreUsuario() }}</p>
+            @if (puedeCambiarPerfil) {
+              <div class="panel__perfiles" aria-label="Cambiar perfil">
+                <span class="panel__perfiles-titulo">Cambiar perfil</span>
+                @for (rol of rolesDisponibles; track rol.id) {
+                  <button
+                    type="button"
+                    class="panel__perfil-item"
+                    [class.panel__perfil-item--activo]="rol.role === rolActual"
+                    [disabled]="cambiandoPerfil || rol.role === rolActual"
+                    (click)="cambiarPerfil(rol)"
+                    >
+                    <span class="panel__perfil-icono"><app-icon [name]="iconoRol(rol.role)"></app-icon></span>
+                    <span>{{ rol.nombre }}</span>
+                    @if (rol.role === rolActual) { <small>Activo</small> }
+                  </button>
+                }
+              </div>
+            }
             <button type="button" class="panel__usuario-item" (click)="irACambiarContrasena()">
               Cambiar contrasena
             </button>
+            @if (errorCambioPerfil) {
+              <p class="panel__perfil-error" role="alert">{{ errorCambioPerfil }}</p>
+            }
             <button type="button" class="panel__usuario-item panel__usuario-item--salir" (click)="cerrarSesion()">
               Cerrar sesion
             </button>
@@ -166,9 +187,9 @@
         @if (esVendedor) {
           <section class="panel-vendedor" aria-label="Accesos rapidos del vendedor">
             <div class="panel-vendedor__encabezado">
-              <p class="panel-vendedor__eyebrow">Accesos de venta</p>
-              <h2>Panel rapido</h2>
-              <span>Todo lo permitido para registrar sin entrar a opciones de administracion.</span>
+              <p class="panel-vendedor__eyebrow">Nueva venta</p>
+              <h2>Accesos de venta</h2>
+              <span>Elige una opción para continuar.</span>
             </div>
             <nav class="panel-vendedor__grid">
               @for (acceso of accesosVendedor; track acceso) {
@@ -234,19 +255,22 @@
       <button class="modal-contrasena__fondo" type="button" aria-label="Cerrar" (click)="cerrarModalContrasena()"></button>
       <form class="modal-contrasena__panel" (ngSubmit)="cambiarContrasena()">
         <header>
-          <div>
+          <div class="modal-contrasena__titulo">
+            <span class="modal-contrasena__titulo-icono" aria-hidden="true"><app-icon name="lock-keyhole"></app-icon></span>
+            <div>
             <h3 id="titulo-cambiar-contrasena">Cambiar contraseña</h3>
             <p>Actualiza la contraseña de tu propia cuenta.</p>
+            </div>
           </div>
-          <button type="button" class="modal-contrasena__cerrar" (click)="cerrarModalContrasena()">×</button>
+          <button type="button" class="modal-contrasena__cerrar" (click)="cerrarModalContrasena()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
         </header>
         <label>
-          <span>Contraseña actual</span>
-          <input type="password" name="contrasenaActual" [(ngModel)]="contrasenaActual" autocomplete="current-password" required />
+          <span><app-icon name="key-round"></app-icon>Contraseña actual</span>
+          <div class="modal-contrasena__campo"><input type="password" name="contrasenaActual" [(ngModel)]="contrasenaActual" autocomplete="current-password" required /></div>
         </label>
         <label>
-          <span>Nueva contraseña</span>
-          <input type="password" name="nuevaContrasena" [(ngModel)]="nuevaContrasena" autocomplete="new-password" minlength="8" maxlength="128" required />
+          <span><app-icon name="shield-check"></app-icon>Nueva contraseña</span>
+          <div class="modal-contrasena__campo"><input type="password" name="nuevaContrasena" [(ngModel)]="nuevaContrasena" autocomplete="new-password" minlength="8" maxlength="128" required /></div>
         </label>
         <div class="requisitos-contrasena" aria-live="polite">
           <strong>Tu contraseña debe incluir:</strong>
@@ -259,8 +283,8 @@
           </div>
         </div>
         <label>
-          <span>Confirmar nueva contraseña</span>
-          <input type="password" name="confirmarContrasena" [(ngModel)]="confirmarContrasena" autocomplete="new-password" minlength="8" maxlength="128" required />
+          <span><app-icon name="badge-check"></app-icon>Confirmar nueva contraseña</span>
+          <div class="modal-contrasena__campo"><input type="password" name="confirmarContrasena" [(ngModel)]="confirmarContrasena" autocomplete="new-password" minlength="8" maxlength="128" required /></div>
           @if (confirmarContrasena) {
             <small class="coincidencia-contrasena" [class.cumplido]="nuevasContrasenasCoinciden">
               <i>{{ nuevasContrasenasCoinciden ? '✓' : '!' }}</i>
@@ -277,8 +301,37 @@
         <footer>
           <button type="button" class="modal-contrasena__boton modal-contrasena__boton--secundario" (click)="cerrarModalContrasena()">Cancelar</button>
           <button type="submit" class="modal-contrasena__boton" [disabled]="guardandoContrasena || !contrasenaActual || !nuevaContrasenaValida || !nuevasContrasenasCoinciden">
-            {{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
+            <app-icon name="save"></app-icon>{{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
           </button>
+        </footer>
+      </form>
+    </div>
+  }
+
+  @if (modalCodigoPerfilAbierto) {
+    <div class="modal-cambio-perfil" role="dialog" aria-modal="true" aria-labelledby="titulo-codigo-perfil">
+      <button class="modal-cambio-perfil__fondo" type="button" aria-label="Cerrar" (click)="cerrarModalCodigoPerfil()"></button>
+      <form class="modal-cambio-perfil__panel" (ngSubmit)="verificarCodigoPerfil()">
+        <header>
+          <div class="modal-cambio-perfil__titulo">
+            <span class="modal-cambio-perfil__icono"><app-icon name="shield-check"></app-icon></span>
+            <div>
+              <h3 id="titulo-codigo-perfil">Verifica tu cambio de perfil</h3>
+              <p>Por seguridad, confirma el acceso de administrador.</p>
+            </div>
+          </div>
+          <button type="button" class="modal-cambio-perfil__cerrar" (click)="cerrarModalCodigoPerfil()" aria-label="Cerrar"><app-icon name="x"></app-icon></button>
+        </header>
+        <p class="modal-cambio-perfil__correo">Enviamos un código a <strong>{{ correoPerfilEnmascarado }}</strong>.</p>
+        <label class="modal-cambio-perfil__campo">
+          <span>Código de 6 dígitos</span>
+          <input name="codigoPerfil" [(ngModel)]="codigoPerfil" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required />
+        </label>
+        @if (errorCambioPerfil) { <p class="modal-cambio-perfil__error" role="alert">{{ errorCambioPerfil }}</p> }
+        <label class="modal-cambio-perfil__confiar"><input type="checkbox" name="confiarDispositivoPerfil" [(ngModel)]="confiarDispositivoPerfil" /><span>Confiar en este navegador durante 30 días</span></label>
+        <footer>
+          <button type="button" class="boton boton--suave" (click)="cerrarModalCodigoPerfil()">Cancelar</button>
+          <button type="submit" class="boton boton--confirmar" [disabled]="verificandoCodigoPerfil || codigoPerfil.length !== 6">{{ verificandoCodigoPerfil ? 'Verificando...' : 'Confirmar acceso' }}</button>
         </footer>
       </form>
     </div>

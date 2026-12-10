@@ -17,8 +17,27 @@
       type="search"
       placeholder="Buscar por lote, comprobante, producto o estado..."
       [(ngModel)]="filtro"
+      (ngModelChange)="reiniciarPaginacion()"
       />
-      <button class="boton boton--secundario">Buscar</button>
+      <label class="filtro-estado">
+        <span>Estado</span>
+        <select [(ngModel)]="filtroEstado" (ngModelChange)="reiniciarPaginacion()" aria-label="Filtrar por estado">
+          <option value="TODOS">Todos</option>
+          <option value="ABIERTO">Abiertos</option>
+          <option value="CERRADO">Inhabilitados</option>
+        </select>
+      </label>
+      <label class="filtro-fecha">
+        <span>Desde</span>
+        <app-fecha-calendario [(ngModel)]="filtroFechaDesde" (ngModelChange)="reiniciarPaginacion()" placeholder="dd/mm/aaaa"></app-fecha-calendario>
+      </label>
+      <label class="filtro-fecha">
+        <span>Hasta</span>
+        <app-fecha-calendario [(ngModel)]="filtroFechaHasta" (ngModelChange)="reiniciarPaginacion()" placeholder="dd/mm/aaaa"></app-fecha-calendario>
+      </label>
+      <button type="button" class="boton filtro-limpiar" (click)="limpiarFiltros()" [disabled]="!filtro && filtroEstado === 'TODOS' && !filtroFechaDesde && !filtroFechaHasta">
+        Limpiar filtros
+      </button>
     </div>
 
     <div class="seccion__tabla">
@@ -40,11 +59,18 @@
           </tr>
         </thead>
         <tbody>
-          @for (lote of lotesFiltrados; track lote) {
+          @for (lote of lotesPaginados; track lote) {
             <tr>
               <td data-label="Lote">{{ lote.numeroLote }}</td>
               <td data-label="Comprobante">{{ lote.codigoComprobante }}</td>
-              <td data-label="Producto">{{ lote.nombre }}</td>
+              <td data-label="Producto">
+                <span>{{ lote.nombre }}</span>
+                @if (lote.clasificacionHuevoNombre) {
+                  <small>{{ lote.clasificacionHuevoNombre }}</small>
+                } @else if (lote.nombre.toLowerCase() === 'huevos') {
+                  <small>Sin tamaño histórico</small>
+                }
+              </td>
               <td data-label="Proveedor">{{ lote.proveedorNombre }}</td>
               <td data-label="Cantidad">
                 <div class="stock" [class.stock--bajo]="esStockBajo(lote)">
@@ -94,7 +120,7 @@
             </td>
           </tr>
         }
-        @if (lotesFiltrados.length === 0) {
+        @if (lotesPaginados.length === 0) {
           <tr>
             <td colspan="12">No hay registros con ese filtro.</td>
           </tr>
@@ -102,6 +128,16 @@
       </tbody>
     </table>
   </div>
+    @if (lotesFiltrados.length > 0) {
+      <footer class="paginacion-lotes" aria-label="Paginación de lotes">
+        <span>Mostrando {{ primeraFilaPagina }}–{{ ultimaFilaPagina }} de {{ lotesFiltrados.length }}</span>
+        <div>
+          <button type="button" class="boton boton--secundario" (click)="paginaAnterior()" [disabled]="paginaActual === 1">Anterior</button>
+          <strong>Página {{ paginaActual }} de {{ totalPaginas }}</strong>
+          <button type="button" class="boton boton--secundario" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">Siguiente</button>
+        </div>
+      </footer>
+    }
 </section>
 
 @if (mostrarModal) {
@@ -190,7 +226,8 @@
                         <button
                           type="button"
                           class="selector-proveedor__item"
-                          (click)="seleccionarProveedor(proveedor)"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="$event.stopPropagation(); seleccionarProveedor(proveedor)"
                           >
                           {{ formatearProveedor(proveedor) }}
                         </button>
@@ -233,7 +270,8 @@
                         <button
                           type="button"
                           class="selector-producto__item"
-                          (click)="seleccionarProductoId(producto)"
+                          (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                          (click)="$event.stopPropagation(); seleccionarProductoId(producto)"
                           >
                           {{ producto.nombre }}
                         </button>
@@ -255,8 +293,19 @@
           <div class="modal__grid modal__grid--valores">
             @if (!loteEsHuevos) {
               <label class="modal__cantidad">
-                <span class="campo__etiqueta">Cantidad</span>
+                <span class="campo__etiqueta">Cantidad (kg)</span>
                 <input type="number" [(ngModel)]="loteForm.cantidad" min="0" placeholder="0" />
+              </label>
+            }
+            @if (loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Tamaño del huevo</span>
+                  <select [(ngModel)]="loteForm.clasificacionHuevoId" (ngModelChange)="cargarPreciosClasificacionHuevo($event)">
+                  <option [ngValue]="null">Selecciona tamaño</option>
+                  @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
+                    <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
+                  }
+                </select>
               </label>
             }
             @if (loteEsHuevos) {
@@ -283,7 +332,7 @@
             }
             @if (!loteEsHuevos) {
               <label>
-                <span class="campo__etiqueta">Costo por unidad/kg (S/)</span>
+                <span class="campo__etiqueta">Costo por kg (S/)</span>
                 <input type="number" [(ngModel)]="loteForm.costoKilo" min="0" step="0.01" placeholder="0.00" />
               </label>
             }
@@ -296,29 +345,71 @@
                 }
               </label>
             }
-            <label>
-              <span class="campo__etiqueta">Precio de venta (S/)</span>
-              <input type="number" [(ngModel)]="loteForm.precioVenta" min="0" step="0.01" placeholder="0.00" />
-            </label>
+            @if (!loteEsHuevos) {
+              <label>
+                <span class="campo__etiqueta">Precio de venta</span>
+                <small class="campo__ayuda campo__unidad">Precio vigente desde este lote · S/ por kg</small>
+                <input type="number" [(ngModel)]="loteForm.precioVenta" min="0" step="0.01" placeholder="0.00" />
+              </label>
+            }
           </div>
+
+          @if (loteEsHuevos) {
+            <div class="precios-huevo">
+              <div class="precios-huevo__encabezado">
+                <div>
+                  <strong>Precios de venta por presentación</strong>
+                  <small>Se guardan para el tamaño de huevo seleccionado.</small>
+                </div>
+                <span>El stock se descuenta en huevos</span>
+              </div>
+              <div class="precios-huevo__grid">
+                @for (presentacion of presentacionesPrecioHuevo; track presentacion.id) {
+                  <label>
+                    <span>{{ presentacion.etiqueta }}</span>
+                    <small>{{ presentacion.factor }} huevos</small>
+                    <input
+                      type="number"
+                      [ngModel]="loteForm.preciosPresentacion[presentacion.id]"
+                      (ngModelChange)="actualizarPrecioPresentacion($event, presentacion.id)"
+                      min="0"
+                      step="0.01"
+                      placeholder="S/ 0.00"
+                      />
+                  </label>
+                }
+              </div>
+            </div>
+          }
 
           @if (productoSeleccionado) {
             <div class="precio-referencia" [class.precio-referencia--alerta]="precioVentaDebajoDelMinimo">
               <div>
-                <span>Precio actual</span>
+                <span>Precio actual (S/ por {{ loteEsHuevos ? 'huevo' : 'kg' }})</span>
                 <strong>{{ precioVentaActualProducto === null ? 'Sin precio anterior' : ('S/ ' + (precioVentaActualProducto | number : '1.2-2')) }}</strong>
               </div>
               <div>
-                <span>Stock anterior</span>
-                <strong>{{ stockAnteriorProducto | number : '1.0-2' }}</strong>
+                <span>Stock anterior ({{ loteEsHuevos ? 'huevos' : 'kg' }})</span>
+                <strong>{{ stockAnteriorProducto | number : '1.0-2' }} {{ loteEsHuevos ? 'huevos' : 'kg' }}</strong>
               </div>
               <div>
-                <span>Precio mínimo sin pérdida</span>
+                <span>Precio mínimo sin pérdida (S/ por {{ loteEsHuevos ? 'huevo' : 'kg' }})</span>
                 <strong>{{ precioMinimoSinPerdida === null ? 'Completa cantidad y costo' : ('S/ ' + (precioMinimoSinPerdida | number : '1.2-2')) }}</strong>
               </div>
-              @if (precioMinimoSinPerdida !== null) {
-                <button type="button" (click)="usarPrecioMinimo()">Usar mínimo</button>
-              }
+                <div class="precio-referencia__resultados">
+                  <div [class.precio-referencia__resultado--perdida]="(gananciaAnteriorTotal ?? 0) < 0">
+                    <span>Lote anterior · {{ stockAnteriorProducto | number : '1.0-2' }} {{ loteEsHuevos ? 'huevos' : 'kg' }}</span>
+                    <strong>
+                      {{ gananciaAnteriorPorKg === null ? 'Completa precio' : ((gananciaAnteriorPorKg >= 0 ? 'Ganancia' : 'Pérdida') + ' S/ ' + (gananciaAnteriorPorKg | number : '1.2-2') + ' / ' + (loteEsHuevos ? 'huevo' : 'kg') + ' · ' + (gananciaAnteriorTotal | number : '1.2-2') + ' total') }}
+                    </strong>
+                  </div>
+                  <div [class.precio-referencia__resultado--perdida]="(gananciaNuevaTotal ?? 0) < 0">
+                    <span>Nuevo lote · {{ (loteForm.cantidad || 0) | number : '1.0-2' }} {{ loteEsHuevos ? 'huevos' : 'kg' }}</span>
+                    <strong>
+                      {{ gananciaNuevaPorKg === null ? 'Completa costo y precio' : ((gananciaNuevaPorKg >= 0 ? 'Ganancia' : 'Pérdida') + ' S/ ' + (gananciaNuevaPorKg | number : '1.2-2') + ' / ' + (loteEsHuevos ? 'huevo' : 'kg') + ' · ' + (gananciaNuevaTotal | number : '1.2-2') + ' total') }}
+                    </strong>
+                  </div>
+                </div>
             </div>
           }
         </section>
