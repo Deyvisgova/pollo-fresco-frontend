@@ -84,6 +84,7 @@ try{
  await waitFor(`${campoCantidad}.value==='' && !${campoCantidad}.disabled`);
  for(const entrada of ['0','.','7','5']){
    await send('Input.insertText',{text:entrada});
+   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
  }
  const totalParcial="document.querySelector('.gestion-layout__detalle .detalle-pedido__total strong').textContent.trim()";
  await waitFor(`${campoCantidad}.valueAsNumber===0.75 &&
