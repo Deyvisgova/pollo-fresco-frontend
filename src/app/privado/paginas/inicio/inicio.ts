@@ -93,7 +93,7 @@ export class PrivadoInicio implements OnInit {
     return 'Cobranza requiere atención';
   }
   maxVentas(): number { return Math.max(...this.ventasDiarias.map((x) => Number(x.total)), 1); }
-  altura(valor: number): number { return Math.max(3, Math.round((Number(valor) / this.maxVentas()) * 100)); }
+  altura(valor: number): number { return Math.max(0, Math.round((Number(valor) / this.maxVentas()) * 100)); }
   maxProducto(): number { return Math.max(...this.productos.map((x) => Number(x.total)), 1); }
   anchoProducto(valor: number): number { return Math.round((Number(valor) / this.maxProducto()) * 100); }
   totalDistribucion(): number { return this.distribucion.reduce((a, x) => a + Number(x.valor), 0); }

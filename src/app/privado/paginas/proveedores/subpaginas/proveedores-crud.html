@@ -31,7 +31,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (proveedor of proveedores; track proveedor; let i = $index) {
+            @for (proveedor of pagLista1.elementos(proveedores); track proveedor; let i = $index) {
               <tr>
                 <td class="celda-avatar" data-label=""><span class="avatar-proveedor">{{ inicialesProveedor(proveedor) }}</span></td>
                 <td class="celda-principal" data-label="Proveedor / Empresa">
@@ -65,6 +65,7 @@
             }
           </tbody>
         </table>
+<app-paginacion-lista #pagLista1 [total]="proveedores.length"></app-paginacion-lista>
       </div>
     </section>
   }

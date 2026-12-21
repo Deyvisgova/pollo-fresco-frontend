@@ -1,18 +1,16 @@
-<section class="gastos-page" aria-label="Gestión de gastos y fondos">
+<section class="gastos-page" aria-label="Gestión de gastos y ganancias">
   <header class="gastos-hero">
     <div class="gastos-hero__identidad">
       <span class="gastos-hero__icono"><app-icon name="wallet-cards"></app-icon></span>
-      <div><span class="eyebrow">Control financiero</span><h2>Gastos y fondos</h2><p>Consulta el dinero disponible y registra cada movimiento desde un solo lugar.</p></div>
+      <div><span class="eyebrow">Control financiero</span><h2>Gastos y ganancias</h2><p>Consulta ganancias y registra gastos.</p></div>
     </div>
-    <div class="gastos-hero__estado" [class.gastos-hero__estado--cargando]="cargando"><span></span>{{ cargando ? 'Actualizando información' : 'Información al día' }}</div>
+    <div class="gastos-hero__estado" [class.gastos-hero__estado--cargando]="cargando"><span></span>{{ cargando ? 'Actualizando información' : mensajeError ? 'Revisar aviso' : 'Última consulta' }}</div>
   </header>
-
   @if (mensajeError) {<div class="alerta alerta--error" role="alert"><app-icon name="circle-alert"></app-icon><span>{{ mensajeError }}</span><button type="button" aria-label="Cerrar mensaje" (click)="mensajeError = ''"><app-icon name="x"></app-icon></button></div>}
   @if (mensajeOk) {<div class="alerta alerta--ok" role="status"><app-icon name="circle-check"></app-icon><span>{{ mensajeOk }}</span><button type="button" aria-label="Cerrar mensaje" (click)="mensajeOk = ''"><app-icon name="x"></app-icon></button></div>}
-
   <div class="filtros-financieros">
   <section class="consulta-panel" aria-label="Periodo de consulta">
-    <div class="consulta-panel__titulo"><span class="seccion-icono"><app-icon name="calendar-range"></app-icon></span><div><strong>Periodo de consulta</strong><small>El resumen y los movimientos usan estas fechas.</small></div></div>
+    <div class="consulta-panel__titulo"><span class="seccion-icono"><app-icon name="calendar-range"></app-icon></span><div><strong>Periodo de consulta</strong><small>Filtra los movimientos del periodo.</small></div></div>
     <div class="consulta-panel__controles">
       <label class="campo-fecha"><span>Desde</span><app-fecha-calendario [(ngModel)]="fechaDesde"></app-fecha-calendario></label>
       <span class="consulta-panel__separador"><app-icon name="arrow-right"></app-icon></span>
@@ -22,46 +20,24 @@
     </div>
   </section>
 
-  <section class="fondos-selector" aria-labelledby="fondosTitulo">
-    <div class="seccion-cabecera"><div><h3 id="fondosTitulo">¿Qué fondo deseas revisar?</h3></div></div>
-    <div class="fondos-selector__grid" role="tablist">
-      @for (fondo of fondos; track fondo.codigo) {
-        <button type="button" class="fondo-card" [class.fondo-card--activo]="fondo.codigo === fondoActivo" [attr.aria-selected]="fondo.codigo === fondoActivo" role="tab" (click)="seleccionarFondo(fondo.codigo)">
-          <span class="fondo-card__icono"><app-icon [name]="fondo.codigo === 'POLLO_GALLINA' ? 'drumstick' : 'snowflake'"></app-icon></span>
-          <span class="fondo-card__contenido"><strong>{{ fondo.nombre }}</strong></span>
-        </button>
-      }
-    </div>
-  </section>
-
   </div>
-
   @if (fondoActual(); as fondo) {
     <section class="resumen-financiero" aria-labelledby="resumenTitulo">
-      <div class="seccion-cabecera"><div><span class="eyebrow">Resumen financiero</span><h3 id="resumenTitulo">Resumen de {{ fondo.nombre }}</h3></div><span class="periodo-chip"><app-icon name="calendar-days"></app-icon>{{ fechaDesde | date:'dd/MM/yyyy' }} — {{ fechaHasta | date:'dd/MM/yyyy' }}</span></div>
+      <div class="seccion-cabecera"><div><span class="eyebrow">Resumen financiero</span><h3 id="resumenTitulo">{{ fondo.codigo === 'GENERAL' ? 'Resumen general' : fondo.nombre }}</h3></div><span class="periodo-chip"><app-icon name="calendar-days"></app-icon>{{ desdeAplicado | date:'dd/MM/yyyy' }} — {{ hastaAplicado | date:'dd/MM/yyyy' }}</span></div>
       <div class="metricas-principales">
-        <article class="metrica metrica--saldo"><span class="metrica__icono"><app-icon name="landmark"></app-icon></span><div><small>Saldo disponible</small><strong>S/ {{ fondo.saldo_disponible | number:'1.2-2' }}</strong><span>Dinero utilizable del fondo</span></div></article>
-        <article class="metrica"><span class="metrica__icono metrica__icono--ingreso"><app-icon name="trending-up"></app-icon></span><div><small>Ventas</small><strong>S/ {{ fondo.ventas | number:'1.2-2' }}</strong><span>Ingresos del periodo</span></div></article>
-        <article class="metrica"><span class="metrica__icono metrica__icono--egreso"><app-icon name="receipt-text"></app-icon></span><div><small>Gastos registrados</small><strong>S/ {{ fondo.gastos | number:'1.2-2' }}</strong><span>Salidas administrativas</span></div></article>
-        <article class="metrica"><span class="metrica__icono metrica__icono--ganancia"><app-icon name="chart-no-axes-combined"></app-icon></span><div><small>Ganancia</small><strong>S/ {{ fondo.ganancia | number:'1.2-2' }}</strong><span>Ventas menos costo vendido</span></div></article>
-      </div>
-      <div class="metricas-detalle">
-        <div><span><app-icon name="circle-plus"></app-icon>Capital agregado</span><strong>S/ {{ fondo.capital | number:'1.2-2' }}</strong></div>
-        <div><span><app-icon name="package-check"></app-icon>Costo vendido</span><strong>S/ {{ fondo.costos | number:'1.2-2' }}</strong></div>
-        <div><span><app-icon name="hand-coins"></app-icon>Pagos de compras</span><strong>S/ {{ fondo.pagos_compras | number:'1.2-2' }}</strong></div>
-        <div><span><app-icon name="scale"></app-icon>Saldo del periodo</span><strong>S/ {{ fondo.saldo_periodo | number:'1.2-2' }}</strong></div>
+        <article class="metrica metrica--saldo"><span class="metrica__icono"><app-icon name="landmark"></app-icon></span><div><small>Disponible al {{ corte | date:'dd/MM' }}</small><strong>S/ {{ fondo.saldo_disponible | number:'1.2-2' }}</strong></div></article>
+        <article class="metrica"><span class="metrica__icono metrica__icono--egreso"><app-icon name="receipt-text"></app-icon></span><div><small>Gastos del periodo</small><strong>S/ {{ fondo.gastos | number:'1.2-2' }}</strong></div></article>
       </div>
     </section>
   }
-
   <section class="operaciones-layout">
     <aside class="operaciones-menu" aria-label="Operaciones de gastos">
-      <div class="operaciones-menu__cabecera"><span>Operaciones</span><small>Selecciona una tarea</small></div>
-      <div class="operaciones-menu__grupo"><small>Consultar</small><button type="button" [class.activo]="vistaActiva === 'resumen'" (click)="cambiarVista('resumen')"><app-icon name="list-ordered"></app-icon><span><strong>Movimientos</strong><small>Ingresos y salidas</small></span><app-icon name="chevron-right"></app-icon></button></div>
+      <div class="operaciones-menu__grupo">
+        <button type="button" class="activo" (click)="cambiarVista('resumen')"><app-icon name="list-ordered"></app-icon><span><strong>Historial de gastos</strong></span></button>
+      </div>
       <div class="operaciones-menu__grupo"><small>Registrar</small>
         <button type="button" [class.activo]="vistaActiva === 'gasto'" (click)="cambiarVista('gasto')"><app-icon name="receipt-text"></app-icon><span><strong>Nuevo gasto</strong><small>Registrar una salida</small></span><app-icon name="chevron-right"></app-icon></button>
-        <button type="button" [class.activo]="vistaActiva === 'capital'" (click)="cambiarVista('capital')"><app-icon name="circle-plus"></app-icon><span><strong>Agregar capital</strong><small>Ingresar dinero al fondo</small></span><app-icon name="chevron-right"></app-icon></button>
-        <button type="button" [class.activo]="vistaActiva === 'venta'" (click)="cambiarVista('venta')"><app-icon name="badge-dollar-sign"></app-icon><span><strong>Venta diaria</strong><small>Pollo y gallina</small></span><app-icon name="chevron-right"></app-icon></button>
+        <button type="button" [class.activo]="vistaActiva === 'venta'" (click)="cambiarVista('venta')"><app-icon name="badge-dollar-sign"></app-icon><span><strong>Cuadre diario</strong><small>Caja general</small></span><app-icon name="chevron-right"></app-icon></button>
       </div>
       <div class="operaciones-menu__grupo"><small>Administrar</small>
         <button type="button" [class.activo]="vistaActiva === 'categorias'" (click)="cambiarVista('categorias')"><app-icon name="tags"></app-icon><span><strong>Categorías</strong><small>Organizar los gastos</small></span><app-icon name="chevron-right"></app-icon></button>
@@ -69,32 +45,40 @@
         <button type="button" [class.activo]="vistaActiva === 'trazabilidad'" (click)="cambiarVista('trazabilidad')"><app-icon name="history"></app-icon><span><strong>Trazabilidad</strong><small>Historial de acciones</small></span><app-icon name="chevron-right"></app-icon></button>
       </div>
     </aside>
-
     <div class="operacion-contenido" [class.operacion-contenido--modal]="vistaActiva !== 'resumen'">
       @if (vistaActiva !== 'resumen') {<button type="button" class="operacion-modal__cerrar" (click)="cambiarVista('resumen')" aria-label="Cerrar ventana"><app-icon name="x"></app-icon></button>}
       @if (vistaActiva === 'resumen') {
         <section class="panel-operacion">
-          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono"><app-icon name="list-ordered"></app-icon></span><div><span class="eyebrow">Actividad del fondo</span><h3>Movimientos de {{ nombreFondo(fondoActivo) }}</h3></div></div><span class="contador-chip">{{ movimientosDelFondo().length }} movimientos</span></header>
+          <header class="panel-operacion__cabecera">
+            <div><span class="panel-operacion__icono"><app-icon name="list-ordered"></app-icon></span>
+              <div><span class="eyebrow">{{ nombreFondo(fondoActivo) }}</span><h3>Historial de gastos</h3></div>
+            </div>
+          </header>
           @if (cargando) {<div class="cargando-panel"><span></span><strong>Cargando movimientos…</strong></div>}
           @else if (movimientosDelFondo().length) {
             <div class="movimientos-lista">
-              @for (movimiento of movimientosDelFondo(); track movimiento.id) {
+              <app-paginacion-lista #pagTarjetas2 [total]="movimientosDelFondo().length"></app-paginacion-lista>
+@for (movimiento of pagTarjetas2.elementos(movimientosDelFondo()); track movimiento.tipo + movimiento.fondo + movimiento.id) {
                 <article class="movimiento-card" [ngClass]="claseMovimiento(movimiento)" [class.movimiento-card--anulado]="movimiento.estado === 'ANULADO'">
                   <span class="movimiento-card__icono"><app-icon [name]="iconoMovimiento(movimiento)"></app-icon></span>
-                  <div class="movimiento-card__contenido"><div class="movimiento-card__titulo"><strong>{{ movimiento.titulo }}</strong><span>{{ etiquetaMovimiento(movimiento) }}</span></div><div class="movimiento-card__meta"><span><app-icon name="calendar-days"></app-icon>{{ movimiento.fecha | date:'dd/MM/yyyy' }}</span><span><app-icon name="tag"></app-icon>{{ movimiento.categoria }}</span></div>@if (movimiento.nota) {<p>{{ movimiento.nota }}</p>}@if (movimiento.estado === 'ANULADO') {<p class="movimiento-card__anulacion"><app-icon name="circle-x"></app-icon>Anulado: {{ movimiento.motivo_anulacion || 'Sin motivo registrado' }}</p>}</div>
-                  <div class="movimiento-card__importe"><small>{{ movimiento.tipo === 'CAPITAL' ? 'Ingreso' : 'Salida' }}</small><strong>{{ signoMovimiento(movimiento) }} S/ {{ movimiento.monto | number:'1.2-2' }}</strong>@if (puedeAnularMovimiento(movimiento)) {<button type="button" (click)="abrirAnulacion(movimiento)"><app-icon name="circle-x"></app-icon>Anular</button>}@if (movimiento.estado === 'ANULADO') {<span class="estado-chip estado-chip--anulado">Anulado</span>}</div>
+                  <div class="movimiento-card__contenido"><div class="movimiento-card__titulo"><strong>{{ movimiento.titulo }}</strong><span>{{ etiquetaMovimiento(movimiento) }}</span></div><div class="movimiento-card__meta"><span><app-icon name="calendar-days"></app-icon>{{ movimiento.fecha | date:'dd/MM/yyyy' }}</span><span><app-icon name="tag"></app-icon>{{ nombreFondo(movimiento.fondo) }} · {{ movimiento.categoria }}</span></div>@if (movimiento.nota) {<p>{{ movimiento.nota }}</p>}@if (movimiento.estado === 'ANULADO') {<p class="movimiento-card__anulacion"><app-icon name="circle-x"></app-icon>Anulado: {{ movimiento.motivo_anulacion || 'Sin motivo registrado' }}</p>}</div>
+                  <div class="movimiento-card__importe"><small>Salida</small><strong>{{ signoMovimiento(movimiento) }} S/ {{ movimiento.monto | number:'1.2-2' }}</strong>@if (puedeAnularMovimiento(movimiento)) {<button type="button" (click)="abrirAnulacion(movimiento)"><app-icon name="circle-x"></app-icon>Anular</button>}@if (movimiento.estado === 'ANULADO') {<span class="estado-chip estado-chip--anulado">Anulado</span>}</div>
                 </article>
               }
             </div>
-          } @else {<div class="estado-vacio"><span><app-icon name="inbox"></app-icon></span><strong>Sin movimientos en este periodo</strong><p>Cambia las fechas o registra una nueva operación.</p><button type="button" class="boton boton--primario" (click)="cambiarVista('gasto')"><app-icon name="plus"></app-icon>Registrar gasto</button></div>}
+          } @else {<div class="estado-vacio"><span><app-icon name="inbox"></app-icon></span><strong>Sin gastos en este periodo</strong><p>Cambia las fechas o registra una nueva operación.</p><button type="button" class="boton boton--primario" (click)="cambiarVista('gasto')"><app-icon name="plus"></app-icon>Registrar gasto</button></div>}
         </section>
       }
-
       @if (vistaActiva === 'gasto') {
         <section class="panel-operacion panel-operacion--formulario">
-          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--rojo"><app-icon name="receipt-text"></app-icon></span><div><span class="eyebrow">Nueva salida</span><h3>Registrar gasto</h3></div></div><label class="fondo-contexto fondo-contexto--selector"><app-icon name="landmark"></app-icon><span>Fondo</span><select [(ngModel)]="fondoActivo" aria-label="Fondo del gasto">@for (fondo of fondos; track fondo.codigo) {<option [ngValue]="fondo.codigo">{{ fondo.nombre }}</option>}</select></label></header>
-          <div class="aviso-contexto"><app-icon name="info"></app-icon><span>El gasto se descontará del fondo <strong>{{ nombreFondo(fondoActivo) }}</strong>.</span></div>
+          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--rojo"><app-icon name="receipt-text"></app-icon></span><div><span class="eyebrow">Nueva salida</span><h3>Registrar gasto</h3></div></div></header>
           <form class="formulario" (ngSubmit)="guardarGasto()">
+            <label class="campo campo--ancho"><span>¿De dónde sale el dinero? <b>*</b></span><select [(ngModel)]="gastoForm.fondo" name="origengasto"><option [ngValue]="null" disabled>Seleccionar actividad</option>
+              @for (actividad of fondos; track actividad.codigo) {
+                @if (actividad.codigo === 'POLLO_GALLINA' || actividad.codigo === 'HUEVOS' || actividad.codigo === 'CONGELADO' || actividad.codigo === 'GENERAL') {
+                  <option [ngValue]="actividad.codigo">{{ actividad.codigo === 'GENERAL' ? 'Ganancia general' : actividad.nombre }}</option>
+                }
+              }</select></label>
             <label class="campo"><span>Fecha <b>*</b></span><app-fecha-calendario [(ngModel)]="gastoForm.fecha" name="fechaGasto"></app-fecha-calendario></label>
             <label class="campo"><span>Categoría</span><select [(ngModel)]="gastoForm.categoriaId" name="categoria"><option [ngValue]="null">Sin categoría</option>@for (categoria of categorias; track categoria.categoria_id) {<option [ngValue]="categoria.categoria_id">{{ categoria.nombre }}</option>}<option [ngValue]="-1">+ Crear nueva categoría</option></select></label>
             @if (gastoForm.categoriaId === -1) {<label class="campo campo--ancho"><span>Nombre de la nueva categoría <b>*</b></span><input type="text" [(ngModel)]="gastoForm.categoriaNombre" name="categoriaNombre" placeholder="Ej. Servicios, movilidad o mantenimiento" /></label>}
@@ -105,36 +89,43 @@
           </form>
         </section>
       }
-
-      @if (vistaActiva === 'capital') {
-        <section class="panel-operacion panel-operacion--formulario">
-          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono"><app-icon name="circle-plus"></app-icon></span><div><span class="eyebrow">Nuevo ingreso</span><h3>Agregar capital</h3></div></div><label class="fondo-contexto fondo-contexto--selector"><app-icon name="landmark"></app-icon><span>Fondo</span><select [(ngModel)]="fondoActivo" aria-label="Fondo del capital">@for (fondo of fondos; track fondo.codigo) {<option [ngValue]="fondo.codigo">{{ fondo.nombre }}</option>}</select></label></header>
-          <div class="aviso-contexto aviso-contexto--verde"><app-icon name="lightbulb"></app-icon><span>Úsalo para dinero propio, préstamos o aportes de caja. No registra una venta.</span></div>
-          <form class="formulario" (ngSubmit)="guardarCapital()">
-            <label class="campo"><span>Fecha <b>*</b></span><app-fecha-calendario [(ngModel)]="capitalForm.fecha" name="fechaCapital"></app-fecha-calendario></label>
-            <label class="campo"><span>Monto <b>*</b></span><div class="input-moneda"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="capitalForm.monto" name="montoCapital" placeholder="0.00" /></div></label>
-            <label class="campo campo--ancho"><span>Origen del capital <b>*</b></span><input type="text" [(ngModel)]="capitalForm.descripcion" name="descripcionCapital" placeholder="Ej. Capital inicial o aporte de caja" /></label>
-            <label class="campo campo--ancho"><span>Nota <small>Opcional</small></span><textarea rows="3" [(ngModel)]="capitalForm.nota" name="notaCapital" placeholder="Detalle adicional del ingreso"></textarea></label>
-            <footer class="formulario__acciones"><button type="button" class="boton boton--suave" (click)="cambiarVista('resumen')">Cancelar</button><button type="submit" class="boton boton--primario" [disabled]="guardandoCapital"><app-icon name="save"></app-icon>{{ guardandoCapital ? 'Guardando…' : 'Guardar capital' }}</button></footer>
-          </form>
-        </section>
-      }
-
       @if (vistaActiva === 'venta') {
         <section class="panel-operacion panel-operacion--formulario">
-          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--azul"><app-icon name="badge-dollar-sign"></app-icon></span><div><span class="eyebrow">Ingreso diario</span><h3>Venta de pollo y gallina</h3></div></div><label class="fondo-contexto fondo-contexto--selector"><app-icon name="landmark"></app-icon><span>Fondo</span><select [(ngModel)]="fondoActivo" aria-label="Fondo de la venta">@for (fondo of fondos; track fondo.codigo) {<option [ngValue]="fondo.codigo">{{ fondo.nombre }}</option>}</select></label></header>
-          <div class="venta-resumen"><div><span>Acumulado del día</span><strong>S/ {{ totalVentaAcumulada() | number:'1.2-2' }}</strong></div><span>Pollo <b>S/ {{ (ventaAcumulada?.venta_pollo || 0) | number:'1.2-2' }}</b></span><span>Gallina <b>S/ {{ (ventaAcumulada?.venta_gallina || 0) | number:'1.2-2' }}</b></span></div>
-          <form class="formulario" (ngSubmit)="guardarVentaPolloGallina()">
-            <label class="campo campo--ancho"><span>Fecha <b>*</b></span><app-fecha-calendario [(ngModel)]="ventaForm.fecha" name="fechaVenta"></app-fecha-calendario></label>
-            <label class="campo"><span>Venta de pollo</span><div class="input-moneda"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="ventaForm.ventaPollo" name="ventaPollo" /></div></label>
-            <label class="campo"><span>Venta de gallina</span><div class="input-moneda"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="ventaForm.ventaGallina" name="ventaGallina" /></div></label>
-            <div class="total-formulario campo--ancho"><span>Total que se agregará</span><strong>S/ {{ totalVentaManual() | number:'1.2-2' }}</strong></div>
-            <label class="campo campo--ancho"><span>Observación <small>Opcional</small></span><textarea rows="3" [(ngModel)]="ventaForm.observacion" name="observacion" placeholder="Algún detalle sobre las ventas de este día"></textarea></label>
-            <footer class="formulario__acciones"><button type="button" class="boton boton--suave" (click)="cambiarVista('resumen')">Cancelar</button><button type="submit" class="boton boton--primario" [disabled]="guardandoVenta"><app-icon name="plus"></app-icon>{{ guardandoVenta ? 'Sumando…' : 'Sumar venta al día' }}</button></footer>
-          </form>
+          <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono"><app-icon name="wallet-cards"></app-icon></span><div><span class="eyebrow">Caja general</span><h3>Cuadre diario</h3></div></div>
+            <div style="display:flex;gap:6px;align-items:center"><button type="button" class="boton boton--suave" (click)="abrirHistorial()" [disabled]="!cuadre"><app-icon name="history"></app-icon> Ver historial</button><button type="button" class="boton boton--suave" (click)="cargarDia(fechaCuadre)" [disabled]="guardandoVenta"><app-icon name="refresh-cw"></app-icon> Actualizar día</button></div>
+          </header>
+          <div class="aviso-contexto"><app-icon name="info"></app-icon><span>Ingresa solo el nuevo importe de ventas de pollo y gallina del mostrador. Los cobros registrados se suman automáticamente a la caja de esta fecha.</span></div>
+          <label class="campo"><span>Fecha del cuadre</span><app-fecha-calendario [ngModel]="fechaCuadre" (ngModelChange)="cargarDia($event)"></app-fecha-calendario></label>
+          @if (cuadre; as dia) {
+            <form class="formulario" (ngSubmit)="guardarCuadre(dia)">
+              <label class="campo"><span>{{ modoCorreccion ? 'Corregir acumulado de mostrador' : 'Nuevo importe de mostrador' }}</span><div class="input-moneda"><span>S/</span>@if (modoCorreccion) {<input type="number" required min="0" step="0.01" [(ngModel)]="corregirMostrador" name="correccion" />} @else {<input type="number" required min="0.01" step="0.01" [(ngModel)]="nuevoMostrador" name="incremento" placeholder="0.00" [disabled]="dia.cerrado" />}</div></label>
+              <div class="campo"><span>Cobros ya registrados</span><strong>S/ {{ dia.conocido | number:'1.2-2' }}</strong></div>
+              <div class="campo"><span>Pollo + Gallina acumulado</span><strong>S/ {{ (modoCorreccion ? corregirMostrador : mostrador(dia)) | number:'1.2-2' }}</strong></div>
+              <div class="campo"><span>Separar para proveedores</span><strong>S/ {{ dia.reserva | number:'1.2-2' }}</strong></div>
+              @if (!dia.cerrado) {
+                <div class="campo"><span>Total cobrado del día</span><strong>S/ {{ ((modoCorreccion ? (corregirMostrador ?? 0) : mostrador(dia)) + dia.conocido) | number:'1.2-2' }}</strong></div>
+              }
+              @if (dia) {
+                <div class="total-formulario campo--ancho"><span>Ganancia neta del día</span><strong>S/ {{ dia.ventas + (modoCorreccion ? (corregirMostrador ?? 0) : mostrador(dia)) - dia.costos - dia.gastos | number:'1.2-2' }}</strong></div>
+              }
+              @if (dia.cerrado) { <strong>Mes cerrado</strong> } @else {
+                <label class="campo campo--ancho"><span>{{ modoCorreccion ? 'Motivo de la corrección' : 'Observación opcional' }}</span><textarea maxlength="250" [(ngModel)]="dia.nota" name="nota"></textarea></label>
+                <footer class="formulario__acciones">@if (dia.version) {<button class="boton boton--suave" type="button" (click)="iniciarCorreccion(dia)">{{ modoCorreccion ? 'Cancelar corrección' : 'Corregir acumulado' }}</button>}<button class="boton boton--primario" type="submit" [disabled]="guardandoVenta || (modoCorreccion ? corregirMostrador === null || corregirMostrador < 0 || !dia.nota.trim() : !nuevoMostrador || nuevoMostrador <= 0)">{{ guardandoVenta ? 'Guardando…' : modoCorreccion ? 'Guardar corrección' : 'Sumar importe' }}</button></footer>
+              }
+            </form>
+            <dialog #historialDialog style="width:min(410px,calc(100vw - 24px));max-height:75vh;overflow:auto;border:1px solid var(--ui-border);border-radius:14px;padding:12px;background:var(--ui-surface);color:var(--ui-text)" aria-label="Historial del cuadre">
+              <header class="panel-operacion__cabecera"><div><app-icon name="history"></app-icon><h3>Historial</h3></div><button type="button" class="boton boton--suave" (click)="historialDialog.close()" aria-label="Cerrar historial"><app-icon name="x"></app-icon></button></header>
+              <p style="font-size:.75rem">{{ dia.fecha }} · Cobros registrados S/ {{ dia.conocido | number:'1.2-2' }}</p>
+              @for (item of dia.historial; track $index) {
+                <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ui-border)">
+                  <div><strong style="font-size:.8rem"><app-icon name="history"></app-icon> {{ item.importe > 0 ? '+' : '' }} S/ {{ item.importe | number:'1.2-2' }}</strong><small style="display:block;color:var(--ui-text-muted)">{{ item.fecha_hora }} · {{ nombreCorto(item.usuario) }}</small>@if (item.nota) {<small>{{ item.nota }}</small>}</div>
+                  <small>Acum. S/ {{ item.acumulado | number:'1.2-2' }}</small>
+                </div>
+              } @empty {<p>Sin registros para esta fecha.</p>}
+            </dialog>
+          }
         </section>
       }
-
       @if (vistaActiva === 'categorias') {
         <section class="panel-operacion panel-operacion--formulario">
           <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--violeta"><app-icon name="tags"></app-icon></span><div><span class="eyebrow">Organización</span><h3>Categorías de gasto</h3></div></div><span class="contador-chip">{{ categorias.length }} registradas</span></header>
@@ -142,23 +133,22 @@
           @if (categorias.length) {<div class="categorias-grid">@for (categoria of categorias; track categoria.categoria_id) {<span><app-icon name="tag"></app-icon>{{ categoria.nombre }}</span>}</div>} @else {<div class="estado-vacio estado-vacio--compacto"><span><app-icon name="tags"></app-icon></span><strong>Aún no hay categorías</strong><p>Crea la primera para ordenar mejor tus gastos.</p></div>}
         </section>
       }
-
       @if (vistaActiva === 'cierre') {
         <section class="panel-operacion panel-operacion--formulario">
           <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--ambar"><app-icon name="calendar-check"></app-icon></span><div><span class="eyebrow">Consolidación</span><h3>Cierre mensual</h3></div></div><span class="contador-chip">{{ cierresMensuales.length }} cierres</span></header>
-          <div class="aviso-contexto aviso-contexto--ambar"><app-icon name="triangle-alert"></app-icon><span>Antes de cerrar, revisa ventas, gastos y capital. Esta acción quedará registrada.</span></div>
+          <div class="aviso-contexto aviso-contexto--ambar"><app-icon name="triangle-alert"></app-icon><span>Antes de cerrar, revisa ventas y gastos. Esta acción quedará registrada.</span></div>
           <form class="formulario formulario--cierre" (ngSubmit)="cerrarMes()"><label class="campo"><span>Mes a cerrar <b>*</b></span><input type="month" [(ngModel)]="cierreForm.periodo" name="periodoCierre" /></label><label class="campo campo--ancho"><span>Observación <small>Opcional</small></span><textarea rows="3" [(ngModel)]="cierreForm.observacion" name="observacionCierre" placeholder="Detalle relevante para este cierre"></textarea></label><footer class="formulario__acciones"><button type="submit" class="boton boton--advertencia" [disabled]="cerrandoMes"><app-icon name="lock-keyhole"></app-icon>{{ cerrandoMes ? 'Cerrando…' : 'Cerrar mes' }}</button></footer></form>
-          @if (cierresMensuales.length) {<div class="cierres-lista"><h4>Historial de cierres</h4>@for (cierre of cierresMensuales; track cierre.cierre_id) {<article class="cierre-card"><span class="cierre-card__icono"><app-icon name="calendar-check"></app-icon></span><div><strong>{{ cierre.periodo }}</strong><span>{{ cierre.fecha_desde | date:'dd/MM/yyyy' }} — {{ cierre.fecha_hasta | date:'dd/MM/yyyy' }}</span></div><div><small>Pollo + Gallina</small><strong>S/ {{ cierre.pollo_saldo | number:'1.2-2' }}</strong></div><div><small>Otros</small><strong>S/ {{ cierre.otros_saldo | number:'1.2-2' }}</strong></div></article>}</div>}
+          @if (cierresMensuales.length) {<div class="cierres-lista"><h4>Historial de cierres</h4><app-paginacion-lista #pagTarjetas3 [total]="cierresMensuales.length"></app-paginacion-lista>
+@for (cierre of pagTarjetas3.elementos(cierresMensuales); track cierre.cierre_id) {<article class="cierre-card"><span class="cierre-card__icono"><app-icon name="calendar-check"></app-icon></span><div><strong>{{ cierre.periodo }}</strong><span>{{ cierre.fecha_desde | date:'dd/MM/yyyy' }} — {{ cierre.fecha_hasta | date:'dd/MM/yyyy' }}</span></div>@if (cierre.neta !== null) {<div><small>Ganancia neta</small><strong>S/ {{ cierre.neta | number:'1.2-2' }}</strong></div><div><small>Reserva</small><strong>S/ {{ cierre.reserva | number:'1.2-2' }}</strong></div>} @else {<div><small>Pollo + Gallina</small><strong>S/ {{ cierre.pollo_saldo | number:'1.2-2' }}</strong></div><div><small>Otros</small><strong>S/ {{ cierre.otros_saldo | number:'1.2-2' }}</strong></div>}</article>}</div>}
         </section>
       }
-
       @if (vistaActiva === 'trazabilidad') {
         <section class="panel-operacion">
           <header class="panel-operacion__cabecera"><div><span class="panel-operacion__icono panel-operacion__icono--gris"><app-icon name="history"></app-icon></span><div><span class="eyebrow">Registro de seguridad</span><h3>Trazabilidad de {{ nombreFondo(fondoActivo) }}</h3></div></div><span class="contador-chip">{{ auditoriaDelFondo().length }} acciones</span></header>
-          @if (auditoriaDelFondo().length) {<div class="auditoria-lista">@for (item of auditoriaDelFondo(); track item.auditoria_id) {<article class="auditoria-item"><span class="auditoria-item__punto"></span><div><div><strong>{{ item.accion }}</strong><span>{{ item.entidad }}</span></div><p>{{ item.descripcion }}</p><small><app-icon name="user"></app-icon>{{ item.usuario }}<i></i><app-icon name="clock"></app-icon>{{ item.creado_en | date:'dd/MM/yyyy, h:mm a' }}</small></div></article>}</div>} @else {<div class="estado-vacio"><span><app-icon name="history"></app-icon></span><strong>No hay acciones registradas</strong><p>La actividad del periodo aparecerá aquí.</p></div>}
+          @if (auditoriaDelFondo().length) {<div class="auditoria-lista"><app-paginacion-lista #pagTarjetas4 [total]="auditoriaDelFondo().length"></app-paginacion-lista>
+@for (item of pagTarjetas4.elementos(auditoriaDelFondo()); track item.auditoria_id) {<article class="auditoria-item"><span class="auditoria-item__punto"></span><div><div><strong>{{ item.accion }}</strong><span>{{ item.entidad }}</span></div><p>{{ item.descripcion }}</p><small><app-icon name="user"></app-icon>{{ item.usuario }}<i></i><app-icon name="clock"></app-icon>{{ item.creado_en | date:'dd/MM/yyyy, h:mm a' }}</small></div></article>}</div>} @else {<div class="estado-vacio"><span><app-icon name="history"></app-icon></span><strong>No hay acciones registradas</strong><p>La actividad del periodo aparecerá aquí.</p></div>}
         </section>
       }
     </div>
   </section>
-
 </section>

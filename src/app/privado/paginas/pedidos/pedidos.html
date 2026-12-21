@@ -31,7 +31,7 @@
             <div>
               <small>NUEVA VENTA</small>
               <h3>Registrar pedido</h3>
-              <p>Selecciona al cliente y agrega los productos de su pedido.</p>
+              <p>Selecciona al cliente y agrega productos propios o encargos externos.</p>
             </div>
           </div>
           <span class="nota"><small>Estado inicial</small><strong>{{ tipoPedidoFormulario === 'MESA' ? 'Entregado · fiado' : 'Pendiente' }}</strong></span>
@@ -84,7 +84,7 @@
         </div>
         <div class="acciones-detalle">
           <div class="buscador-producto">
-            <label for="productoBusqueda">Producto</label>
+            <label for="productoBusqueda">Producto del catálogo</label>
             <div class="buscador-producto__control">
               <input
                 id="productoBusqueda"
@@ -114,21 +114,34 @@
       </div>
       <div class="tabla-detalle">
         <div class="tabla-detalle__encabezado">
+          <span>Tipo</span>
+          <span>Descripción</span>
           <span>Cant.</span>
-          <span>Unidad</span>
-          <span>Descripcion</span>
+          <span class="col-huevo">Tamaño de huevo</span>
+          <span class="col-huevo">Presentación</span>
+          <span class="col-unidad">Unidad</span>
           <span>Precio</span>
-          <span>Total</span>
-          <span></span>
+          <span class="col-total">Total</span>
         </div>
         @for (item of detalles; track item; let i = $index) {
-          <div class="tabla-detalle__fila">
-            <label class="detalle-campo">
+          <div class="tabla-detalle__fila" [class.tabla-detalle__fila--encargo]="item.tipoItem === 'ENCARGO'">
+            <label class="detalle-campo detalle-campo--tipo">
+              <span>Tipo</span>
+              <select [(ngModel)]="item.tipoItem" (ngModelChange)="cambiarTipoItemDetalle(i)">
+                <option value="PROPIO">Producto propio</option>
+                <option value="ENCARGO">Encargo externo</option>
+              </select>
+            </label>
+            <label class="detalle-campo detalle-campo--producto">
+              <span>Descripción</span>
+              <input [(ngModel)]="item.descripcion" type="text" placeholder="Escribe nombre del producto" />
+            </label>
+            <label class="detalle-campo detalle-campo--cantidad">
               <span>Cantidad</span>
               <input [(ngModel)]="item.cantidad" (ngModelChange)="validarCantidadPorStock(i)" type="number" min="0" step="0.01" />
             </label>
             @if (!esDetalleHuevos(item)) {
-              <label class="detalle-campo">
+              <label class="detalle-campo detalle-campo--unidad">
                 <span>Unidad</span>
                 <select [(ngModel)]="item.unidad">
                   <option value="KG">KG</option>
@@ -136,17 +149,17 @@
                 </select>
               </label>
             } @else {
-              <label class="detalle-campo">
+              <label class="detalle-campo detalle-campo--tamano">
                 <span>Tamaño</span>
                 <select [(ngModel)]="item.clasificacionHuevoId" (ngModelChange)="item.clasificacionHuevoNombre = nombreClasificacionHuevo(item.clasificacionHuevoId); actualizarPrecioClasificacionHuevo(item)">
-                  <option [ngValue]="null">Selecciona tamaño</option>
+                  <option [ngValue]="null">Elegir tamaño</option>
                   @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
                     <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
                   }
                 </select>
               </label>
-              <label class="detalle-campo">
-                <span>Unidad</span>
+              <label class="detalle-campo detalle-campo--unidad">
+                <span>Presentación</span>
                 <select [(ngModel)]="item.presentacionVenta" (ngModelChange)="actualizarPrecioClasificacionHuevo(item); validarCantidadPorStock(i)">
                   @for (presentacion of presentacionesHuevo; track presentacion) {
                     <option [value]="presentacion.id">{{ presentacion.etiqueta }}</option>
@@ -154,11 +167,7 @@
                 </select>
               </label>
             }
-            <label class="detalle-campo">
-              <span>Descripción</span>
-              <input [(ngModel)]="item.descripcion" type="text" placeholder="Escribe nombre del producto" />
-            </label>
-            <label class="detalle-campo">
+            <label class="detalle-campo detalle-campo--precio">
               <span>Precio</span>
               <input
                 [(ngModel)]="item.precioUnitario"
@@ -275,7 +284,7 @@
         <table class="tabla tabla--registros tabla-movil-tarjetas">
           <thead>
             <tr>
-              <th><span class="registros-pedidos__th"><app-icon name="truck"></app-icon><span>Tipo de pedido</span></span></th>
+              <th><span class="registros-pedidos__th"><app-icon name="truck"></app-icon><span>Tipo / operación</span></span></th>
               <th><span class="registros-pedidos__th"><app-icon name="user"></app-icon><span>Cliente</span></span></th>
               <th><span class="registros-pedidos__th"><app-icon name="calendar-days"></app-icon><span>Fecha</span></span></th>
               <th><span class="registros-pedidos__th"><app-icon name="wallet"></app-icon><span>Total</span></span></th>
@@ -285,7 +294,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (pedido of pedidosFiltrados; track pedido) {
+            @for (pedido of pagLista1.elementos(pedidosFiltrados); track pedido) {
               <tr>
                 <td data-label="Tipo de pedido">
                   <span
@@ -406,6 +415,7 @@
             }
           </tbody>
         </table>
+<app-paginacion-lista #pagLista1 [total]="pedidosFiltrados.length"></app-paginacion-lista>
       </div>
     </article>
   </div>
@@ -496,7 +506,8 @@
             <small>Detalle exacto de lo entregado y lo que falta cobrar.</small>
           </header>
           <div class="delivery-grid">
-            @for (cuenta of cobrosAtrasadosFiltrados(); track cuenta.cliente.cliente_id) {
+            <app-paginacion-lista #pagTarjetas1 [total]="cobrosAtrasadosFiltrados().length"></app-paginacion-lista>
+@for (cuenta of pagTarjetas1.elementos(cobrosAtrasadosFiltrados()); track cuenta.cliente.cliente_id) {
               <article class="delivery-card delivery-card--cobro">
                 <div class="delivery-card__cabecera">
                   <div><span class="delivery-card__avatar"><app-icon name="user"></app-icon></span><h5>{{ obtenerNombreCliente(cuenta.cliente) }}</h5></div>
@@ -514,7 +525,7 @@
                     </div>
                     @for (detalle of pedido.detalles; track detalle) {
                       <div class="cobro-detalle">
-                        <span>{{ detalle.cantidad }} {{ detalle.unidad }} {{ detalle.descripcion }}</span>
+                        <span>{{ detalle.cantidad }} {{ detalle.unidad }} {{ detalle.descripcion }}@if (detalle.tipo_item === 'ENCARGO') { <small class="etiqueta-encargo">· Encargo</small> }</span>
                         <strong>S/ {{ detalle.subtotal | number: '1.2-2' }}</strong>
                       </div>
                     }
@@ -546,7 +557,8 @@
           <section class="delivery-bloque">
             <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>Pendientes por entregar</h4></div><small>{{ pedidosPendientesDelivery().length }} pedido(s)</small></header>
             <div class="delivery-grid">
-              @for (pedido of pedidosPendientesDelivery(); track pedido.pedido_id) {
+              <app-paginacion-lista #pagTarjetas2 [total]="pedidosPendientesDelivery().length"></app-paginacion-lista>
+@for (pedido of pagTarjetas2.elementos(pedidosPendientesDelivery()); track pedido.pedido_id) {
                 <article class="delivery-card" (click)="seleccionarPedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
                     <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
@@ -570,7 +582,8 @@
           <section class="delivery-bloque delivery-bloque--completado">
             <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>Entregados hoy</h4></div><small>{{ pedidosEntregadosDelivery().length }} completado(s)</small></header>
             <div class="delivery-grid">
-              @for (pedido of pedidosEntregadosDelivery(); track pedido.pedido_id) {
+              <app-paginacion-lista #pagTarjetas3 [total]="pedidosEntregadosDelivery().length"></app-paginacion-lista>
+@for (pedido of pagTarjetas3.elementos(pedidosEntregadosDelivery()); track pedido.pedido_id) {
                 <article class="delivery-card delivery-card--entregado" (click)="abrirDetallePedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
                     <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
@@ -602,7 +615,8 @@
           <section class="delivery-bloque delivery-bloque--parcial">
             <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>Entregas parciales</h4></div><small>{{ pedidosParcialesDelivery().length }} pedido(s)</small></header>
             <div class="delivery-grid">
-              @for (pedido of pedidosParcialesDelivery(); track pedido.pedido_id) {
+              <app-paginacion-lista #pagTarjetas4 [total]="pedidosParcialesDelivery().length"></app-paginacion-lista>
+@for (pedido of pagTarjetas4.elementos(pedidosParcialesDelivery()); track pedido.pedido_id) {
                 <article class="delivery-card delivery-card--parcial" (click)="abrirDetallePedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
                     <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
@@ -631,7 +645,8 @@
           <section class="delivery-bloque delivery-bloque--incidencia">
             <header class="delivery-bloque__cabecera"><div><span class="delivery-bloque__punto"></span><h4>No entregados</h4></div><small>{{ pedidosNoEntregadosDelivery().length }} incidencia(s)</small></header>
             <div class="delivery-grid">
-              @for (pedido of pedidosNoEntregadosDelivery(); track pedido.pedido_id) {
+              <app-paginacion-lista #pagTarjetas5 [total]="pedidosNoEntregadosDelivery().length"></app-paginacion-lista>
+@for (pedido of pagTarjetas5.elementos(pedidosNoEntregadosDelivery()); track pedido.pedido_id) {
                 <article class="delivery-card delivery-card--no-entregado" (click)="abrirDetallePedido(pedido)" tabindex="0">
                   <div class="delivery-card__cabecera">
                     <div><span class="delivery-card__numero">{{ obtenerNumeroVisualPedido(pedido) }}</span><h5>Pedido</h5></div>
@@ -840,7 +855,7 @@
             @for (detalle of pedidoDetalleModal.detalles; track detalle) {
               <div class="detalle-pedido__fila">
                 <span>{{ pedidoDetalleModal.estado_id === 6 ? (detalle.cantidad_entregada ?? 0) : detalle.cantidad }} {{ detalle.unidad }}</span>
-                <strong>{{ detalle.descripcion }}</strong>
+                <strong>{{ detalle.descripcion }}@if (detalle.tipo_item === 'ENCARGO') { <small class="etiqueta-encargo">Encargo</small> }</strong>
                 <span>S/ {{ (pedidoDetalleModal.estado_id === 6 ? ((detalle.cantidad_entregada ?? 0) * detalle.precio_unitario) : detalle.subtotal) | number: '1.2-2' }}</span>
               </div>
             }
@@ -1182,7 +1197,7 @@
                       [checked]="seleccionado"
                       (change)="cambiarSeleccionEntregaParcial(detalle, productoEntregado.checked)" />
                     <span class="entrega-parcial-linea__producto">
-                      <strong>{{ detalle.descripcion }}</strong>
+                      <strong>{{ detalle.descripcion }}@if (detalle.tipo_item === 'ENCARGO') { <small class="etiqueta-encargo">Encargo</small> }</strong>
                       <small [id]="'cantidad-pedida-' + detalle.pedido_detalle_id">Pidió {{ detalle.cantidad }} {{ detalle.unidad }}</small>
                     </span>
                   </label>
@@ -1218,7 +1233,7 @@
               @for (detalle of pedidoSeleccionado.detalles; track detalle.pedido_detalle_id) {
                 <div class="detalle-pedido__fila">
                   <span>{{ detalle.cantidad }} {{ detalle.unidad }}</span>
-                  <strong>{{ detalle.descripcion }}</strong>
+                  <strong>{{ detalle.descripcion }}@if (detalle.tipo_item === 'ENCARGO') { <small class="etiqueta-encargo">Encargo</small> }</strong>
                   <span>S/ {{ detalle.subtotal | number: '1.2-2' }}</span>
                 </div>
               }

@@ -1,0 +1,169 @@
+/* El área disponible cambia cuando el comprobante tiene el cobro a un lado. */
+.tabla-detalle {
+  container: productos / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  --columnas: 128px minmax(0, 1fr) 78px 112px 106px 106px 36px;
+  --campos: "tipo producto cantidad unidad precio total quitar";
+}
+
+.tabla-detalle:has(.detalle-campo--tamano) {
+  --columnas: 128px minmax(0, 1fr) 78px minmax(140px, .5fr) minmax(152px, .55fr) 106px 106px 36px;
+  --campos: "tipo producto cantidad tamano unidad precio total quitar";
+}
+
+.tabla-detalle__encabezado,
+.tabla-detalle__fila {
+  display: grid;
+  grid-template-columns: var(--columnas);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tabla-detalle__encabezado {
+  padding: 0 11px;
+}
+
+.tabla-detalle__encabezado,
+.detalle-campo > span {
+  color: var(--ui-text-muted);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.tabla-detalle__encabezado .col-total {
+  text-align: right;
+}
+
+.tabla-detalle:not(:has(.detalle-campo--tamano)) .col-huevo,
+.tabla-detalle:has(.detalle-campo--tamano) .col-unidad,
+.detalle-campo > span {
+  display: none;
+}
+
+.tabla-detalle__fila {
+  grid-template-areas: var(--campos);
+  padding: 9px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-surface);
+}
+
+.tabla-detalle__fila:focus-within {
+  border-color: var(--ui-success-border);
+}
+
+.detalle-campo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+
+.detalle-campo input { min-width: 0; }
+.detalle-campo--cantidad { grid-area: cantidad; }
+.detalle-campo--tipo { grid-area: tipo; }
+.detalle-campo--producto { grid-area: producto; }
+.detalle-campo--tamano { grid-area: tamano; }
+.detalle-campo--unidad { grid-area: unidad; }
+.detalle-campo--precio { grid-area: precio; }
+.detalle-campo--total { grid-area: total; }
+.tabla-detalle__fila > button { grid-area: quitar; justify-self: end; }
+
+.tabla-detalle__total {
+  color: var(--ui-accent);
+  font-size: .82rem;
+  font-weight: 850;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+:host ::ng-deep .tabla-detalle .select-bonito__trigger {
+  min-height: 38px;
+  padding: 6px 30px 6px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@container productos (max-width: 819px) {
+  .tabla-detalle__encabezado { display: none; }
+
+  .tabla-detalle__fila {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr) 40px;
+    grid-template-areas:
+      "tipo     producto producto quitar"
+      "cantidad unidad   precio   total";
+    align-items: end;
+    padding: 12px;
+  }
+
+  .tabla-detalle__fila:has(.detalle-campo--tamano) {
+    grid-template-areas:
+      "tipo     producto producto quitar"
+      "tamano   unidad   precio   precio"
+      "cantidad total    total    total";
+  }
+
+  .detalle-campo > span { display: block; }
+
+  .detalle-campo--total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ui-accent-soft);
+  }
+
+  .tabla-detalle__fila > button {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+}
+
+@container productos (max-width: 499px) {
+  .tabla-detalle__fila,
+  .tabla-detalle__fila:has(.detalle-campo--tamano) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+    grid-template-areas:
+      "tipo     tipo     quitar"
+      "producto producto quitar"
+      "cantidad unidad   unidad"
+      "precio   total    total";
+    padding: 10px;
+    gap: 10px 8px;
+  }
+
+  .tabla-detalle__fila:has(.detalle-campo--tamano) {
+    grid-template-areas:
+      "tipo     tipo     quitar"
+      "producto producto quitar"
+      "tamano   unidad   unidad"
+      "cantidad precio   precio"
+      "total    total    total";
+  }
+}
+
+@container productos (max-width: 315px) {
+  .tabla-detalle__fila:has(.detalle-campo--tamano) {
+    grid-template-areas:
+      "tipo     tipo     quitar"
+      "producto producto quitar"
+      "tamano   tamano   tamano"
+      "unidad   unidad   unidad"
+      "cantidad precio   precio"
+      "total    total    total";
+  }
+
+  .detalle-campo--total { flex-wrap: wrap; }
+}

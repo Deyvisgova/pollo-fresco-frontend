@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
@@ -6,6 +7,7 @@ import { Subject, debounceTime } from 'rxjs';
 import { SesionServicio } from '../../../../servicios/sesion.servicio';
 import { SelectBonitoDirective } from '../../../../compartido/directivas/select-bonito.directive';
 import { IconoLucideComponent } from '../../../../compartido/icono-lucide/icono-lucide';
+import { FechaCalendarioComponent } from '../../../../compartido/fecha-calendario/fecha-calendario';
 import { ConfirmacionServicio } from '../../../../servicios/confirmacion.servicio';
 
 type GrupoVenta = 'POLLO_GALLINA' | 'HUEVOS' | 'CONGELADO' | 'OTROS';
@@ -34,7 +36,7 @@ interface ClasificacionHuevo {
   precios_presentacion?: Record<string, number | string | null>;
 }
 
-type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
+type PresentacionHuevo = 'UNIDAD' | 'CUARTO_JAVA' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
 
 interface VentaDiariaItem {
   clientKey: string;
@@ -143,12 +145,13 @@ interface DropdownPosicion {
 @Component({
   selector: 'app-privado-otros-productos-ventas-diarias',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent, FechaCalendarioComponent],
   templateUrl: './otros-productos-ventas-diarias.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-ventas-diarias.css'
 })
 export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
+  @ViewChild('pagLista1') paginacionVentas?: PaginacionListaComponent;
   @ViewChild('buscadorDropdown') buscadorDropdown?: ElementRef<HTMLInputElement>;
   @ViewChildren('filaVenta') filasVenta?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('productoTrigger') productoTriggers?: QueryList<ElementRef<HTMLElement>>;
@@ -164,6 +167,8 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
   ventas: VentaDiariaItem[] = [];
   cierresHistoricos: CierreHistorico[] = [];
+  filtroCierresDesde = '';
+  filtroCierresHasta = '';
 
   activeDropdownIndex: number | null = null;
   dropdownAbrirHaciaArriba = false;
@@ -172,6 +177,20 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
 
   modalDetalleAbierto = false;
   cierreDetalle: CierreHistorico | null = null;
+
+  get cierresHistoricosFiltrados(): CierreHistorico[] {
+    return this.cierresHistoricos.filter((cierre) => {
+      const fecha = cierre.fecha.slice(0, 10);
+      const coincideDesde = !this.filtroCierresDesde || fecha >= this.filtroCierresDesde;
+      const coincideHasta = !this.filtroCierresHasta || fecha <= this.filtroCierresHasta;
+      return coincideDesde && coincideHasta;
+    });
+  }
+
+  limpiarFiltrosCierres(): void {
+    this.filtroCierresDesde = '';
+    this.filtroCierresHasta = '';
+  }
 
   private readonly guardado$ = new Subject<void>();
   private readonly idsEliminados = new Set<number>();
@@ -192,6 +211,7 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
     { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    { id: 'CUARTO_JAVA' as PresentacionHuevo, etiqueta: 'Cuarto de java', factor: 90 },
     { id: 'MEDIA_JAVA' as PresentacionHuevo, etiqueta: 'Media java', factor: 180 },
     { id: 'JAVA' as PresentacionHuevo, etiqueta: 'Java', factor: 360 },
   ];
@@ -314,7 +334,10 @@ export class PrivadoOtrosProductosVentasDiarias implements OnInit, OnDestroy {
     }, 6500);
   }
 
+  cerrarPaginacionVentas(): void { this.cerrarDropdownProducto(); }
+
   agregarFila(): void {
+    this.paginacionVentas?.ir(1);
     const fechaHoraFila = this.obtenerFechaHoraLocalInput();
     this.cerrarDropdownProducto();
     this.ventas = [this.crearFilaVacia(fechaHoraFila), ...this.ventas];

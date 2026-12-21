@@ -10,7 +10,7 @@
 .estado-badge{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:5px 9px;border:1px solid var(--ui-warning-border);border-radius:999px;background:var(--ui-warning-soft);color:var(--ui-warning);font-size:.65rem;font-weight:850}.estado-badge--pagado{border-color:var(--ui-success-border);background:var(--ui-success-soft);color:var(--ui-success)}
 .fila-vacia td{border:1px dashed var(--ui-border)!important;background:var(--ui-accent-soft)!important}.fila-vacia div{min-height:190px;display:grid;place-items:center;align-content:center;gap:7px;color:var(--ui-text-muted);text-align:center}.fila-vacia app-icon{font-size:1.9rem;color:var(--ui-text-muted)}.fila-vacia strong{color:var(--ui-text)}.fila-vacia span{font-size:.76rem}
 @keyframes pago-fila-entrada{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:1180px){.filtros-pagos{grid-template-columns:repeat(3,1fr)}.boton-limpiar,.boton-pdf{width:100%}}
+@media(max-width:1500px){.filtros-pagos{grid-template-columns:repeat(3,1fr)}.boton-limpiar,.boton-pdf{width:100%}}
 @media(max-width:760px){.tarjeta{padding:14px}.filtros-pagos{grid-template-columns:1fr 1fr;padding:12px}}
 @media(max-width:760px){.pagos-cabecera{align-items:flex-start;padding:15px}.filtros-pagos{grid-template-columns:1fr}.resumen-pagos>span{flex:1 1 42%;min-width:0}}
 @media(prefers-reduced-motion:reduce){.resumen-pagos>span,.boton-limpiar,.boton-pdf,.tabla tbody tr{animation:none;transition:none}.resumen-pagos>span:hover,.boton-limpiar:hover,.boton-pdf:hover,.tabla tbody tr:hover{transform:none}}

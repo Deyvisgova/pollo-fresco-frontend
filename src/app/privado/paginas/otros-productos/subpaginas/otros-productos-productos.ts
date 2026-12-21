@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -33,7 +34,7 @@ interface ProductoFormulario {
 @Component({
   selector: 'app-privado-otros-productos-productos',
   standalone: true,
-  imports: [FormsModule, HttpClientModule, IconoLucideComponent, SelectBonitoDirective],
+  imports: [PaginacionListaComponent, FormsModule, HttpClientModule, IconoLucideComponent, SelectBonitoDirective],
   templateUrl: './otros-productos-productos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './otros-productos-productos.css'

@@ -29,7 +29,7 @@ const contenidoPublico = {
     proceso: { etiqueta: '', titulo: '', descripcion: '', pasos: Array.from({ length: 3 }, () => ({ titulo: "Paso", descripcion: "Prueba" })) },
     razones: { etiqueta: '', titulo: '', items: Array.from({ length: 3 }, () => ({ titulo: "Razón", descripcion: "Prueba" })) }, cierre: { etiqueta: '', titulo: '' }
   },
-  slides: [], banner_nosotros_url: '', banner_productos_url: '', banner_ofertas_url: '', banner_clientes_url: '', banner_contacto_url: '',
+  productos_catalogo: [], ofertas: [], slides: [], banner_nosotros_url: '', banner_productos_url: '', banner_ofertas_url: '', banner_clientes_url: '', banner_contacto_url: '',
   titulo_nosotros: '', descripcion_nosotros: '', mision: '', vision: '', valores: '', titulo_productos: '', descripcion_productos: '',
   titulo_clientes: '', descripcion_clientes: '', testimonios: [], logos_clientes: [], titulo_contacto: '', descripcion_contacto: '',
   descripcion_footer: '', direccion: '', horario: '', telefono: '', whatsapp: '', correo: '', facebook_url: '', instagram_url: '',
@@ -63,11 +63,12 @@ if (data.method === 'Fetch.requestPaused') {
       const pathname = new URL(request.url).pathname;
       let body = '{}';
       if (pathname.endsWith('/configuracion/empresa')) body = JSON.stringify({ nombre_empresa: 'Pollo Fresco', logo_url: null });
-      else if (pathname.includes('/reportes/inicio')) body = JSON.stringify({ indicadores: {}, ventas_diarias: [], productos_mas_vendidos: [], stock_bajo: [], mayores_deudores: [], delivery: [], distribucion: [] });
+      else if (pathname.includes('/reportes/inicio')) body = JSON.stringify({ indicadores: {}, ventas_diarias: [], productos_mas_vendidos: [{ producto: 'Huevos', cantidad: 30, total: 13 }], stock_bajo: [], mayores_deudores: [], delivery: [], distribucion: [] });
       else if (pathname === '/api/mantenimiento') body = JSON.stringify({ respaldos: [], auditoria: [], programacion: {}, google_drive: { disponible: false, configurado: false, conectado: false, carpeta_id: '', carpeta_nombre: 'Respaldos Pollo Fresco', ultima_sincronizacion: null, ultimo_archivo: null, ultimo_error: null, mensaje: 'Pendiente de configuración.' } });
+      else if (pathname === '/api/proveedores') body = JSON.stringify([{ proveedor_id: 1, nombre_empresa: 'Proveedor de prueba', ruc: '20000000001', telefono: '999000001', direccion: 'Av. Principal', activo: true }]);
       else if (pathname === '/api/clientes') body = JSON.stringify([{ cliente_id: 1, nombre_empresa: 'Avícola Moyobamba', nombres: '', apellidos: '', ruc: '20494100186', dni: '', celular: '', direccion: 'Jr. Coronel Secada 281', direccion_fiscal: '', referencias: '', activo: true, creado_en: '2026-11-28T12:00:00', actualizado_en: '2026-11-28T12:00:00' }]);
       else if (pathname === '/api/pagina-publica') body = JSON.stringify(contenidoPublico);
-      else if (pathname === '/api/cms/pagina-publica') body = JSON.stringify({ borrador: contenidoPublico, publicado: contenidoPublico, versiones: [], multimedia: [], ofertas: [], productos: [], productos_publicos: [], tiene_cambios: false });
+      else if (pathname === '/api/cms/pagina-publica') body = JSON.stringify({ borrador: contenidoPublico, publicado: contenidoPublico, versiones: [], multimedia: [], ofertas: [], catalogo_publico: [], tiene_cambios: false });
       else if (request.method === 'GET') body = '[]';
       send('Fetch.fulfillRequest', { requestId: data.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json; charset=utf-8' }], body: Buffer.from(body).toString('base64') }).catch(error => consoleErrors.push(error.message));
     }
@@ -126,8 +127,17 @@ if (data.method === 'Fetch.requestPaused') {
   assert(await evaluate('document.body.classList.contains("tema-privado-oscuro")'), 'El body recibe clase oscura dentro de privado');
   assert(await evaluate('document.querySelector(".panel__tema-futuro").getAttribute("aria-pressed") === "true"'), 'El botón comunica estado accesible');
   assert(await evaluate('document.querySelector(".panel__tema-futuro").getAttribute("aria-label") === "Cambiar a modo día"'), 'El nombre accesible indica la acción siguiente');
-  const fondoPanel = await evaluate('getComputedStyle(document.querySelector(".panel")).backgroundColor');
-  assert(fondoPanel === 'rgb(7, 20, 38)', 'El fondo del panel usa el azul marino de referencia: ' + fondoPanel);
+  const fondoPanel = await evaluate('getComputedStyle(document.querySelector("#panel-privado")).backgroundColor');
+  assert(fondoPanel === 'rgb(28, 43, 59)', 'El fondo del panel usa el azul gris de referencia: ' + fondoPanel);
+  await waitFor('document.querySelector(".inicio-ejecutivo .acciones__grid > a")?.getAnimations().length === 0');
+  const fondosInicio = await evaluate(`['.panel__contenido', '.inicio-ejecutivo .acciones', '.inicio-ejecutivo .acciones__grid > a']
+    .map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor)`);
+  assert(new Set(fondosInicio).size === 3 && fondosInicio[2] === 'rgb(48, 71, 94)',
+    'Inicio distingue el fondo, las secciones y los accesos en modo noche: ' + fondosInicio.join(' / '));
+  await waitFor('!!document.querySelector(".inicio-ejecutivo .productos__grid article strong")');
+  assert(await evaluate(`Array.from(document.querySelectorAll('.inicio-ejecutivo .productos__grid article strong'))
+    .every(elemento => getComputedStyle(elemento).color === getComputedStyle(document.querySelector('#panel-privado')).color)`),
+    'Los productos y sus importes usan el texto del panel privado');
   await send('Page.reload');
   await waitFor('document.querySelector(".panel")?.dataset.tema === "oscuro"');
   assert(await evaluate('localStorage.getItem("pollo-fresco-private-theme") === "oscuro"'), 'La elección sobrevive a recargar');
@@ -167,13 +177,37 @@ if (data.method === 'Fetch.requestPaused') {
   await navigate('/privado/otros-productos/lotes');
   await evaluate(`Array.from(document.querySelectorAll('button')).find(boton => boton.textContent.includes('Nuevo lote'))?.click()`);
   await waitFor('!!document.querySelector(".modal__contenido--lote")');
-  const modalLote = await evaluate(`(() => { const modal=document.querySelector('.modal__contenido--lote'),datos=modal.querySelector('.modal__grid--datos'),selectores=modal.querySelector('.modal__selectores'),valores=modal.querySelector('.modal__grid--valores'); return {alto:modal.getBoundingClientRect().height,datos:getComputedStyle(datos).gridTemplateColumns,selectores:getComputedStyle(selectores).gridTemplateColumns,valores:getComputedStyle(valores).gridTemplateColumns}; })()`);
-  assert(modalLote.alto < 560 && modalLote.datos.split(' ').length === 3 && modalLote.selectores.split(' ').length === 2 && modalLote.valores.split(' ').length === 3, 'Nuevo lote compacto y ordenado: ' + JSON.stringify(modalLote));
-  await evaluate(`document.querySelector('.selector-producto__boton')?.click()`);
-  await waitFor('!!document.querySelector(".modal__contenido--lote .selector-producto__menu")');
-  const menuProducto = await evaluate(`(() => { const modal=document.querySelector('.modal__contenido--lote').getBoundingClientRect(),boton=document.querySelector('.selector-producto__boton').getBoundingClientRect(),menu=document.querySelector('.selector-producto__menu').getBoundingClientRect(); return {dentro:menu.top>=modal.top&&menu.bottom<=modal.bottom,abreArriba:menu.bottom<=boton.top,alto:menu.height}; })()`);
-  assert(menuProducto.dentro && menuProducto.abreArriba && menuProducto.alto <= 230, 'Selector de productos completo y sin recortes: ' + JSON.stringify(menuProducto));
-  await evaluate(`document.querySelector('.modal__contenido--lote .modal__encabezado .boton--texto')?.click()`);
+  await waitFor('document.querySelector(".modal__contenido--lote").getAnimations().length === 0');
+  const modalLote = await evaluate(`(() => {
+    const modal = document.querySelector('.modal__contenido--lote');
+    const rect = modal.getBoundingClientRect();
+    const columnas = selector => getComputedStyle(modal.querySelector(selector)).gridTemplateColumns.split(' ').length;
+    return {
+      cabe: rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth,
+      alto: rect.height, altoDisponible: innerHeight - 32,
+      datos: columnas('.modal__grid--datos'), selectores: columnas('.modal__selectores'), valores: columnas('.modal__grid--valores')
+    };
+  })()`);
+  assert(modalLote.cabe && modalLote.alto > 0 && modalLote.alto <= modalLote.altoDisponible &&
+    modalLote.datos === 3 && modalLote.selectores === 2 && modalLote.valores === 3,
+    'Nuevo lote cabe en pantalla y conserva sus columnas: ' + JSON.stringify(modalLote));
+  await evaluate(`document.querySelector('.selector-producto__boton').click()`);
+  await waitFor('document.querySelector(".modal__contenido--lote .selector-producto__menu")?.getAnimations().length === 0');
+  const menuProducto = await evaluate(`(() => {
+    const cuerpo = document.querySelector('.modal__contenido--lote .modal__cuerpo').getBoundingClientRect();
+    const boton = document.querySelector('.selector-producto__boton').getBoundingClientRect();
+    const menu = document.querySelector('.selector-producto__menu').getBoundingClientRect();
+    return {
+      dentro: menu.top >= cuerpo.top && menu.bottom <= cuerpo.bottom && menu.left >= cuerpo.left && menu.right <= cuerpo.right,
+      sinSolapar: menu.bottom <= boton.top || menu.top >= boton.bottom, alto: menu.height
+    };
+  })()`);
+  assert(menuProducto.dentro && menuProducto.sinSolapar && menuProducto.alto > 0 && menuProducto.alto <= 230,
+    'Selector de productos completo y sin recortes: ' + JSON.stringify(menuProducto));
+  for (const selector of ['.modal__encabezado', '.modal__seccion', '.selector-producto__boton', '.selector-producto__menu', '.modal__acciones']) {
+    assert(await esSuperficieOscura('.modal__contenido--lote ' + selector), 'Nuevo lote usa el tema oscuro en ' + selector);
+  }
+  await evaluate(`document.querySelector('.modal__contenido--lote .modal__cerrar').click()`);
 
   const rutas = [
     '/privado/inicio', '/privado/pedidos', '/privado/clientes/crud', '/privado/venta', '/privado/venta-registros',
@@ -185,6 +219,32 @@ if (data.method === 'Fetch.requestPaused') {
   for (const ruta of rutas) {
     await navigate(ruta);
     assert(await evaluate('document.querySelector(".panel").dataset.tema === "oscuro" && document.body.classList.contains("tema-privado-oscuro")'), 'Tema persistente: ' + ruta);
+    await evaluate('document.querySelector(".panel__tema-futuro").click()');
+    await waitFor('document.querySelector("#panel-privado").dataset.tema === "claro" && !document.body.classList.contains("tema-privado-oscuro")');
+    assert(await evaluate('getComputedStyle(document.querySelector("#panel-privado")).backgroundColor === "rgb(245, 247, 251)"') &&
+      !(await esSuperficieOscura('.panel__contenido')), 'Modo claro en ' + ruta);
+    await evaluate('document.querySelector(".panel__tema-futuro").click()');
+    await waitFor('document.querySelector("#panel-privado").dataset.tema === "oscuro" && document.body.classList.contains("tema-privado-oscuro")');
+    await pause(250);
+    assert(await esSuperficieOscura('.panel__contenido'), 'Vuelta al modo oscuro en ' + ruta);
+    if (ruta === '/privado/clientes/crud' || ruta === '/privado/proveedores/crud') {
+      const estilos = await evaluate(`(() => {
+        const buscar = document.querySelector('.clientes-buscador, .buscador-proveedor');
+        const tabla = document.querySelector('.tabla-movil-tarjetas');
+        const fondo = nodo => getComputedStyle(nodo).backgroundColor;
+        return {
+          listado: fondo(tabla.closest('section')),
+          cabecera: fondo(tabla.querySelector('thead th')),
+          fila: fondo(tabla.querySelector('tbody .celda-principal')),
+          buscador: fondo(buscar),
+          entrada: fondo(buscar.querySelector('input'))
+        };
+      })()`);
+      assert(estilos.listado === 'rgb(33, 51, 71)' && estilos.cabecera === 'rgb(48, 71, 94)' && estilos.fila === 'rgb(39, 60, 80)',
+        'Fondo, cabecera y fila usan la paleta compartida en ' + ruta + ' ' + JSON.stringify(estilos));
+      assert(estilos.buscador === 'rgb(27, 44, 62)' && estilos.entrada === 'rgba(0, 0, 0, 0)',
+        'Buscador sin doble fondo en ' + ruta + ' ' + JSON.stringify(estilos));
+    }
     const superficiesBlancas = await evaluate(`(() => Array.from(document.querySelectorAll('#panel-privado .panel__rutas *')).filter(elemento => {
       if (elemento.matches('img,video,canvas,.preview,.banner img,.biblioteca img,.biblioteca video,.logo > div')) return false;
       const estilo = getComputedStyle(elemento); const rect = elemento.getBoundingClientRect();
@@ -204,7 +264,7 @@ if (data.method === 'Fetch.requestPaused') {
     const contrastesBajos = await evaluate(`(() => {
       const rgb = valor => { const m=valor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?/); return m ? [Number(m[1]),Number(m[2]),Number(m[3]),Number(m[4]??1)] : null; };
       const lum = color => { const c=color.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
-      const fondo = elemento => { let actual=elemento; while(actual){const c=rgb(getComputedStyle(actual).backgroundColor);if(c&&c[3]>=.8)return c;actual=actual.parentElement;}return [7,20,38,1]; };
+      const fondo = elemento => { let actual=elemento; while(actual){const c=rgb(getComputedStyle(actual).backgroundColor);if(c&&c[3]>=.8)return c;actual=actual.parentElement;}return rgb(getComputedStyle(document.body).backgroundColor); };
       return Array.from(document.querySelectorAll('#panel-privado .panel__rutas *')).filter(elemento=>{
         const estilo=getComputedStyle(elemento), rect=elemento.getBoundingClientRect();
         if(estilo.display==='none'||estilo.visibility==='hidden'||rect.width<2||rect.height<2)return false;
@@ -231,22 +291,32 @@ if (data.method === 'Fetch.requestPaused') {
   await evaluate('window.Swal.fire({title:"Prueba de tema",text:"Overlay de SweetAlert",showConfirmButton:true,timer:1500})');
   await waitFor('!!document.querySelector(".swal2-popup")');
   const swalDetalle = await evaluate('(()=>{const e=document.querySelector(".swal2-popup");const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}).filter(r=>r.selectorText&&r.style&&r.style.getPropertyValue("background")&&r.selectorText.includes("swal2-popup")).filter(r=>{try{return e.matches(r.selectorText)}catch{return false}}).map(r=>({selector:r.selectorText,bg:r.style.getPropertyValue("background"),important:r.style.getPropertyPriority("background")}));return {bg:getComputedStyle(e).backgroundColor,inline:e.getAttribute("style"),path:location.pathname,body:document.body.className,html:document.documentElement.className,bodyData:document.body.getAttribute("data-tema-privado"),htmlData:document.documentElement.getAttribute("data-tema-privado"),rules}})()');
-  assert(swalDetalle.bg === "rgb(23, 41, 68)", "SweetAlert2 usa la superficie azul oscura: " + JSON.stringify(swalDetalle));
+  assert(swalDetalle.bg === "rgb(48, 71, 94)", "SweetAlert2 usa la superficie azul oscura: " + JSON.stringify(swalDetalle));
 
 
+
+  const validarTablas = async (ruta, nombre, ancho) => {
+    const tablas = await evaluate(`Array.from(document.querySelectorAll('.tabla-movil-tarjetas')).map(tabla => ({
+      display: getComputedStyle(tabla).display,
+      minWidth: getComputedStyle(tabla).minWidth,
+      thead: tabla.tHead ? getComputedStyle(tabla.tHead).display : null,
+      contenedorDesborda: tabla.parentElement.scrollWidth > tabla.parentElement.clientWidth + 1
+    }))`);
+    const detalle = nombre + ': ' + ruta + ' ' + JSON.stringify(tablas);
+    if (ancho <= 1100) {
+      assert(tablas.every(tabla => tabla.display === 'block' && tabla.minWidth === '0px' && tabla.thead === 'none' && !tabla.contenedorDesborda),
+        'Tablas convertidas en tarjetas en ' + detalle);
+    } else {
+      assert(tablas.every(tabla => tabla.display === 'table' && tabla.thead !== 'none'), 'Tablas normales en ' + detalle);
+    }
+  };
 
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   for (const ruta of rutas) {
     await navigate(ruta);
     const overflow = await evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth + 1');
     assert(!overflow, 'Sin desbordamiento horizontal móvil: ' + ruta);
-    const tablas = await evaluate(`Array.from(document.querySelectorAll('.tabla-movil-tarjetas')).map(tabla => ({
-      display: getComputedStyle(tabla).display,
-      minWidth: getComputedStyle(tabla).minWidth,
-      thead: tabla.tHead ? getComputedStyle(tabla.tHead).display : null,
-      contenedorDesborda: (() => { const contenedor=tabla.parentElement; return !!contenedor && contenedor.scrollWidth > contenedor.clientWidth + 1; })()
-    }))`);
-    assert(tablas.every(tabla => tabla.display === 'block' && tabla.minWidth === '0px' && tabla.thead === 'none' && !tabla.contenedorDesborda), 'Tablas convertidas en tarjetas móviles: ' + ruta + ' ' + JSON.stringify(tablas));
+    await validarTablas(ruta, 'móvil', 390);
     if (ruta === '/privado/clientes/crud') {
       const nombreMovil = await evaluate(`(() => { const nombre=document.querySelector('.cliente-identidad strong'),celda=document.querySelector('.celda-principal'),avatar=document.querySelector('td.celda-avatar'); if(!nombre||!celda||!avatar)return null; const estilo=getComputedStyle(nombre),rect=nombre.getBoundingClientRect(); return {texto:nombre.textContent.trim(),display:estilo.display,visibility:estilo.visibility,opacity:estilo.opacity,color:estilo.color,width:rect.width,height:rect.height,celdaDisplay:getComputedStyle(celda).display,avatarPosition:getComputedStyle(avatar).position,avatarWidth:avatar.getBoundingClientRect().width}; })()`);
       assert(nombreMovil?.texto === 'Avícola Moyobamba' && nombreMovil.height > 0 && nombreMovil.visibility === 'visible' && nombreMovil.opacity !== '0' && nombreMovil.celdaDisplay === 'block' && nombreMovil.avatarPosition === 'absolute' && nombreMovil.avatarWidth === 38, 'Nombre del cliente visible en su cabecera móvil: ' + JSON.stringify(nombreMovil));
@@ -264,8 +334,7 @@ if (data.method === 'Fetch.requestPaused') {
       await navigate(ruta);
       const diagnosticoAncho = await evaluate(`(() => { const limite=document.documentElement.clientWidth; return {documento:document.documentElement.scrollWidth,limite,elementos:Array.from(document.querySelectorAll('body *')).map(elemento=>({elemento,rect:elemento.getBoundingClientRect()})).filter(item=>item.rect.right>limite+1||item.rect.left<-1).slice(0,8).map(item=>({tag:item.elemento.tagName,clase:item.elemento.className,right:Math.round(item.rect.right),left:Math.round(item.rect.left),width:Math.round(item.rect.width),scrollWidth:item.elemento.scrollWidth,clientWidth:item.elemento.clientWidth}))}; })()`);
       assert(diagnosticoAncho.documento <= diagnosticoAncho.limite + 1, 'Sin desbordamiento horizontal en ' + nombre + ': ' + ruta + ' ' + JSON.stringify(diagnosticoAncho));
-      const tablas = await evaluate(`Array.from(document.querySelectorAll('.tabla-movil-tarjetas')).map(tabla => ({display:getComputedStyle(tabla).display,thead:tabla.tHead?getComputedStyle(tabla.tHead).display:null}))`);
-      assert(tablas.every(tabla => tabla.display === 'table' && tabla.thead !== 'none'), 'Tablas normales en ' + nombre + ': ' + ruta + ' ' + JSON.stringify(tablas));
+      await validarTablas(ruta, nombre, width);
     }
   }
 
@@ -280,7 +349,7 @@ if (data.method === 'Fetch.requestPaused') {
 
   await navigatePublic('/inicio');
   assert(await evaluate('!document.querySelector(".panel") && !document.body.classList.contains("tema-privado-oscuro")'), 'La página pública no hereda atributo/clase de tema oscuro');
-  assert(await evaluate('getComputedStyle(document.body).backgroundColor !== "rgb(7, 20, 38)"'), 'La página pública conserva fondo claro');
+  assert(!(await esSuperficieOscura('body')), 'La página pública conserva fondo claro');
   assert(consoleErrors.length === 0, 'Consola sin errores (' + consoleErrors.length + ')');
   console.log(JSON.stringify({ passed: checks.length, checks }, null, 2));
 } catch (error) {

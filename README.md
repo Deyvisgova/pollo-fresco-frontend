@@ -38,10 +38,10 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Run the Vitest suite in headless Chrome or Chromium. The script detects Chrome on Windows, Linux and macOS. Set CHROME_BIN to override detection or install the Playwright Chromium browser.
 
 ```bash
-ng test
+npm test -- --watch=false
 ```
 
 ## Running end-to-end tests

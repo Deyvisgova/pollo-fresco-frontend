@@ -617,9 +617,9 @@ box-shadow: var(--shadow-soft) !important;
 overflow: hidden;
 }
 
-.productos,
-.nosotros,
-.clientes {
+:where(app-productos) .productos,
+:where(app-nosotros) .nosotros,
+:where(app-clientes) .clientes {
 color: #10213d;
 }
 
@@ -841,7 +841,7 @@ min-height: 42px !important;
 }
 
 #panel-privado app-privado-inicio .indicador-principal .estado i {
-  background: rgba(255,255,255,.88);
+  background: var(--ui-chart-success, rgba(255,255,255,.88));
 }
 
 #panel-privado app-privado-inicio .indicador-principal--alerta {
@@ -866,6 +866,10 @@ min-height: 42px !important;
 .modal-contrasena { position:fixed; inset:0; z-index:var(--ui-z-modal); display:grid; place-items:center; padding:20px; animation:modal-contrasena-aparecer .2s ease-out both }
 .modal-contrasena__fondo { position:absolute; inset:0; border:0; background:rgba(15,23,42,.54); backdrop-filter:blur(3px); animation:modal-contrasena-fondo .2s ease-out both }
 .modal-contrasena__panel { position:relative; width:min(520px,100%); display:grid; gap:17px; padding:26px; border:1px solid rgba(72,160,132,.28); border-radius:22px; background:#effaf6; box-shadow:0 25px 70px rgba(15,23,42,.24),0 8px 20px rgba(15,23,42,.08); animation:modal-contrasena-panel .24s cubic-bezier(.2,.8,.2,1) both }
+#panel-privado[data-tema="oscuro"] .modal-contrasena__panel {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+}
 .modal-contrasena__panel header,.modal-contrasena__panel footer { display:flex; align-items:center; justify-content:space-between; gap:14px }
 .modal-contrasena__titulo { display:flex; align-items:center; gap:12px }
 .modal-contrasena__titulo-icono { width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px; border-radius:13px; background:var(--ui-accent-soft); color:var(--ui-accent) }
@@ -951,3 +955,11 @@ input:is([type='checkbox'], [type='radio']) {
   vertical-align: middle;
   accent-color: var(--ui-accent-strong, #087657);
 }
+
+.origen-selector { border: 0; padding: 0; margin: 0; min-width: 0; }
+.origen-selector legend { padding: 0; margin-bottom: 9px; font-size: .8rem; font-weight: 700; color: var(--ui-text); }
+.origen-selector__opciones { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.origen-selector__opcion { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 9px 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; text-align: left; }
+.origen-selector__opcion app-icon { color: var(--ui-accent); font-size: 1rem; }
+.origen-selector__opcion--activo { border-color: var(--ui-accent); background: var(--ui-success-soft); color: var(--ui-accent); }
+.origen-selector__opcion:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }

@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -39,7 +40,7 @@ interface ClienteFormulario {
 @Component({
   selector: 'app-privado-clientes-crud',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, SoloDigitosDirective],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, SoloDigitosDirective],
   templateUrl: './clientes-crud.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './clientes-crud.css'

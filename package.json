@@ -9,7 +9,7 @@
     "test:banners:e2e": "node scripts/e2e-banners-publicos.mjs",
     "test:tema:e2e": "node scripts/e2e-tema-privado.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "node scripts/test.mjs"
   },
   "dependencies": {
     "@angular/animations": "22.3.0",
@@ -32,18 +32,13 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "22.3.0",
+    "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.0",
-    "@types/jasmine": "~5.1.0",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~5.9.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
+    "@vitest/browser-playwright": "^4.0.8",
     "lucide-static": "^1.82.0",
-    "typescript": "6.0.3"
+    "playwright": "^1.56.1",
+    "typescript": "6.0.3",
+    "vitest": "^4.0.8"
   }
 }

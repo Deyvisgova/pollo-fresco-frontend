@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../compartido/paginacion-lista/paginacion-lista';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
 import { SelectBonitoDirective } from '../../../compartido/directivas/select-bonito.directive';
@@ -26,7 +27,7 @@ interface UsuarioFormulario {
 @Component({
   selector: 'app-privado-usuarios',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, FormsModule, SoloDigitosDirective, SelectBonitoDirective],
+  imports: [PaginacionListaComponent, IconoLucideComponent, CommonModule, FormsModule, SoloDigitosDirective, SelectBonitoDirective],
   templateUrl: './usuarios.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './usuarios.css'

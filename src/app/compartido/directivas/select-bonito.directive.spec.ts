@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SelectBonitoDirective } from './select-bonito.directive';
 
@@ -32,8 +32,8 @@ describe('SelectBonitoDirective', () => {
     document.querySelectorAll('.select-bonito__menu').forEach((menu) => menu.remove());
   });
 
-  it('muestra las opciones y conserva el enlace con ngModel', fakeAsync(() => {
-    tick();
+  it('muestra las opciones y conserva el enlace con ngModel', async () => {
+    await fixture.whenStable();
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
     expect(trigger.textContent?.trim()).toBe('Factura');
@@ -46,20 +46,20 @@ describe('SelectBonitoDirective', () => {
 
     expect(fixture.componentInstance.valor).toBe('boleta');
     expect(trigger.textContent?.trim()).toBe('Boleta');
-  }));
+  });
 
-  it('refleja cambios realizados desde el componente', fakeAsync(() => {
-    tick();
+  it('refleja cambios realizados desde el componente', async () => {
+    await fixture.whenStable();
     fixture.componentInstance.valor = 'boleta';
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
     expect(trigger.textContent?.trim()).toBe('Boleta');
-  }));
+  });
 
-  it('permite desplazar el menu sin cerrarlo', fakeAsync(() => {
-    tick();
+  it('permite desplazar el menu sin cerrarlo', async () => {
+    await fixture.whenStable();
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
     trigger.click();
@@ -67,19 +67,19 @@ describe('SelectBonitoDirective', () => {
 
     menu.dispatchEvent(new Event('scroll'));
 
-    expect(menu.classList.contains('select-bonito__menu--abierto')).toBeTrue();
+    expect(menu.classList.contains('select-bonito__menu--abierto')).toBe(true);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
-  }));
+  });
 
-  it('aplica el tema oscuro al menu que se monta en document.body', fakeAsync(() => {
+  it('aplica el tema oscuro al menu que se monta en document.body', async () => {
     document.body.classList.add('tema-privado-oscuro');
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector('.select-bonito__trigger') as HTMLButtonElement;
 
     trigger.click();
     const menu = document.querySelector('.select-bonito__menu') as HTMLDivElement;
 
-    expect(menu.classList.contains('select-bonito__menu--oscuro')).toBeTrue();
-  }));
+    expect(menu.classList.contains('select-bonito__menu--oscuro')).toBe(true);
+  });
 });

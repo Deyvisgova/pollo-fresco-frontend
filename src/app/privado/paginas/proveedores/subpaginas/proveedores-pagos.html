@@ -57,7 +57,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (pago of pagos; track pago) {
+        @for (pago of pagLista1.elementos(pagos); track pago) {
           <tr>
             <td data-label="Proveedor">{{ proveedorPagadoTexto(pago) }}</td>
             <td data-label="Fecha">{{ pago.creado_en | date: 'dd/MM/yyyy' }}</td>
@@ -76,5 +76,6 @@
         }
       </tbody>
     </table>
+<app-paginacion-lista #pagLista1 [total]="pagos.length"></app-paginacion-lista>
   </div>
 </section>

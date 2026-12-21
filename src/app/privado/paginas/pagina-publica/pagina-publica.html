@@ -46,7 +46,8 @@
                 <details class="historial-restante">
                   <summary>Ver todo el historial <span>{{versionesAnteriores.length}} versiones más</span></summary>
                   <div class="historial-restante__lista">
-                    @for (v of versionesAnteriores; track v.cms_version_id) {
+                    <app-paginacion-lista #pagTarjetas1 [total]="versionesAnteriores.length"></app-paginacion-lista>
+@for (v of pagTarjetas1.elementos(versionesAnteriores); track v.cms_version_id) {
                       <div class="version"><span>Versión {{v.numero}} · {{v.publicado_en | date:'dd/MM/yyyy HH:mm'}}</span><button class="link" (click)="restaurar(v.cms_version_id)">Recuperar como borrador</button></div>
                     }
                   </div>
@@ -219,7 +220,8 @@
           </section>
           <div class="image-spec image-spec--separada"><span class="image-spec__icon"><app-icono-lucide nombre="shopping-basket"/></span><div><strong>Fotos de producto · 900 × 650 px</strong><small>Se adapta y guarda directamente desde la ficha, sin abrir la biblioteca.</small></div><em>Adaptación automática</em></div>
           <div class="productos-herramientas"><label><span>Buscar producto o categoría</span><input type="search" placeholder="Nombre, categoría o descripción..." [(ngModel)]="filtroProductos" (input)="$event.stopPropagation()"></label><small>{{catalogoFiltrado.length}} producto{{catalogoFiltrado.length===1?'':'s'}} en el catálogo.</small></div>
-          @for (p of catalogoFiltrado; track p.cms_catalogo_publico_id) {
+          <app-paginacion-lista #pagTarjetas2 [total]="catalogoFiltrado.length"></app-paginacion-lista>
+@for (p of pagTarjetas2.elementos(catalogoFiltrado); track p.cms_catalogo_publico_id) {
             <article class="catalogo-producto">
               <div class="catalogo-producto__campos">
                 <label>Nombre<input type="text" maxlength="150" [(ngModel)]="p.nombre" (input)="$event.stopPropagation()"></label>
@@ -270,7 +272,8 @@
             <label class="check"><input type="checkbox" [(ngModel)]="nuevaOferta.activa"> Oferta activa</label>
             <button class="btn btn--primario" (click)="guardarOferta(nuevaOferta)">{{nuevaOferta.cms_oferta_id?'Actualizar':'Crear'}} oferta</button>
           </section>
-          @for (o of ofertas; track o.cms_oferta_id) {
+          <app-paginacion-lista #pagTarjetas3 [total]="ofertas.length"></app-paginacion-lista>
+@for (o of pagTarjetas3.elementos(ofertas); track o.cms_oferta_id) {
             <article class="fila"><div><strong>{{o.titulo}}</strong><small>{{nombreProductoPublico(o.cms_catalogo_publico_id)}} · {{o.activa?'Activa':'Inactiva'}}</small></div>@if (o.precio_promocional) { <span>S/ {{o.precio_promocional}}</span> }<div><button class="link" (click)="editarOferta(o)">Editar</button><button class="link peligro" (click)="eliminarOferta(o)">Eliminar</button></div></article>
           }
         }
@@ -338,7 +341,8 @@
           </div>
           <label class="archivo archivo--video"><app-icono-lucide nombre="upload"/><span><strong>Subir video</strong><small>MP4 o WebM · máximo 50 MB</small></span><input type="file" accept="video/mp4,video/webm" (change)="subir($event,'videos','general')"></label>
           <div class="biblioteca">
-            @for (a of multimedia; track a.cms_multimedia_id) {
+            <app-paginacion-lista #pagTarjetas4 [total]="multimedia.length"></app-paginacion-lista>
+@for (a of pagTarjetas4.elementos(multimedia); track a.cms_multimedia_id) {
               <article>
                 @if (a.tipo==='imagen') { <img [src]="a.url + '?w=480'" [alt]="a.texto_alternativo||a.nombre_original" loading="lazy"> }
                 @if (a.tipo==='video') { <video [src]="a.url" preload="metadata"></video> }

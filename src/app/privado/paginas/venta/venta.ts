@@ -47,7 +47,7 @@ interface ClasificacionHuevo {
   precios_presentacion?: Record<string, number | string | null>;
 }
 
-type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
+type PresentacionHuevo = 'UNIDAD' | 'CUARTO_JAVA' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
 
 interface LoteVentaDiariaApi {
   producto_id: number;
@@ -206,6 +206,7 @@ export class PrivadoVenta implements OnInit {
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
     { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    { id: 'CUARTO_JAVA' as PresentacionHuevo, etiqueta: 'Cuarto de java', factor: 90 },
     { id: 'MEDIA_JAVA' as PresentacionHuevo, etiqueta: 'Media java', factor: 180 },
     { id: 'JAVA' as PresentacionHuevo, etiqueta: 'Java', factor: 360 },
   ];

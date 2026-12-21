@@ -22,16 +22,16 @@ describe('TemaPrivadoServicio', () => {
     servicio.alternar();
     expect(servicio.tema()).toBe('oscuro');
     expect(localStorage.getItem('pollo-fresco-private-theme')).toBe('oscuro');
-    expect(document.body.classList.contains('tema-privado-oscuro')).toBeTrue();
+    expect(document.body.classList.contains('tema-privado-oscuro')).toBe(true);
 
     urlActual = '/inicio';
     eventos.next(new NavigationEnd(1, '/inicio', '/inicio'));
     expect(servicio.tema()).toBe('claro');
-    expect(document.body.classList.contains('tema-privado-oscuro')).toBeFalse();
+    expect(document.body.classList.contains('tema-privado-oscuro')).toBe(false);
 
     urlActual = '/privado/clientes';
     eventos.next(new NavigationEnd(2, '/privado/clientes', '/privado/clientes'));
     expect(servicio.tema()).toBe('oscuro');
-    expect(document.body.classList.contains('tema-privado-oscuro')).toBeTrue();
+    expect(document.body.classList.contains('tema-privado-oscuro')).toBe(true);
   });
 });

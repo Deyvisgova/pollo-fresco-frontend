@@ -40,9 +40,9 @@
         </tr>
       </thead>
       <tbody>
-        @for (producto of productosFiltrados; track producto; let i = $index) {
+        @for (producto of pagLista1.elementos(productosFiltrados); track producto; let i = $index) {
           <tr>
-            <td data-label="N°">{{ i + 1 }}</td>
+            <td data-label="N°">{{ pagLista1.inicio + i + 1 }}</td>
             <td data-label="Nombre">{{ producto.nombre }}</td>
             <td data-label="Grupo venta">{{ producto.grupoVenta }}</td>
             <td data-label="Estado">
@@ -81,6 +81,7 @@
       }
     </tbody>
   </table>
+<app-paginacion-lista #pagLista1 [total]="productosFiltrados.length"></app-paginacion-lista>
 </div>
 </section>
 

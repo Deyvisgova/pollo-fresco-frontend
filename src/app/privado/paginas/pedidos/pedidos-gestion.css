@@ -465,7 +465,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgb(255 255 255 / .62);
+  background: light-dark(rgb(255 255 255 / .62), var(--ui-surface));
   color: var(--ui-warning);
 }
 

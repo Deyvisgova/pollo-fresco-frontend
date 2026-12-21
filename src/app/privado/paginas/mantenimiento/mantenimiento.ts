@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../compartido/paginacion-lista/paginacion-lista';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
@@ -49,7 +50,7 @@ type VistaMantenimiento = 'resumen' | 'respaldos' | 'drive' | 'actividad' | 'ava
 @Component({
   selector: 'app-privado-mantenimiento',
   standalone: true,
-  imports: [IconoLucideComponent, FormsModule, HttpClientModule],
+  imports: [PaginacionListaComponent, IconoLucideComponent, FormsModule, HttpClientModule],
   templateUrl: './mantenimiento.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './mantenimiento.css'

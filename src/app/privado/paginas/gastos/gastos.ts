@@ -1,6 +1,7 @@
+import { PaginacionListaComponent } from '../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SesionServicio } from '../../../servicios/sesion.servicio';
@@ -8,8 +9,8 @@ import { SelectBonitoDirective } from '../../../compartido/directivas/select-bon
 import { FechaCalendarioComponent } from '../../../compartido/fecha-calendario/fecha-calendario';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 
-type FondoCodigo = 'POLLO_GALLINA' | 'CONGELADOS_HUEVOS';
-type VistaGastos = 'resumen' | 'gasto' | 'capital' | 'venta' | 'categorias' | 'trazabilidad' | 'cierre';
+type FondoCodigo = 'GENERAL' | 'HUEVOS' | 'CONGELADO' | 'POLLO_GALLINA' | 'CONGELADOS_HUEVOS';
+type VistaGastos = 'resumen' | 'gasto' | 'venta' | 'categorias' | 'trazabilidad' | 'cierre';
 
 interface FondoResumen {
   codigo: FondoCodigo;
@@ -17,8 +18,14 @@ interface FondoResumen {
   ventas: number;
   costos: number;
   ganancia: number;
-  capital: number;
-  pagos_compras: number;
+  compras: number;
+  cobros: number;
+  pagado: number;
+  bruta: number;
+  dia: number;
+  mes: number;
+  anio: number;
+  acumulada: number;
   gastos: number;
   saldo_periodo: number;
   saldo_disponible: number;
@@ -33,7 +40,7 @@ interface MovimientoGasto {
   id: number;
   fecha: string;
   fondo: FondoCodigo;
-  tipo: 'GASTO' | 'CAPITAL' | 'COMPRA';
+  tipo: 'GASTO' | 'COMPRA';
   titulo: string;
   categoria: string;
   monto: number;
@@ -53,16 +60,32 @@ interface AuditoriaGasto {
   usuario: string;
 }
 
-interface VentaPolloGallina {
-  venta_pg_id?: number;
+interface Cuadre {
   fecha: string;
-  venta_pollo: number;
-  venta_gallina: number;
-  observacion: string | null;
+  version: number;
+  total: number | null;
+  mostrador: number;
+  historial: { accion: string; importe: number; acumulado: number; fecha_hora: string; usuario: string; nota: string }[];
+  nota: string;
+  conocido: number;
+  ventas: number;
+  costos: number;
+  gastos: number;
+  reserva: number;
+  cerrado: boolean;
+}
+
+interface Dia {
+  fecha: string;
+  cuadrado: boolean;
+  diferencia: number;
+  fondos: Record<FondoCodigo, Pick<FondoResumen, 'ventas' | 'cobros' | 'costos' | 'gastos' | 'ganancia' | 'pagado'>>;
 }
 
 interface CierreMensual {
   cierre_id: number;
+  neta: number | null;
+  reserva: number | null;
   periodo: string;
   fecha_desde: string;
   fecha_hasta: string;
@@ -80,31 +103,32 @@ interface ResumenGastosApi {
   auditoria: AuditoriaGasto[];
   cierres_mensuales: CierreMensual[];
   categorias: CategoriaGasto[];
-  venta_pollo_gallina: VentaPolloGallina | null;
+  diario: Dia[];
+  reserva: number;
+  corte: string;
 }
 
 @Component({
   selector: 'app-privado-gastos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, FechaCalendarioComponent, IconoLucideComponent],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, FechaCalendarioComponent, IconoLucideComponent],
   templateUrl: './gastos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './gastos.css'
+  styleUrls: ['./gastos.css', './gastos-paneles.css']
 })
-export class PrivadoGastos implements OnInit {
+export class PrivadoGastos implements OnInit, OnDestroy {
   fondos: FondoResumen[] = [];
   movimientos: MovimientoGasto[] = [];
   categorias: CategoriaGasto[] = [];
   auditoria: AuditoriaGasto[] = [];
   cierresMensuales: CierreMensual[] = [];
-  fondoActivo: FondoCodigo = 'POLLO_GALLINA';
+  fondoActivo: FondoCodigo = 'GENERAL';
   vistaActiva: VistaGastos = 'resumen';
 
   fechaDesde = this.inicioMesActual();
   fechaHasta = this.finMesActual();
   cargando = false;
   guardandoGasto = false;
-  guardandoCapital = false;
   guardandoVenta = false;
   cerrandoMes = false;
   anulandoMovimiento = false;
@@ -112,7 +136,7 @@ export class PrivadoGastos implements OnInit {
   mensajeOk = '';
 
   gastoForm = {
-    fondo: 'POLLO_GALLINA' as FondoCodigo,
+    fondo: null as FondoCodigo | null,
     categoriaId: null as number | null,
     categoriaNombre: '',
     fecha: this.fechaHoy(),
@@ -121,21 +145,20 @@ export class PrivadoGastos implements OnInit {
     nota: ''
   };
 
-  capitalForm = {
-    fondo: 'POLLO_GALLINA' as FondoCodigo,
-    fecha: this.fechaHoy(),
-    descripcion: '',
-    monto: null as number | null,
-    nota: ''
-  };
-
-  ventaForm = {
-    fecha: this.fechaHoy(),
-    ventaPollo: 0,
-    ventaGallina: 0,
-    observacion: ''
-  };
-  ventaAcumulada: VentaPolloGallina | null = null;
+  fechaCuadre = this.fechaHoy();
+  cuadre: Cuadre | null = null;
+  nuevoMostrador: number | null = null;
+  modoCorreccion = false;
+  corregirMostrador: number | null = null;
+  diario: Dia[] = [];
+  reserva = 0;
+  corte = '';
+  desdeAplicado = '';
+  hastaAplicado = '';
+  verDias = true;
+  private consulta = 0;
+  private solicitudDia = 0;
+  private relojCuadre?: ReturnType<typeof setInterval>;
 
   nuevaCategoria = '';
   cierreForm = {
@@ -150,26 +173,33 @@ export class PrivadoGastos implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.relojCuadre = setInterval(() => this.refrescarCobrosCuadre(), 15000);
     this.cargarResumen();
   }
 
   cargarResumen(): void {
+    const consulta = ++this.consulta;
     this.cargando = true;
     this.mensajeError = '';
 
     const params = new HttpParams()
       .set('fecha_desde', this.fechaDesde)
-      .set('fecha_hasta', this.fechaHasta)
-      .set('fecha', this.ventaForm.fecha);
+      .set('fecha_hasta', this.fechaHasta);
 
     this.http.get<ResumenGastosApi>('/api/gastos/resumen', { headers: this.obtenerHeaders(), params }).subscribe({
       next: (respuesta) => {
+        if (consulta !== this.consulta) return;
         this.fondos = Object.values(respuesta.fondos ?? {});
         this.movimientos = respuesta.movimientos ?? [];
         this.auditoria = respuesta.auditoria ?? [];
         this.cierresMensuales = respuesta.cierres_mensuales ?? [];
         this.categorias = respuesta.categorias ?? [];
-        this.aplicarVentaRespuesta(respuesta.venta_pollo_gallina);
+        this.diario = respuesta.diario;
+        this.reserva = respuesta.reserva;
+        this.corte = respuesta.corte;
+        this.desdeAplicado = respuesta.fecha_desde;
+        this.hastaAplicado = respuesta.fecha_hasta;
+        if (!this.fondoActual()) this.fondoActivo = 'GENERAL';
         this.cargando = false;
       },
       error: (error) => {
@@ -181,56 +211,19 @@ export class PrivadoGastos implements OnInit {
 
   seleccionarFondo(fondo: FondoCodigo): void {
     this.fondoActivo = fondo;
-    this.gastoForm.fondo = fondo;
-    this.capitalForm.fondo = fondo;
+
   }
 
   cambiarVista(vista: VistaGastos): void {
     this.vistaActiva = vista;
+    if (vista === 'venta') this.cargarDia(this.fechaCuadre);
+    if (vista === 'gasto') this.gastoForm.fondo = null;
     this.mensajeError = '';
     this.mensajeOk = '';
-  }
-
-  guardarCapital(): void {
-    this.mensajeError = '';
-    this.mensajeOk = '';
-
-    if (!this.capitalForm.descripcion.trim()) {
-      this.mensajeError = 'Escribe el origen del capital.';
-      return;
-    }
-
-    if (!this.capitalForm.monto || Number(this.capitalForm.monto) <= 0) {
-      this.mensajeError = 'Ingresa un monto valido para el capital.';
-      return;
-    }
-
-    this.guardandoCapital = true;
-    this.http.post(
-      '/api/gastos/capital',
-      {
-        fondo: this.capitalForm.fondo,
-        fecha: this.capitalForm.fecha,
-        descripcion: this.capitalForm.descripcion.trim(),
-        monto: Number(this.capitalForm.monto),
-        nota: this.capitalForm.nota.trim() || null
-      },
-      { headers: this.obtenerHeaders() }
-    ).subscribe({
-      next: (respuesta: any) => {
-        this.guardandoCapital = false;
-        this.mensajeOk = respuesta?.message || 'Capital agregado correctamente.';
-        this.limpiarCapital();
-        this.cargarResumen();
-      },
-      error: (error) => {
-        this.guardandoCapital = false;
-        this.mensajeError = error?.error?.message || 'No se pudo agregar el capital.';
-      }
-    });
   }
 
   guardarGasto(): void {
+    if (!this.gastoForm.fondo) { this.mensajeError = "Selecciona de dónde sale el dinero."; return; }
     this.mensajeError = '';
     this.mensajeOk = '';
 
@@ -266,6 +259,9 @@ export class PrivadoGastos implements OnInit {
       next: () => {
         this.guardandoGasto = false;
         this.mensajeOk = 'Gasto registrado correctamente.';
+        this.fondoActivo = this.gastoForm.fondo ?? "GENERAL";
+        this.vistaActiva = "resumen";
+        this.verDias = false;
         this.limpiarGasto();
         this.cargarResumen();
       },
@@ -276,31 +272,81 @@ export class PrivadoGastos implements OnInit {
     });
   }
 
-  guardarVentaPolloGallina(): void {
-    this.guardandoVenta = true;
-    this.mensajeError = '';
-    this.mensajeOk = '';
+  ngOnDestroy(): void {
+    if (this.relojCuadre) clearInterval(this.relojCuadre);
+    ++this.solicitudDia;
+  }
 
-    this.http.put<{ venta: VentaPolloGallina; message: string }>(
-      '/api/gastos/venta-pollo-gallina',
-      {
-        fecha: this.ventaForm.fecha,
-        venta_pollo: Number(this.ventaForm.ventaPollo || 0),
-        venta_gallina: Number(this.ventaForm.ventaGallina || 0),
-        observacion: this.ventaForm.observacion.trim() || null
+  private refrescarCobrosCuadre(): void {
+    if (this.vistaActiva !== 'venta' || !this.cuadre || this.guardandoVenta || this.modoCorreccion) return;
+    const fecha = this.fechaCuadre;
+    const solicitud = this.solicitudDia;
+    this.http.get<Cuadre>('/api/gastos/cuadre', { headers: this.obtenerHeaders(), params: { fecha } }).subscribe({
+      next: dia => {
+        if (solicitud === this.solicitudDia && this.vistaActiva === 'venta' && this.cuadre && !this.guardandoVenta && dia.version >= this.cuadre.version) {
+          this.cuadre = { ...dia, nota: this.cuadre.nota };
+        }
       },
-      { headers: this.obtenerHeaders() }
-    ).subscribe({
-      next: (respuesta) => {
+      error: () => {}
+    });
+  }
+
+  cargarDia(fecha: string): void {
+    const solicitud = ++this.solicitudDia;
+    this.fechaCuadre = fecha;
+    this.nuevoMostrador = null;
+    this.modoCorreccion = false;
+    this.corregirMostrador = null;
+    this.cuadre = null;
+    this.mensajeError = '';
+    if (!fecha) return;
+    this.http.get<Cuadre>('/api/gastos/cuadre', { headers: this.obtenerHeaders(), params: { fecha } }).subscribe({
+      next: dia => {
+        if (solicitud === this.solicitudDia) this.cuadre = { ...dia, nota: '' };
+      },
+      error: () => {
+        if (solicitud === this.solicitudDia) this.mensajeError = 'No se pudo cargar el cuadre.';
+      }
+    });
+  }
+
+  mostrador(dia: Cuadre): number {
+    return Math.round((dia.mostrador + Number(this.nuevoMostrador || 0)) * 100) / 100;
+  }
+
+  @ViewChild('historialDialog') private historialDialog?: ElementRef<HTMLDialogElement>;
+
+  nombreCorto(nombre: string): string {
+    const partes = nombre.trim().split(" ").filter(Boolean);
+    const capitalizar = (texto: string) => texto.charAt(0).toLocaleUpperCase('es') + texto.slice(1).toLocaleLowerCase('es');
+    return partes.length > 1 ? capitalizar(partes[0]) + ' ' + partes[1].charAt(0).toLocaleUpperCase('es') + '.' : capitalizar(partes[0] ?? '');
+  }
+
+  abrirHistorial(): void {
+    this.historialDialog?.nativeElement.showModal();
+  }
+
+  iniciarCorreccion(dia: Cuadre): void {
+    this.modoCorreccion = !this.modoCorreccion;
+    this.corregirMostrador = this.modoCorreccion ? dia.mostrador : null;
+    this.nuevoMostrador = null;
+    dia.nota = '';
+  }
+
+  guardarCuadre(dia: Cuadre): void {
+    if (this.guardandoVenta || dia.cerrado) return;
+    if (this.modoCorreccion ? this.corregirMostrador === null || this.corregirMostrador < 0 || !dia.nota.trim() : !this.nuevoMostrador || this.nuevoMostrador <= 0) return;
+    this.guardandoVenta = true;
+    this.http.put<{message:string}>('/api/gastos/cuadre', { fecha: dia.fecha, version: dia.version, conocido: dia.conocido, ...(this.modoCorreccion ? { total: Math.round((Number(this.corregirMostrador) + dia.conocido) * 100) / 100 } : { incremento: Number(this.nuevoMostrador) }), nota: dia.nota }, { headers: this.obtenerHeaders() }).subscribe({
+      next: respuesta => {
         this.guardandoVenta = false;
-        this.mensajeOk = respuesta.message || 'Venta guardada correctamente.';
-        this.aplicarVentaRespuesta(respuesta.venta);
-        this.limpiarVenta();
+        this.mensajeOk = respuesta.message;
+        this.cargarDia(dia.fecha);
         this.cargarResumen();
       },
-      error: (error) => {
+      error: error => {
         this.guardandoVenta = false;
-        this.mensajeError = error?.error?.message || 'No se pudo guardar la venta.';
+        this.mensajeError = error?.error?.message || 'No se pudo guardar el cuadre.';
       }
     });
   }
@@ -326,7 +372,7 @@ export class PrivadoGastos implements OnInit {
     const confirmar = await this.confirmacionServicio.confirmar({
       titulo: 'Cerrar mes',
       mensaje: `Deseas cerrar el mes ${this.cierreForm.periodo}?`,
-      detalle: 'Revisa ventas, gastos y capital antes de confirmar el cierre.',
+      detalle: 'Revisa ventas y gastos antes de confirmar el cierre.',
       textoConfirmar: 'Cerrar mes',
       tipo: 'advertencia'
     });
@@ -366,7 +412,7 @@ export class PrivadoGastos implements OnInit {
     }
 
     const motivo = await this.confirmacionServicio.solicitarTexto({
-      titulo: `Anular ${movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto'}`,
+      titulo: 'Anular gasto',
       mensaje: `¿Deseas anular “${movimiento.titulo}” por S/ ${Number(movimiento.monto).toFixed(2)}?`,
       detalle: 'El registro se conservará para trazabilidad, pero dejará de afectar los saldos.',
       textoConfirmar: 'Confirmar anulación',
@@ -383,17 +429,15 @@ export class PrivadoGastos implements OnInit {
       return;
     }
 
-    const etiqueta = movimiento.tipo === 'CAPITAL' ? 'capital' : 'gasto';
+    const etiqueta = 'gasto';
 
-    const url = movimiento.tipo === 'CAPITAL'
-      ? `/api/gastos/capital/${movimiento.id}/anular`
-      : `/api/gastos/${movimiento.id}/anular`;
+    const url = `/api/gastos/${movimiento.id}/anular`;
 
     this.anulandoMovimiento = true;
     this.http.patch(url, { motivo }, { headers: this.obtenerHeaders() }).subscribe({
       next: () => {
         this.anulandoMovimiento = false;
-        this.mensajeOk = `${etiqueta === 'capital' ? 'Capital' : 'Gasto'} anulado correctamente.`;
+        this.mensajeOk = 'Gasto anulado correctamente.';
         this.cargarResumen();
       },
       error: (error) => {
@@ -408,37 +452,27 @@ export class PrivadoGastos implements OnInit {
   }
 
   movimientosDelFondo(): MovimientoGasto[] {
-    return this.movimientos.filter((movimiento) => movimiento.fondo === this.fondoActivo);
+    return this.movimientos.filter((movimiento) => movimiento.tipo === 'GASTO');
   }
 
   auditoriaDelFondo(): AuditoriaGasto[] {
-    return this.auditoria.filter((item) => !item.fondo || item.fondo === this.fondoActivo);
+    return this.auditoria.filter((item) => this.fondoActivo === 'GENERAL' || !item.fondo || item.fondo === this.fondoActivo);
   }
 
-  nombreFondo(codigo: FondoCodigo): string {
-    return codigo === 'POLLO_GALLINA' ? 'Pollo + Gallina' : 'Congelados + Huevos';
-  }
-
-  totalVentaManual(): number {
-    return Number(this.ventaForm.ventaPollo || 0) + Number(this.ventaForm.ventaGallina || 0);
-  }
-
-  totalVentaAcumulada(): number {
-    return Number(this.ventaAcumulada?.venta_pollo ?? 0) + Number(this.ventaAcumulada?.venta_gallina ?? 0);
+  nombreFondo(codigo: FondoCodigo | null): string {
+    return this.fondos.find(f => f.codigo === codigo)?.nombre ?? 'Sin seleccionar';
   }
 
   signoMovimiento(movimiento: MovimientoGasto): string {
-    return movimiento.tipo === 'CAPITAL' ? '+' : '-';
+    return '-';
   }
 
   iconoMovimiento(movimiento: MovimientoGasto): string {
-    if (movimiento.tipo === 'CAPITAL') return 'circle-plus';
     if (movimiento.tipo === 'COMPRA') return 'shopping-basket';
     return 'receipt-text';
   }
 
   etiquetaMovimiento(movimiento: MovimientoGasto): string {
-    if (movimiento.tipo === 'CAPITAL') return 'Capital';
     if (movimiento.tipo === 'COMPRA') return 'Compra';
     return 'Gasto';
   }
@@ -460,7 +494,7 @@ export class PrivadoGastos implements OnInit {
 
   private limpiarGasto(): void {
     this.gastoForm = {
-      fondo: this.fondoActivo,
+      fondo: null,
       categoriaId: null,
       categoriaNombre: '',
       fecha: this.fechaHoy(),
@@ -468,29 +502,6 @@ export class PrivadoGastos implements OnInit {
       monto: null,
       nota: ''
     };
-  }
-
-  private limpiarCapital(): void {
-    this.capitalForm = {
-      fondo: this.fondoActivo,
-      fecha: this.fechaHoy(),
-      descripcion: '',
-      monto: null,
-      nota: ''
-    };
-  }
-
-  private aplicarVentaRespuesta(venta: VentaPolloGallina | null): void {
-    this.ventaAcumulada = venta;
-    if (venta?.fecha) {
-      this.ventaForm.fecha = venta.fecha;
-    }
-  }
-
-  private limpiarVenta(): void {
-    this.ventaForm.ventaPollo = 0;
-    this.ventaForm.ventaGallina = 0;
-    this.ventaForm.observacion = '';
   }
 
   private obtenerHeaders(): HttpHeaders {

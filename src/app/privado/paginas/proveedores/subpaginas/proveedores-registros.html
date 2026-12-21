@@ -48,7 +48,8 @@
   }
 </section>
 
-@for (tarjeta of tarjetasProveedor; track trackByTarjetaProveedor($index, tarjeta)) {
+<app-paginacion-lista #pagTarjetas1 [total]="tarjetasProveedor.length"></app-paginacion-lista>
+@for (tarjeta of pagTarjetas1.elementos(tarjetasProveedor); track trackByTarjetaProveedor($index, tarjeta)) {
   <section class="tarjeta tarjeta-proveedor">
     <header class="proveedor-resumen">
       <div class="proveedor-resumen__identidad">
@@ -266,7 +267,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (registro of registrosFiltrados; track trackByRegistro($index, registro)) {
+                  @for (registro of pagLista1.elementos(registrosFiltrados); track trackByRegistro($index, registro)) {
                     <tr>
                       <td data-label="Proveedor">
                         {{ nombreProveedor(registro.proveedor) }}
@@ -331,6 +332,7 @@
                   }
                 </tbody>
               </table>
+<app-paginacion-lista #pagLista1 [total]="registrosFiltrados.length"></app-paginacion-lista>
             </div>
           </section>
         }

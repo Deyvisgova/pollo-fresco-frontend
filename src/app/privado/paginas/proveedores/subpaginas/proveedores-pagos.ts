@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -26,7 +27,7 @@ interface PagoProveedor {
 @Component({
   selector: 'app-privado-proveedores-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, FechaCalendarioComponent, SelectBonitoDirective],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, FechaCalendarioComponent, SelectBonitoDirective],
   templateUrl: './proveedores-pagos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-pagos.css'

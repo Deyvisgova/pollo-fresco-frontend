@@ -30,7 +30,7 @@
         <colgroup><col class="col-avatar"><col class="col-cliente"><col class="col-documento"><col class="col-contacto"><col class="col-direccion"><col class="col-registro">@if (!esVendedor) { <col class="col-acciones"> }</colgroup>
         <thead><tr><th aria-label="Identificador"></th><th>Cliente</th><th>Documento</th><th>Contacto</th><th>Dirección</th><th>Registro</th>@if (!esVendedor) { <th class="columna-acciones">Acciones</th> }</tr></thead>
         <tbody>
-          @for (cliente of clientesVisibles; track cliente.cliente_id) {
+          @for (cliente of pagLista1.elementos(clientesVisibles); track cliente.cliente_id) {
             <tr>
               <td class="celda-avatar" data-label=""><span class="cliente-avatar">{{ inicialesCliente(cliente) }}</span></td>
               <td class="celda-principal" data-label="Cliente"><div class="cliente-identidad"><strong>{{ nombreCliente(cliente) }}</strong><small>{{ descripcionCliente(cliente) }}</small><span class="estado-cliente" [class.estado-cliente--inactivo]="!cliente.activo"><span></span>{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></div></td>
@@ -45,6 +45,7 @@
           }
         </tbody>
       </table>
+<app-paginacion-lista #pagLista1 [total]="clientesVisibles.length"></app-paginacion-lista>
     </div>
   </section>
 </section>

@@ -4,7 +4,7 @@
       <span class="modulo-cabecera__icono"><app-icon name="clipboard-list"></app-icon></span>
       <div><span class="eyebrow">Control documental</span><h2>Ventas registradas</h2><p>Consulta, descarga y administra tus comprobantes.</p></div>
     </div>
-    <span class="modulo-cabecera__contador"><strong>{{ ventasRegistradas.length }}</strong> comprobantes</span>
+    <span class="modulo-cabecera__contador"><strong>{{ totalServidor }}</strong> comprobantes</span>
   </div>
 
   <article class="tarjeta">
@@ -17,7 +17,8 @@
       </div>
       @if (resumenesPendientes.length) {
         <div class="pendientes-resumen-lista" aria-label="Días con boletas pendientes">
-          @for (pendiente of resumenesPendientes; track pendiente.fecha_documentos) {
+          <app-paginacion-lista #pagSunat1 [total]="resumenesPendientes.length"></app-paginacion-lista>
+@for (pendiente of pagSunat1.elementos(resumenesPendientes); track pendiente.fecha_documentos) {
             <button
               type="button"
               class="pendiente-resumen"
@@ -40,7 +41,8 @@
       }
       @if (resumenes.length) {
         <div class="resumenes">
-          @for (resumen of resumenes; track resumen) {
+          <app-paginacion-lista #pagSunat2 [total]="resumenes.length"></app-paginacion-lista>
+@for (resumen of pagSunat2.elementos(resumenes); track resumen) {
             <div class="resumen-item">
               <span>{{ resumen.fecha_documentos | date: 'dd/MM/yyyy' }}</span>
               <strong>{{ resumen.cantidad_boletas }} boletas</strong>
@@ -55,7 +57,8 @@
       @if (bajas.length) {
         <div class="resumenes">
           <h4>Comunicaciones de baja</h4>
-          @for (baja of bajas; track baja) {
+          <app-paginacion-lista #pagSunat3 [total]="bajas.length"></app-paginacion-lista>
+@for (baja of pagSunat3.elementos(bajas); track baja) {
             <div class="resumen-item">
               <strong>{{ baja.serie }}-{{ baja.numero }}</strong>
               <span>{{ baja.cliente_nombre || 'Publico general' }}</span>
@@ -77,7 +80,7 @@
           <p>Busca un comprobante y administra sus documentos desde las acciones.</p>
         </div>
         <div class="historial-panel__meta">
-          <strong>{{ ventasRegistradas.length }} resultado(s)</strong>
+          <strong>{{ totalServidor }} resultado(s)</strong>
         </div>
       </header>
 
@@ -141,7 +144,7 @@
       <p class="error">{{ error }}</p>
     }
 
-    @if (!cargando) {
+    @if (!cargando || ventasRegistradas.length) {
       <div class="tabla-ventas">
         <table class="tabla-movil-tarjetas">
           <thead>
@@ -156,7 +159,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (venta of ventasRegistradas; track venta) {
+            @for (venta of pagLista1.elementos(ventasRegistradas); track venta) {
               <tr>
                 <td data-label="Comprobante">{{ venta.serie }}-{{ venta.numero }}</td>
                 <td data-label="Tipo">{{ venta.tipo_comprobante }}</td>
@@ -197,6 +200,7 @@
             }
           </tbody>
         </table>
+<app-paginacion-lista #pagLista1 [total]="totalServidor" [remota]="true" [paginaServidor]="paginaServidor" [tamanoServidor]="tamanoServidor" (cambioPagina)="cambiarPaginaVentas($event)"></app-paginacion-lista>
       </div>
     }
     </div>

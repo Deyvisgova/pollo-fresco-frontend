@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -38,7 +39,7 @@ interface ProveedorFormulario {
 @Component({
   selector: 'app-privado-proveedores-crud',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, SoloDigitosDirective],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, IconoLucideComponent, SoloDigitosDirective],
   templateUrl: './proveedores-crud.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proveedores-crud.css'

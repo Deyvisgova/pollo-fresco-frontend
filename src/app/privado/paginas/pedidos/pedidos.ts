@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../compartido/paginacion-lista/paginacion-lista';
 import { IconoLucideComponent } from '../../../compartido/icono-lucide/icono-lucide';
 import { ConfirmacionServicio } from '../../../servicios/confirmacion.servicio';
 import { SoloDigitosDirective } from '../../../compartido/directivas/solo-digitos.directive';
@@ -44,6 +45,9 @@ interface PedidoCliente {
   ubicacion_actualizada_en?: string | null;
 }
 
+type TipoOperacionPedido = 'VENTA' | 'ENCARGO';
+type TipoItemPedido = 'PROPIO' | 'ENCARGO';
+
 interface PedidoDetalleApi {
   pedido_detalle_id: number;
   cantidad: number;
@@ -52,6 +56,7 @@ interface PedidoDetalleApi {
   descripcion: string;
   precio_unitario: number;
   subtotal: number;
+  tipo_item?: TipoItemPedido | null;
 }
 
 interface PedidoPago {
@@ -68,6 +73,7 @@ interface PedidoDelivery {
   pedido_id: number;
   estado_id: 1 | 2 | 3 | 5 | 6;
   tipo_pedido: 'MESA' | 'DELIVERY' | null;
+  tipo_operacion: TipoOperacionPedido | null;
   mesa: string | null;
   fecha_hora_creacion: string;
   motivo_cancelacion: string | null;
@@ -139,6 +145,7 @@ interface DetalleFormulario {
   unidad: 'KG' | 'UND';
   descripcion: string;
   precioUnitario: number | null;
+  tipoItem: TipoItemPedido;
   productoId?: number | null;
   grupoVenta?: 'HUEVOS' | 'CONGELADO' | 'OTROS' | null;
   clasificacionHuevoId?: number | null;
@@ -176,6 +183,7 @@ interface ClasificacionHuevo {
 
 type PresentacionHuevo =
   | 'UNIDAD'
+  | 'CUARTO_JAVA'
   | 'MEDIO_CASILLERO'
   | 'CASILLERO'
   | 'MEDIA_JAVA'
@@ -205,7 +213,7 @@ interface EstadoVentaDiariaPedidoApi {
 @Component({
   selector: 'app-privado-pedidos',
   standalone: true,
-  imports: [IconoLucideComponent, CommonModule, A11yModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective, FechaCalendarioComponent],
+  imports: [PaginacionListaComponent, IconoLucideComponent, CommonModule, A11yModule, FormsModule, HttpClientModule, SelectBonitoDirective, SoloDigitosDirective, FechaCalendarioComponent],
   templateUrl: './pedidos.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
@@ -326,6 +334,11 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       factor: 15,
     },
     { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    {
+      id: 'CUARTO_JAVA' as PresentacionHuevo,
+      etiqueta: 'Cuarto de java',
+      factor: 90,
+    },
     {
       id: 'MEDIA_JAVA' as PresentacionHuevo,
       etiqueta: 'Media java',
@@ -877,6 +890,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
     const indiceFilaObjetivo = this.resolverFilaObjetivoParaProducto();
     if (indiceFilaObjetivo >= 0) {
+      this.detalles[indiceFilaObjetivo].tipoItem = 'PROPIO';
       this.detalles[indiceFilaObjetivo].descripcion = producto.nombre;
       this.detalles[indiceFilaObjetivo].productoId = producto.id;
       this.detalles[indiceFilaObjetivo].grupoVenta = producto.grupo_venta;
@@ -894,6 +908,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     } else {
       this.agregarLineaDetalle(producto.nombre);
       const nuevaFila = this.detalles[this.detalles.length - 1];
+      nuevaFila.tipoItem = 'PROPIO';
       nuevaFila.productoId = producto.id;
       nuevaFila.grupoVenta = producto.grupo_venta;
        nuevaFila.precioUnitario = producto.grupo_venta === 'CONGELADO'
@@ -915,12 +930,28 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
     this.seleccionarProductoDesdeBuscador();
   }
 
+  cambiarTipoItemDetalle(index: number): void {
+    const detalle = this.detalles[index];
+    if (!detalle || detalle.tipoItem !== 'ENCARGO') {
+      return;
+    }
+
+    detalle.productoId = null;
+    detalle.grupoVenta = null;
+    detalle.clasificacionHuevoId = null;
+    detalle.clasificacionHuevoNombre = null;
+    detalle.presentacionVenta = 'UNIDAD';
+    this.productoSeleccionado = '';
+    this.productosFiltrados = [];
+  }
+
   agregarLineaDetalle(descripcion = ''): void {
     this.detalles.push({
       cantidad: 1,
       unidad: 'KG',
       descripcion,
       precioUnitario: null,
+      tipoItem: 'PROPIO',
       productoId: null,
       grupoVenta: null,
       presentacionVenta: 'UNIDAD',
@@ -972,7 +1003,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
 
   validarCantidadPorStock(index: number): void {
     const fila = this.detalles[index];
-    if (!fila) {
+    if (!fila || fila.tipoItem === 'ENCARGO' || !fila.productoId) {
       return;
     }
 
@@ -1009,6 +1040,10 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   esDetalleHuevos(item: DetalleFormulario): boolean {
+    if (item.tipoItem === 'ENCARGO') {
+      return false;
+    }
+
     if (item.grupoVenta) {
       return item.grupoVenta === 'HUEVOS';
     }
@@ -1096,17 +1131,18 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       this.mensajeError = 'Selecciona el tamaño de cada huevo: Pequeño, Mediano o Extra.';
       return;
     }
-
     this.guardandoPedido = true;
     this.mensajeError = '';
 
     const payload = {
       cliente_id: this.clienteSeleccionado.cliente_id,
       tipo_pedido: this.tipoPedidoFormulario,
+      tipo_operacion: 'VENTA',
       mesa: null,
       fecha_hora_creacion: this.fechaHoraCreacion,
       detalles: detallesValidos.map((item) => ({
-        producto_id: item.productoId,
+        producto_id: item.tipoItem === 'ENCARGO' ? null : item.productoId,
+        tipo_item: item.tipoItem,
         cantidad: this.cantidadBaseDetalle(item),
         unidad: this.esDetalleHuevos(item) ? 'UND' : item.unidad,
         descripcion: this.descripcionDetallePedido(item),
@@ -2719,6 +2755,15 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   obtenerTipoPedido(pedido: PedidoDelivery): string {
+    const tieneEncargos = (pedido.detalles ?? []).some((detalle) => detalle.tipo_item === 'ENCARGO');
+    const tieneProductosPropios = (pedido.detalles ?? []).some((detalle) => detalle.tipo_item !== 'ENCARGO');
+    if (tieneEncargos && tieneProductosPropios) {
+      return 'Venta + encargo';
+    }
+    if (tieneEncargos || pedido.tipo_operacion === 'ENCARGO') {
+      return 'Encargo externo';
+    }
+
     return pedido.tipo_pedido === 'MESA' ? 'Mesa · Fiado' : 'Delivery';
   }
 
@@ -2806,6 +2851,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
   puedeEmitirComprobante(pedido: PedidoDelivery): boolean {
     return (
       !this.usuarioEsDelivery() &&
+      (pedido.detalles ?? []).some((detalle) => detalle.tipo_item !== 'ENCARGO') &&
       pedido.estado_id !== 3 &&
       pedido.estado_id !== 5 &&
       this.obtenerSaldoPendiente(pedido) <= 0 &&
@@ -3276,6 +3322,7 @@ export class PrivadoPedidos implements OnInit, OnDestroy, AfterViewChecked {
       unidad: 'KG',
       descripcion: '',
       precioUnitario: null,
+      tipoItem: 'PROPIO',
       productoId: null,
       grupoVenta: null,
       clasificacionHuevoId: null,

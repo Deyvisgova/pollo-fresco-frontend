@@ -5,8 +5,8 @@
       <div><span class="eyebrow">Centro de análisis</span><h2>Reportes del negocio</h2><p>Información clara para decidir mejor, sin mezclar tareas ni indicadores.</p></div>
     </div>
     <div class="reportes-hero__acciones">
-      <button type="button" class="boton boton--suave" (click)="descargarPdf()" [disabled]="descargandoPdf || cargando"><app-icon name="file-down"></app-icon>{{ descargandoPdf ? 'Generando…' : 'Descargar PDF' }}</button>
-      <button type="button" class="boton boton--primario" (click)="imprimir()" [disabled]="cargando"><app-icon name="printer"></app-icon>Imprimir vista</button>
+      <button type="button" class="boton boton--suave" (click)="descargarPdf()" [disabled]="descargandoPdf || cargando || !periodoAplicado.desde"><app-icon name="file-down"></app-icon>{{ descargandoPdf ? 'Generando…' : 'Descargar PDF' }}</button>
+      <button type="button" class="boton boton--primario" (click)="imprimir()" [disabled]="cargando || !periodoAplicado.desde"><app-icon name="printer"></app-icon>{{ vistaActiva === 'resumen' ? 'Imprimir resumen' : 'Imprimir página' }}</button>
     </div>
   </header>
 
@@ -23,6 +23,9 @@
     </div>
   </section>
 
+  @if (hayPeriodoPendiente && periodoAplicado.desde) {
+    <p class="periodo-aviso" role="status">Las fechas cambiaron. Aplica el periodo para actualizar los datos y la descarga.</p>
+  }
   <section class="reportes-layout">
     <aside class="reportes-menu" aria-label="Tipos de reporte">
       <div class="reportes-menu__cabecera"><strong>Informes disponibles</strong><small>Selecciona lo que deseas analizar</small></div>
@@ -41,78 +44,85 @@
     <main class="reporte-panel">
       <header class="reporte-panel__cabecera">
         <div><span class="reporte-panel__icono"><app-icon [name]="vistaActual().icono"></app-icon></span><div><span class="eyebrow">Reporte seleccionado</span><h3>{{ vistaActual().nombre }}</h3><p>{{ vistaActual().descripcion }}</p></div></div>
-        <div class="reporte-panel__meta"><span><app-icon name="calendar-days"></app-icon>{{ fechaDesde | date:'dd/MM/yyyy' }} — {{ fechaHasta | date:'dd/MM/yyyy' }}</span>@if (vistaActiva !== 'resumen') {<span><app-icon name="rows-3"></app-icon>{{ cantidadVista() }} registros</span>}</div>
+        <div class="reporte-panel__meta"><span><app-icon name="calendar-days"></app-icon>{{ fechaVisible(periodoAplicado.desde) }} — {{ fechaVisible(periodoAplicado.hasta) }}</span>@if (vistaActiva !== 'resumen') {<span><app-icon name="rows-3"></app-icon>{{ totalDetalle }} registros</span>}</div>
       </header>
 
       @if (cargando) {
         <div class="cargando-reporte"><span></span><strong>Preparando el reporte…</strong><small>Estamos organizando la información del periodo.</small></div>
+      } @else if (!periodoAplicado.desde) {
+        <div class="estado-vacio"><strong>Reporte sin cargar</strong><p>Aplica un periodo para consultar los datos.</p><button type="button" class="boton boton--suave" (click)="cargarReporte()">Reintentar</button></div>
       } @else {
         @if (vistaActiva === 'resumen') {
           <div class="resumen-ejecutivo">
             <div class="kpis-principales">
-              <article class="kpi kpi--resultado"><span class="kpi__icono"><app-icon name="scale"></app-icon></span><div><small>Resultado neto</small><strong>S/ {{ dinero(resumen['resultado_neto']) | number:'1.2-2' }}</strong><span>Ganancia bruta menos gastos</span></div></article>
-              <article class="kpi"><span class="kpi__icono kpi__icono--ventas"><app-icon name="trending-up"></app-icon></span><div><small>Ventas generadas</small><strong>S/ {{ dinero(resumen['ventas_generadas']) | number:'1.2-2' }}</strong><span>Total vendido en el periodo</span></div></article>
-              <article class="kpi"><span class="kpi__icono kpi__icono--cobrado"><app-icon name="circle-dollar-sign"></app-icon></span><div><small>Dinero cobrado</small><strong>S/ {{ dinero(resumen['dinero_cobrado'] || resumen['cobrado_periodo']) | number:'1.2-2' }}</strong><span>Ingresos realmente recibidos</span></div></article>
-              <article class="kpi"><span class="kpi__icono kpi__icono--ganancia"><app-icon name="chart-no-axes-combined"></app-icon></span><div><small>Ganancia bruta</small><strong>S/ {{ dinero(resumen['ganancia_bruta']) | number:'1.2-2' }}</strong><span>Antes de descontar gastos</span></div></article>
+              <article class="kpi kpi--resultado"><span class="kpi__icono"><app-icon name="scale"></app-icon></span><div><small>Resultado del periodo</small><strong>S/ {{ dinero(resumen['resultado_neto']) | number:'1.2-2' }}</strong><span>Ventas menos costos y gastos registrados</span></div></article>
+              <article class="kpi"><span class="kpi__icono kpi__icono--ventas"><app-icon name="trending-up"></app-icon></span><div><small>Ventas</small><strong>S/ {{ dinero(resumen['ventas_generadas']) | number:'1.2-2' }}</strong><span>Ventas reconocidas en el periodo</span></div></article>
+              <article class="kpi"><span class="kpi__icono kpi__icono--cobrado"><app-icon name="circle-dollar-sign"></app-icon></span><div><small>Dinero cobrado</small><strong>S/ {{ dinero(resumen['dinero_cobrado']) | number:'1.2-2' }}</strong><span>Incluye cobros de ventas anteriores</span></div></article>
+              <article class="kpi"><span class="kpi__icono kpi__icono--ganancia"><app-icon name="receipt-text"></app-icon></span><div><small>Gastos</small><strong>S/ {{ dinero(resumen['gastos']) | number:'1.2-2' }}</strong><span>Gastos activos del periodo</span></div></article>
             </div>
-
-            <div class="analisis-grid">
-              <article class="analisis-card">
-                <header><div><span class="eyebrow">Cobranza</span><h4>Dinero recuperado</h4></div><strong>{{ porcentajeCobrado() | number:'1.0-1' }}%</strong></header>
-                <div class="progreso"><span [style.width.%]="porcentajeCobrado()"></span></div>
-                <div class="analisis-card__leyenda"><span><i class="punto punto--verde"></i>Cobrado <b>S/ {{ dinero(resumen['dinero_cobrado'] || resumen['cobrado_periodo']) | number:'1.2-2' }}</b></span><span><i class="punto punto--rojo"></i>Por cobrar <b>S/ {{ dinero(resumen['cuentas_por_cobrar']) | number:'1.2-2' }}</b></span></div>
-              </article>
-              <article class="analisis-card">
-                <header><div><span class="eyebrow">Rentabilidad</span><h4>Margen bruto</h4></div><strong>{{ margenBruto() | number:'1.0-1' }}%</strong></header>
-                <div class="progreso progreso--azul"><span [style.width.%]="margenBruto() > 100 ? 100 : (margenBruto() < 0 ? 0 : margenBruto())"></span></div>
-                <p>Porcentaje de ganancia bruta respecto a las ventas generadas.</p>
-              </article>
-            </div>
-
-            <div class="resumen-secundario">
-              <article><span class="resumen-secundario__icono resumen-secundario__icono--rojo"><app-icon name="receipt-text"></app-icon></span><div><small>Gastos</small><strong>S/ {{ dinero(resumen['gastos']) | number:'1.2-2' }}</strong></div></article>
-              <article><span class="resumen-secundario__icono resumen-secundario__icono--ambar"><app-icon name="user-round-minus"></app-icon></span><div><small>Cuentas por cobrar</small><strong>S/ {{ dinero(resumen['cuentas_por_cobrar']) | number:'1.2-2' }}</strong></div></article>
-              <article><span class="resumen-secundario__icono resumen-secundario__icono--violeta"><app-icon name="warehouse"></app-icon></span><div><small>Deuda a proveedores</small><strong>S/ {{ dinero(resumen['deuda_proveedores']) | number:'1.2-2' }}</strong></div></article>
-              <article><span class="resumen-secundario__icono"><app-icon name="package-check"></app-icon></span><div><small>Valor del stock</small><strong>S/ {{ dinero(resumen['valor_stock']) | number:'1.2-2' }}</strong></div></article>
-            </div>
+            <article class="distribucion-card">
+              <header><div><span class="eyebrow">Rentabilidad</span><h4>Ganancia neta por actividad</h4></div><span>{{ fechaVisible(periodoAplicado.hasta) }}</span></header>
+              <div class="lineas-tabla"><table>
+                <thead><tr><th>Actividad</th><th>Día</th><th>Mes</th><th>Año</th></tr></thead>
+                <tbody>
+                  @for (linea of lineas; track linea.codigo) {
+                    @if (gananciasPeriodos[linea.codigo]; as g) {
+                      <tr><th scope="row">{{ linea.nombre }}</th><td>S/ {{ g.dia | number:'1.2-2' }}</td><td>S/ {{ g.mes | number:'1.2-2' }}</td><td>S/ {{ g.anio | number:'1.2-2' }}</td></tr>
+                    }
+                  }
+                </tbody>
+              </table></div>
+              <p class="nota-reporte">Día seleccionado y acumulados del mes y año hasta esa fecha. Descuenta costos y gastos asignados.</p>
+            </article>
 
             <article class="distribucion-card">
-              <header><div><span class="eyebrow">Origen de ingresos</span><h4>Distribución de las ventas</h4></div><span>Total S/ {{ dinero(resumen['ventas_generadas']) | number:'1.2-2' }}</span></header>
-              <div class="distribucion-lista">
-                <div><span><i class="punto punto--verde"></i>Pedidos</span><div><b [style.width.%]="porcentajeVentas(resumen['ventas_pedidos'])"></b></div><strong>S/ {{ dinero(resumen['ventas_pedidos']) | number:'1.2-2' }}</strong></div>
-                <div><span><i class="punto punto--azul"></i>Otros productos</span><div><b [style.width.%]="porcentajeVentas(resumen['ventas_otros_productos'])"></b></div><strong>S/ {{ dinero(resumen['ventas_otros_productos']) | number:'1.2-2' }}</strong></div>
-                <div><span><i class="punto punto--ambar"></i>Pollo + gallina</span><div><b [style.width.%]="porcentajeVentas(resumen['ventas_pollo_gallina'])"></b></div><strong>S/ {{ dinero(resumen['ventas_pollo_gallina']) | number:'1.2-2' }}</strong></div>
+              <header><div><span class="eyebrow">Seguimiento</span><h4>Estado del negocio</h4></div></header>
+              <p class="nota-reporte">Saldos actuales de clientes e inventario. Las compras a proveedores se muestran para el periodo elegido.</p>
+              <div class="resumen-secundario">
+                <button type="button" (click)="cambiarVista('cobrar')"><small>Por cobrar actual</small><strong>S/ {{ dinero(resumen['cuentas_por_cobrar']) | number:'1.2-2' }}</strong><span>Ver clientes →</span></button>
+                <button type="button" (click)="cambiarVista('proveedores')"><small>Pendiente de compras del periodo</small><strong>S/ {{ dinero(resumen['deuda_proveedores']) | number:'1.2-2' }}</strong><span>Ver proveedores →</span></button>
+                <button type="button" (click)="cambiarVista('stock')"><small>Valor del stock actual</small><strong>S/ {{ dinero(resumen['valor_stock']) | number:'1.2-2' }}</strong><span>Ver inventario →</span></button>
               </div>
             </article>
           </div>
         }
-
+        @if (cargandoDetalle) {
+          <div class="cargando-reporte" role="status"><span></span><strong>Cargando detalle…</strong></div>
+        } @else {
         @if (vistaActiva === 'ventas') {
-          @if (ventas.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Origen</th><th>Cliente o producto</th><th>Detalle</th><th>Total</th><th>Costo</th><th>Ganancia</th><th>Saldo</th></tr></thead><tbody>@for (fila of ventas; track fila.id || $index) {<tr><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td data-label="Origen"><span class="etiqueta">{{ fila.tipo }}</span></td><td data-label="Cliente o producto"><strong>{{ fila.cliente_producto }}</strong></td><td data-label="Detalle">{{ fila.detalle }}</td><td data-label="Total"><strong>S/ {{ fila.total | number:'1.2-2' }}</strong></td><td data-label="Costo">S/ {{ fila.costo | number:'1.2-2' }}</td><td data-label="Ganancia"><span class="texto-verde">S/ {{ fila.ganancia | number:'1.2-2' }}</span></td><td data-label="Saldo"><span [class.texto-rojo]="fila.saldo > 0">S/ {{ fila.saldo | number:'1.2-2' }}</span></td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay ventas en este periodo', detalle: 'Prueba con un rango de fechas diferente.'}"></ng-container>}
+          @if (ventas.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Origen</th><th>Cliente o producto</th><th>Detalle</th><th>Total</th><th>Costo</th><th>Ganancia</th><th>Saldo</th></tr></thead><tbody>@for (fila of pagLista1.elementos(ventas); track fila.id || $index) {<tr><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td data-label="Origen"><span class="etiqueta">{{ fila.tipo }}</span></td><td data-label="Cliente o producto"><strong>{{ fila.cliente_producto }}</strong></td><td data-label="Detalle">{{ fila.detalle }}</td><td data-label="Total"><strong>S/ {{ fila.total | number:'1.2-2' }}</strong></td><td data-label="Costo">{{ fila.costo == null ? 'Sin detalle' : (fila.costo | currency:'PEN':'S/ ': '1.2-2') }}</td><td data-label="Ganancia">{{ fila.ganancia == null ? 'Sin detalle' : (fila.ganancia | currency:'PEN':'S/ ': '1.2-2') }}</td><td data-label="Saldo"><span [class.texto-rojo]="fila.saldo > 0">S/ {{ fila.saldo | number:'1.2-2' }}</span></td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista1 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay ventas en este periodo', detalle: 'Prueba con un rango de fechas diferente.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'stock') {
-          @if (stock.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Producto</th><th>Grupo</th><th>Stock actual</th><th>Lotes abiertos</th><th>Valor del stock</th><th>Estado</th></tr></thead><tbody>@for (fila of stock; track fila.producto_id || $index) {<tr><td data-label="Producto"><strong>{{ fila.producto }}</strong></td><td data-label="Grupo"><span class="etiqueta">{{ fila.grupo }}</span></td><td data-label="Stock actual">{{ fila.stock | number:'1.0-2' }} {{ fila.unidad }}</td><td data-label="Lotes abiertos">{{ fila.lotes_abiertos }}</td><td data-label="Valor del stock"><strong>S/ {{ fila.valor_stock | number:'1.2-2' }}</strong></td><td data-label="Estado"><span class="estado-chip" [class.estado-chip--alerta]="fila.alerta"><app-icon [name]="fila.alerta ? 'triangle-alert' : 'circle-check'"></app-icon>{{ fila.alerta ? 'Stock bajo' : 'Disponible' }}</span></td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay productos con stock', detalle: 'Las existencias aparecerán cuando se registren lotes.'}"></ng-container>}
+          @if (stock.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Producto</th><th>Grupo</th><th>Stock actual</th><th>Lotes abiertos</th><th>Valor del stock</th><th>Estado</th></tr></thead><tbody>@for (fila of pagLista2.elementos(stock); track fila.producto_id || $index) {<tr><td data-label="Producto"><strong>{{ fila.producto }}</strong></td><td data-label="Grupo"><span class="etiqueta">{{ fila.grupo }}</span></td><td data-label="Stock actual">{{ fila.stock | number:'1.0-2' }} {{ fila.unidad }}</td><td data-label="Lotes abiertos">{{ fila.lotes_abiertos }}</td><td data-label="Valor del stock"><strong>S/ {{ fila.valor_stock | number:'1.2-2' }}</strong></td><td data-label="Estado"><span class="estado-chip" [class.estado-chip--alerta]="fila.alerta"><app-icon [name]="fila.alerta ? 'triangle-alert' : 'circle-check'"></app-icon>{{ fila.alerta ? 'Stock bajo' : 'Disponible' }}</span></td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista2 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay productos con stock', detalle: 'Las existencias aparecerán cuando se registren lotes.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'cobrar') {
-          @if (cuentasCobrar.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Cliente</th><th>Contacto</th><th>Pedidos</th><th>Total vendido</th><th>Pagado</th><th>Saldo pendiente</th><th>Deuda desde</th></tr></thead><tbody>@for (fila of cuentasCobrar; track fila.cliente_id || $index) {<tr><td data-label="Cliente"><strong>{{ fila.cliente }}</strong></td><td data-label="Contacto">{{ fila.celular || 'Sin teléfono' }}</td><td data-label="Pedidos">{{ fila.pedidos }}</td><td data-label="Total vendido">S/ {{ fila.total | number:'1.2-2' }}</td><td data-label="Pagado"><span class="texto-verde">S/ {{ fila.pagado | number:'1.2-2' }}</span></td><td data-label="Saldo pendiente"><strong class="texto-rojo">S/ {{ fila.saldo | number:'1.2-2' }}</strong></td><td data-label="Deuda desde">{{ fila.deuda_desde | date:'dd/MM/yyyy' }}</td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay cuentas pendientes', detalle: 'Todos los clientes están al día.'}"></ng-container>}
+          @if (cuentasCobrar.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Cliente</th><th>Contacto</th><th>Pedidos</th><th>Total vendido</th><th>Pagado</th><th>Saldo pendiente</th><th>Deuda desde</th></tr></thead><tbody>@for (fila of pagLista3.elementos(cuentasCobrar); track fila.cliente_id || $index) {<tr><td data-label="Cliente"><strong>{{ fila.cliente }}</strong></td><td data-label="Contacto">{{ fila.celular || 'Sin teléfono' }}</td><td data-label="Pedidos">{{ fila.pedidos }}</td><td data-label="Total vendido">S/ {{ fila.total | number:'1.2-2' }}</td><td data-label="Pagado"><span class="texto-verde">S/ {{ fila.pagado | number:'1.2-2' }}</span></td><td data-label="Saldo pendiente"><strong class="texto-rojo">S/ {{ fila.saldo | number:'1.2-2' }}</strong></td><td data-label="Deuda desde">{{ fila.deuda_desde | date:'dd/MM/yyyy' }}</td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista3 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay cuentas pendientes', detalle: 'Todos los clientes están al día.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'proveedores') {
-          @if (proveedores.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Proveedor</th><th>Teléfono</th><th>Entregas</th><th>Total comprado</th><th>Pendiente</th><th>Última entrega</th></tr></thead><tbody>@for (fila of proveedores; track fila.proveedor_id || $index) {<tr><td data-label="Proveedor"><strong>{{ fila.proveedor }}</strong></td><td data-label="Teléfono">{{ fila.telefono || 'Sin teléfono' }}</td><td data-label="Entregas">{{ fila.entregas }}</td><td data-label="Total comprado">S/ {{ fila.compras | number:'1.2-2' }}</td><td data-label="Pendiente"><strong [class.texto-rojo]="fila.pendiente > 0">S/ {{ fila.pendiente | number:'1.2-2' }}</strong></td><td data-label="Última entrega">{{ fila.ultima_entrega | date:'dd/MM/yyyy HH:mm' }}</td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay compras a proveedores', detalle: 'No se encontraron entregas en este periodo.'}"></ng-container>}
+          @if (proveedores.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Proveedor</th><th>Teléfono</th><th>Entregas</th><th>Total comprado</th><th>Pendiente</th><th>Última entrega</th></tr></thead><tbody>@for (fila of pagLista4.elementos(proveedores); track fila.proveedor_id || $index) {<tr><td data-label="Proveedor"><strong>{{ fila.proveedor }}</strong></td><td data-label="Teléfono">{{ fila.telefono || 'Sin teléfono' }}</td><td data-label="Entregas">{{ fila.entregas }}</td><td data-label="Total comprado">S/ {{ fila.compras | number:'1.2-2' }}</td><td data-label="Pendiente"><strong [class.texto-rojo]="fila.pendiente > 0">S/ {{ fila.pendiente | number:'1.2-2' }}</strong></td><td data-label="Última entrega">{{ fila.ultima_entrega | date:'dd/MM/yyyy HH:mm' }}</td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista4 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay compras a proveedores', detalle: 'No se encontraron entregas en este periodo.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'delivery') {
-          @if (delivery.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Repartidor</th><th>Asignados</th><th>Entregados</th><th>No entregados</th><th>Efectividad</th><th>Tiempo promedio</th><th>Total entregado</th></tr></thead><tbody>@for (fila of delivery; track fila.usuario_id || $index) {<tr><td data-label="Repartidor"><strong>{{ fila.delivery }}</strong></td><td data-label="Asignados">{{ fila.asignados }}</td><td data-label="Entregados"><span class="texto-verde">{{ fila.entregados }}</span></td><td data-label="No entregados"><span [class.texto-rojo]="fila.no_entregados > 0">{{ fila.no_entregados }}</span></td><td data-label="Efectividad"><div class="efectividad"><span><b [style.width.%]="fila.efectividad"></b></span><strong>{{ fila.efectividad | number:'1.0-1' }}%</strong></div></td><td data-label="Tiempo promedio">{{ fila.minutos_promedio ? fila.minutos_promedio + ' min' : 'Sin datos' }}</td><td data-label="Total entregado"><strong>S/ {{ fila.total_entregado | number:'1.2-2' }}</strong></td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay actividad de delivery', detalle: 'No se asignaron entregas en este periodo.'}"></ng-container>}
+          @if (delivery.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Repartidor</th><th>Asignados</th><th>Entregados</th><th>No entregados</th><th>Efectividad</th><th>Tiempo promedio</th><th>Total entregado</th></tr></thead><tbody>@for (fila of pagLista5.elementos(delivery); track fila.usuario_id || $index) {<tr><td data-label="Repartidor"><strong>{{ fila.delivery }}</strong></td><td data-label="Asignados">{{ fila.asignados }}</td><td data-label="Entregados"><span class="texto-verde">{{ fila.entregados }}</span></td><td data-label="No entregados"><span [class.texto-rojo]="fila.no_entregados > 0">{{ fila.no_entregados }}</span></td><td data-label="Efectividad"><div class="efectividad"><span><b [style.width.%]="fila.efectividad"></b></span><strong>{{ fila.efectividad | number:'1.0-1' }}%</strong></div></td><td data-label="Tiempo promedio">{{ fila.minutos_promedio ? fila.minutos_promedio + ' min' : 'Sin datos' }}</td><td data-label="Total entregado"><strong>S/ {{ fila.total_entregado | number:'1.2-2' }}</strong></td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista5 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay actividad de delivery', detalle: 'No se asignaron entregas en este periodo.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'gastos') {
-          @if (gastos.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Fondo</th><th>Categoría</th><th>Descripción</th><th>Responsable</th><th>Estado</th><th>Monto</th></tr></thead><tbody>@for (fila of gastos; track fila.gasto_id || $index) {<tr [class.fila-anulada]="fila.estado === 'ANULADO'"><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy' }}</td><td data-label="Fondo"><span class="etiqueta">{{ fila.fondo }}</span></td><td data-label="Categoría">{{ fila.categoria }}</td><td data-label="Descripción"><strong>{{ fila.descripcion }}</strong></td><td data-label="Responsable">{{ fila.usuario || 'Sistema' }}</td><td data-label="Estado"><span class="estado-chip" [class.estado-chip--anulado]="fila.estado === 'ANULADO'"><app-icon [name]="fila.estado === 'ANULADO' ? 'circle-x' : 'circle-check'"></app-icon>{{ fila.estado }}</span></td><td data-label="Monto"><strong class="texto-rojo">S/ {{ fila.monto | number:'1.2-2' }}</strong></td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay gastos registrados', detalle: 'No se encontraron salidas en este periodo.'}"></ng-container>}
+          @if (gastos.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Actividad</th><th>Categoría</th><th>Descripción</th><th>Responsable</th><th>Estado</th><th>Monto</th></tr></thead><tbody>@for (fila of pagLista6.elementos(gastos); track fila.gasto_id || $index) {<tr [class.fila-anulada]="fila.estado === 'ANULADO'"><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy' }}</td><td data-label="Actividad"><span class="etiqueta">{{ nombreActividad(fila.fondo) }}</span></td><td data-label="Categoría">{{ fila.categoria }}</td><td data-label="Descripción"><strong>{{ fila.descripcion }}</strong></td><td data-label="Responsable">{{ fila.usuario || 'Sistema' }}</td><td data-label="Estado"><span class="estado-chip" [class.estado-chip--anulado]="fila.estado === 'ANULADO'"><app-icon [name]="fila.estado === 'ANULADO' ? 'circle-x' : 'circle-check'"></app-icon>{{ fila.estado }}</span></td><td data-label="Monto"><strong class="texto-rojo">S/ {{ fila.monto | number:'1.2-2' }}</strong></td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista6 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'No hay gastos registrados', detalle: 'No se encontraron salidas en este periodo.'}"></ng-container>}
         }
 
         @if (vistaActiva === 'auditoria') {
-          @if (auditoria.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Fondo</th><th>Descripción</th></tr></thead><tbody>@for (fila of auditoria; track fila.auditoria_id || $index) {<tr><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td data-label="Usuario"><strong>{{ fila.usuario }}</strong></td><td data-label="Acción"><span class="etiqueta">{{ fila.accion }}</span></td><td data-label="Entidad">{{ fila.entidad }} #{{ fila.entidad_id || '-' }}</td><td data-label="Fondo">{{ fila.fondo || 'General' }}</td><td data-label="Descripción">{{ fila.descripcion }}</td></tr>}</tbody></table></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'Sin actividad registrada', detalle: 'No hubo cambios sensibles en este periodo.'}"></ng-container>}
+          @if (auditoria.length) {<div class="tabla-contenedor"><table class="tabla-reporte tabla-movil-tarjetas"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Actividad</th><th>Descripción</th></tr></thead><tbody>@for (fila of pagLista7.elementos(auditoria); track fila.auditoria_id || $index) {<tr><td data-label="Fecha">{{ fila.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td data-label="Usuario"><strong>{{ fila.usuario }}</strong></td><td data-label="Acción"><span class="etiqueta">{{ fila.accion }}</span></td><td data-label="Entidad">{{ fila.entidad }} #{{ fila.entidad_id || '-' }}</td><td data-label="Actividad">{{ nombreActividad(fila.fondo) }}</td><td data-label="Descripción">{{ fila.descripcion }}</td></tr>}</tbody></table>
+<app-paginacion-lista #pagLista7 [total]="totalDetalle" [remota]="true" [paginaServidor]="paginaDetalle" [tamanoServidor]="tamanoDetalle" (cambioPagina)="cambiarPaginaDetalle($event)"></app-paginacion-lista></div>} @else {<ng-container *ngTemplateOutlet="sinDatos; context: {$implicit: 'Sin actividad registrada', detalle: 'No hubo cambios sensibles en este periodo.'}"></ng-container>}
+        }
         }
       }
     </main>

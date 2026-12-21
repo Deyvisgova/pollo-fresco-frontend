@@ -31,7 +31,7 @@ interface AccesoVendedor {
   imports: [IconoLucideComponent, RouterModule, FormsModule, HttpClientModule],
   templateUrl: './privado-layout.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './privado-layout.css'
+  styleUrls: ['./privado-layout.css', './privado-layout-confirmaciones.css']
 })
 export class PrivadoLayout {
   menuPrincipal: ItemMenu[] = [
@@ -44,7 +44,7 @@ export class PrivadoLayout {
     { etiqueta: 'Pedidos', ruta: 'pedidos', icono: 'pedidos' },
     { etiqueta: 'Otros productos', ruta: 'otros-productos', icono: 'productos' },
     { etiqueta: 'Usuarios', ruta: 'usuarios', icono: 'usuarios' },
-    { etiqueta: 'Gastos', ruta: 'gastos', icono: 'gastos' },
+    { etiqueta: 'Gastos y ganancias', ruta: 'gastos', icono: 'gastos' },
     { etiqueta: 'Pagina publica', ruta: 'pagina-publica', icono: 'pagina-publica' },
     { etiqueta: 'Configuracion', ruta: 'configuracion', icono: 'configuracion' },
     { etiqueta: 'Reportes', ruta: 'reportes', icono: 'reportes' },

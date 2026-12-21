@@ -56,9 +56,9 @@
                   </td>
                 </tr>
               }
-              @for (usuario of usuariosFiltrados; track usuario; let i = $index) {
+              @for (usuario of pagLista1.elementos(usuariosFiltrados); track usuario; let i = $index) {
                 <tr>
-                  <td data-label="Nro">{{ i + 1 }}</td>
+                  <td data-label="Nro">{{ pagLista1.inicio + i + 1 }}</td>
                   <td data-label="Usuario" class="usuario-identidad">
                     <strong>{{ usuario.nombres }} {{ usuario.apellidos }}</strong>
                     <span>{{ usuario.usuario }}</span>
@@ -116,6 +116,7 @@
             }
           </tbody>
         </table>
+<app-paginacion-lista #pagLista1 [total]="usuariosFiltrados.length"></app-paginacion-lista>
       </div>
     </div>
 

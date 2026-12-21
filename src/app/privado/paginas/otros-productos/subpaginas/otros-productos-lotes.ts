@@ -87,7 +87,7 @@ interface LoteForm {
   proveedorId: number | null;
 }
 
-type PresentacionHuevo = 'UNIDAD' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
+type PresentacionHuevo = 'UNIDAD' | 'CUARTO_JAVA' | 'MEDIO_CASILLERO' | 'CASILLERO' | 'MEDIA_JAVA' | 'JAVA';
 
 interface ProveedorApi {
   proveedor_id: number;
@@ -149,6 +149,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
     { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    { id: 'CUARTO_JAVA' as PresentacionHuevo, etiqueta: 'Cuarto de java', factor: 90 },
     { id: 'MEDIA_JAVA' as PresentacionHuevo, etiqueta: 'Media java', factor: 180 },
     { id: 'JAVA' as PresentacionHuevo, etiqueta: 'Java', factor: 360 },
   ];
@@ -158,6 +159,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
       UNIDAD: null,
       MEDIO_CASILLERO: null,
       CASILLERO: null,
+      CUARTO_JAVA: null,
       MEDIA_JAVA: null,
       JAVA: null,
     };
@@ -520,6 +522,7 @@ export class PrivadoOtrosProductosLotes implements OnInit {
     { id: 'UNIDAD' as PresentacionHuevo, etiqueta: 'Unidad', factor: 1 },
     { id: 'MEDIO_CASILLERO' as PresentacionHuevo, etiqueta: 'Medio casillero', factor: 15 },
     { id: 'CASILLERO' as PresentacionHuevo, etiqueta: 'Casillero', factor: 30 },
+    { id: 'CUARTO_JAVA' as PresentacionHuevo, etiqueta: 'Cuarto de java', factor: 90 },
     { id: 'MEDIA_JAVA' as PresentacionHuevo, etiqueta: 'Media java', factor: 180 },
     { id: 'JAVA' as PresentacionHuevo, etiqueta: 'Java', factor: 360 },
   ];

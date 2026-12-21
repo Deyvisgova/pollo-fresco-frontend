@@ -22,32 +22,30 @@
   }
 
   <div class="seccion__tabla seccion__tabla--ventas">
+    @let mostrarTamano = ventas.some(esFilaHuevos);
     <table class="tabla-movil-tarjetas">
       <thead>
         <tr>
           <th class="col-fecha">Fecha y hora</th>
           <th class="col-nombre">Nombre usuario</th>
           <th>Productos</th>
-          <th>Presentacion</th>
+          @if (mostrarTamano) {
+            <th class="col-tamano">Tamaño</th>
+          }
+          <th class="col-presentacion">Presentación</th>
           <th>Cantidad</th>
           <th>Precio (S/)</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (venta of ventas; track venta.ventaId ?? venta.clientKey; let i = $index) {
+        @for (venta of pagLista1.elementos(ventas); track venta.ventaId ?? venta.clientKey; let i = $index) {
+          @let indiceVenta = pagLista1.inicio + i;
           <tr #filaVenta>
             <td data-label="Fecha y hora">
-              <div class="fecha-usuario">
-                <input
-                  type="datetime-local"
-                  [ngModel]="venta.fechaHora"
-                  name="fecha-hora-{{ i }}"
-                  class="fecha-usuario__fecha"
-                  disabled
-                  readonly
-                  />
-                </div>
+              <time class="fecha-usuario__fecha" [attr.datetime]="venta.fechaHora">
+                {{ formatearFechaHoraDMY(venta.fechaHora) }}
+              </time>
               </td>
               <td data-label="Nombre usuario">
                 <span class="fecha-usuario__nombre" title="Nombre del usuario">{{ venta.usuarioNombre }}</span>
@@ -58,10 +56,10 @@
                     type="button"
                     class="selector-producto__boton"
                     #productoTrigger
-                    (click)="toggleDropdownProducto(i, $event)"
-                    (keydown)="onTriggerProductoKeydown(i, $event)"
-                    [attr.aria-expanded]="dropdownAbiertoEnFila(i)"
-                    [attr.aria-controls]="dropdownAbiertoEnFila(i) ? 'producto-dropdown-panel' : null"
+                    (click)="toggleDropdownProducto(indiceVenta, $event)"
+                    (keydown)="onTriggerProductoKeydown(indiceVenta, $event)"
+                    [attr.aria-expanded]="dropdownAbiertoEnFila(indiceVenta)"
+                    [attr.aria-controls]="dropdownAbiertoEnFila(indiceVenta) ? 'producto-dropdown-panel' : null"
                     aria-haspopup="listbox"
                     [disabled]="cerrado || esFilaAutomatica(venta)"
                     >
@@ -70,26 +68,33 @@
                     </span>
                     <span class="selector-producto__icono" aria-hidden="true"></span>
                   </button>
-                    @if (esFilaHuevos(venta)) {
-                      <select
-                        [(ngModel)]="venta.clasificacionHuevoId"
-                        (ngModelChange)="venta.clasificacionHuevoNombre = nombreClasificacionHuevo(venta.clasificacionHuevoId); actualizarPrecioClasificacionHuevo(i); programarGuardado()"
-                        [disabled]="cerrado || esFilaAutomatica(venta)"
-                        aria-label="Tamaño del huevo"
-                        >
-                        <option [ngValue]="null">Selecciona tamaño</option>
-                        @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
-                          <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
-                        }
-                      </select>
-                    }
                 </div>
               </td>
-              <td data-label="Presentacion">
+              @if (mostrarTamano) {
+                <td data-label="Tamaño" class="col-tamano">
+                  @if (esFilaHuevos(venta)) {
+                    <select
+                      [(ngModel)]="venta.clasificacionHuevoId"
+                      (ngModelChange)="venta.clasificacionHuevoNombre = nombreClasificacionHuevo(venta.clasificacionHuevoId); actualizarPrecioClasificacionHuevo(indiceVenta); programarGuardado()"
+                      [disabled]="cerrado || esFilaAutomatica(venta)"
+                      aria-label="Tamaño del huevo"
+                      >
+                      <option [ngValue]="null">Elegir tamaño</option>
+                      @for (clasificacion of clasificacionesHuevo; track clasificacion.id) {
+                        <option [ngValue]="clasificacion.id">{{ clasificacion.nombre }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+              }
+              <td data-label="Presentación">
                 @if (esFilaHuevos(venta)) {
                   <select
+                    aria-label="Presentación del huevo"
                     [(ngModel)]="venta.presentacionVenta"
-                    (ngModelChange)="actualizarPrecioClasificacionHuevo(i); actualizarCampoNumerico(i, 'cantidad', venta.cantidad)"
+                    (ngModelChange)="actualizarPrecioClasificacionHuevo(indiceVenta); actualizarCampoNumerico(indiceVenta, 'cantidad', venta.cantidad)"
                     [disabled]="cerrado || esFilaAutomatica(venta)"
                     >
                     @for (presentacion of presentacionesHuevo; track presentacion) {
@@ -107,43 +112,45 @@
                     inputmode="decimal"
                     placeholder="0.00"
                     [(ngModel)]="venta.cantidad"
-                    (ngModelChange)="actualizarCampoNumerico(i, 'cantidad', $event)"
-                    (blur)="normalizarCampoNumerico(i, 'cantidad')"
-                    name="cantidad-{{ i }}"
+                    (ngModelChange)="actualizarCampoNumerico(indiceVenta, 'cantidad', $event)"
+                    (blur)="normalizarCampoNumerico(indiceVenta, 'cantidad')"
+                    name="cantidad-{{ indiceVenta }}"
                     autocomplete="off"
                     [disabled]="cerrado || esFilaAutomatica(venta)"
                     />
                     @if (esFilaHuevos(venta)) {
-                      <small class="stock-advertencia">Descuenta {{ cantidadBaseFila(venta) | number : '1.0-2' }} huevos</small>
+                      <small class="venta-ayuda">Descuenta {{ cantidadBaseFila(venta) | number : '1.0-2' }} huevos</small>
                     }
-                    @if (mostrarAdvertenciaStock(i)) {
-                      <small class="stock-advertencia">Stock restante: {{ stockRestanteFila(i) | number : '1.0-2' }}</small>
+                    @if (mostrarAdvertenciaStock(indiceVenta)) {
+                      <small class="stock-advertencia">Stock restante: {{ stockRestanteFila(indiceVenta) | number : '1.0-2' }}</small>
                     }
                   </div>
                 </td>
                 <td data-label="Precio (S/)">
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    placeholder="0.00"
-                    [(ngModel)]="venta.precio"
-                    (ngModelChange)="actualizarCampoNumerico(i, 'precio', $event)"
-                    (blur)="normalizarCampoNumerico(i, 'precio')"
-                    name="precio-{{ i }}"
-                    autocomplete="off"
-                    [disabled]="cerrado || esFilaAutomatica(venta)"
-                    />
+                  <div class="cantidad-celda">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="0.00"
+                      [(ngModel)]="venta.precio"
+                      (ngModelChange)="actualizarCampoNumerico(indiceVenta, 'precio', $event)"
+                      (blur)="normalizarCampoNumerico(indiceVenta, 'precio')"
+                      name="precio-{{ indiceVenta }}"
+                      autocomplete="off"
+                      [disabled]="cerrado || esFilaAutomatica(venta)"
+                      />
                     @if (esFilaHuevos(venta)) {
-                      <small class="stock-advertencia">Precio total libre</small>
+                      <small class="venta-ayuda">Precio total libre</small>
                     }
-                  </td>
-                  <td data-label="Acciones" class="col-acciones">
+                  </div>
+                </td>
+                <td data-label="Acciones" class="col-acciones">
                     <div class="seccion__acciones-fila">
                       @if (esFilaAutomatica(venta)) {
                         <span class="origen-automatico">{{ etiquetaOrigen(venta.origen) }}</span>
                       } @else {
-                        <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(i)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
-                        <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(i)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
+                        <button type="button" class="accion-fila accion-fila--quitar" (click)="quitarFila(indiceVenta)" [disabled]="cerrado" title="Quitar fila" aria-label="Quitar fila"><app-icon name="trash-2"></app-icon></button>
+                        <button type="button" class="accion-fila accion-fila--limpiar" (click)="limpiarFila(indiceVenta)" [disabled]="cerrado" title="Restablecer fila" aria-label="Restablecer fila"><app-icon name="rotate-ccw"></app-icon></button>
                       }
                     </div>
                   </td>
@@ -151,6 +158,7 @@
               }
             </tbody>
           </table>
+<app-paginacion-lista #pagLista1 [total]="ventas.length" (cambioPagina)="cerrarPaginacionVentas()"></app-paginacion-lista>
         </div>
 
         @if (dropdownAbierto) {
@@ -222,6 +230,19 @@
             <div class="seccion__cierre-encabezado">
               <strong>Historial de cierres</strong>
             </div>
+            <div class="filtros-cierres" aria-label="Filtros del historial de cierres">
+              <label>
+                <span>Desde</span>
+                <app-fecha-calendario [(ngModel)]="filtroCierresDesde" placeholder="dd/mm/aaaa"></app-fecha-calendario>
+              </label>
+              <label>
+                <span>Hasta</span>
+                <app-fecha-calendario [(ngModel)]="filtroCierresHasta" placeholder="dd/mm/aaaa"></app-fecha-calendario>
+              </label>
+              <button type="button" class="boton boton--texto" (click)="limpiarFiltrosCierres()" [disabled]="!filtroCierresDesde && !filtroCierresHasta">
+                Limpiar filtros
+              </button>
+            </div>
             <div class="seccion__tabla seccion__tabla--historial">
               <table class="tabla-movil-tarjetas tabla-historial">
                 <thead>
@@ -234,7 +255,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (cierre of cierresHistoricos; track cierre.fecha) {
+                  @for (cierre of pagLista2.elementos(cierresHistoricosFiltrados); track cierre.fecha) {
                     <tr>
                       <td data-label="Fecha">{{ formatearFechaDMY(cierre.fecha) }}</td>
                       <td data-label="Hora cierre">{{ formatearHora(cierre.cerrado_en) }}</td>
@@ -250,8 +271,14 @@
                       </td>
                     </tr>
                   }
+                  @if (cierresHistoricosFiltrados.length === 0) {
+                    <tr>
+                      <td colspan="5">No hay cierres en el rango seleccionado.</td>
+                    </tr>
+                  }
                 </tbody>
               </table>
+<app-paginacion-lista #pagLista2 [total]="cierresHistoricosFiltrados.length"></app-paginacion-lista>
             </div>
           </section>
         }

@@ -44,7 +44,7 @@ describe('Inicio image from CMS', () => {
     imagen.dispatchEvent(new Event('error'));
     fixture.detectChanges();
 
-    expect(imagen.hidden).toBeTrue();
+    expect(imagen.hidden).toBe(true);
     expect(imagen.getAttribute('src')).toBeNull();
     expect(imagen.getAttribute('srcset')).toBeNull();
 

@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { CmsCatalogoProducto, CmsEstado, CmsMultimedia, CmsOferta, PaginaPublica
 type Seccion = 'resumen'|'inicio'|'nosotros'|'productos'|'ofertas'|'clientes'|'contacto'|'multimedia'|'configuracion';
 type PerfilImagen = 'general'|'carrusel'|'banner'|'campana'|'producto'|'oferta'|'logo_cliente'|'imagen_inicio';
 
-@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [CommonModule, FormsModule, RouterLink, IconoLucideComponent, FechaCalendarioComponent, SelectBonitoDirective], templateUrl: './pagina-publica.html', changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'app-pagina-publica-admin', standalone: true, imports: [PaginacionListaComponent, CommonModule, FormsModule, RouterLink, IconoLucideComponent, FechaCalendarioComponent, SelectBonitoDirective], templateUrl: './pagina-publica.html', changeDetection: ChangeDetectionStrategy.Eager,
  styleUrls: ['./pagina-publica.css', './pagina-publica-productos.css'] })
 export class PaginaPublicaAdmin {
   form: PaginaPublicaContenido = structuredClone(PAGINA_PUBLICA_BASE);

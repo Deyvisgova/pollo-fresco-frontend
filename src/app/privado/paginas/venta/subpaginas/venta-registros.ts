@@ -1,3 +1,4 @@
+import { PaginacionListaComponent } from '../../../../compartido/paginacion-lista/paginacion-lista';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, HostListener } from '@angular/core';
@@ -51,12 +52,17 @@ interface ComunicacionBaja {
 @Component({
   selector: 'app-privado-venta-registros',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
+  imports: [PaginacionListaComponent, CommonModule, FormsModule, HttpClientModule, SelectBonitoDirective, IconoLucideComponent],
   templateUrl: './venta-registros.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './venta-registros.css'
 })
 export class PrivadoVentaRegistros implements OnInit {
+  paginaServidor = 1;
+  tamanoServidor = 15;
+  totalServidor = 0;
+  conteosServidor: Record<string, number> = {};
+  private solicitudVentas = 0;
   ventasRegistradas: VentaGuardada[] = [];
   ventasRegistradasBase: VentaGuardada[] = [];
   cargando = false;
@@ -99,7 +105,15 @@ export class PrivadoVentaRegistros implements OnInit {
     this.cargarBajas();
   }
 
-  cargarVentas(): void {
+  cambiarPaginaVentas(evento: { pagina: number; tamano: number }): void {
+    this.paginaServidor = evento.pagina;
+    this.tamanoServidor = evento.tamano;
+    this.cargarVentas(false);
+  }
+
+  cargarVentas(reiniciar = true): void {
+    if (reiniciar) this.paginaServidor = 1;
+    const solicitud = ++this.solicitudVentas;
     this.error = '';
     this.cargando = true;
 
@@ -117,13 +131,23 @@ export class PrivadoVentaRegistros implements OnInit {
       params = params.set('tipo_comprobante', this.tipoFiltro);
     }
 
-    this.http.get<VentaGuardada[]>('/api/ventas', { headers: this.obtenerHeaders(), params }).subscribe({
+    params = params.set('pagina', this.paginaServidor).set('por_pagina', this.tamanoServidor);
+    if (this.estadoSunatFiltro) params = params.set('estado_grupo', this.estadoSunatFiltro);
+    this.http.get<{ data: VentaGuardada[]; total: number; pagina: number; por_pagina: number; conteos: Record<string, number> }>('/api/ventas', { headers: this.obtenerHeaders(), params }).subscribe({
       next: (ventas) => {
-        this.ventasRegistradasBase = ventas;
+        if (solicitud !== this.solicitudVentas) return;
+        this.paginaServidor = ventas.pagina;
+        this.tamanoServidor = ventas.por_pagina;
+        this.totalServidor = ventas.total;
+        this.conteosServidor = ventas.conteos;
+        this.ventasRegistradasBase = ventas.data;
         this.aplicarFiltrosLocales();
         this.cargando = false;
       },
       error: (err) => {
+        if (solicitud !== this.solicitudVentas) return;
+        this.totalServidor = 0;
+        this.conteosServidor = {};
         this.ventasRegistradas = [];
         this.ventasRegistradasBase = [];
         this.error = err?.error?.message ?? 'No se pudieron cargar las ventas.';
@@ -142,26 +166,16 @@ export class PrivadoVentaRegistros implements OnInit {
   }
 
   aplicarFiltroTipo(): void {
-    this.aplicarFiltrosLocales();
+    this.cargarVentas();
   }
 
   seleccionarEstadoSunat(estado: string): void {
     this.estadoSunatFiltro = this.estadoSunatFiltro === estado ? '' : estado;
-    this.aplicarFiltrosLocales();
+    this.cargarVentas();
   }
 
   conteoEstadoSunat(estadoFiltro: string): number {
-    return this.ventasRegistradasBase.filter((venta) => {
-      if (this.tipoFiltro && venta.tipo_comprobante !== this.tipoFiltro) return false;
-
-      const estado = (venta.estado_sunat || 'NO_ENVIADO').toUpperCase();
-      if (estadoFiltro === 'PENDIENTE') return ['NO_ENVIADO', 'PENDIENTE', 'EN_PROCESO'].includes(estado);
-      if (estadoFiltro === 'ACEPTADO') return estado === 'ACEPTADO';
-      if (estadoFiltro === 'OBSERVADO') return estado === 'ACEPTADO_CON_OBSERVACIONES';
-      if (estadoFiltro === 'RECHAZADO') return ['RECHAZADO', 'ERROR_ENVIO', 'ANULADO'].includes(estado);
-      if (estadoFiltro === 'NO_APLICA') return estado === 'NO_APLICA';
-      return false;
-    }).length;
+    return this.conteosServidor[estadoFiltro] ?? 0;
   }
 
   get calendarioFiltroTitulo(): string {
